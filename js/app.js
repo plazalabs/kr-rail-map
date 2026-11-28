@@ -1878,13 +1878,13 @@ function routeOthersBtn() {
   }
   return b;
 }
-// 휴대폰 접힌 결과 카드면 요약 줄 안, 아니면(PC 오른쪽 패널·펼친 시트) 결과 칸 맨 위
+// 휴대폰 접힌 결과 카드면 요약 줄 안, 아니면(PC 오른쪽 패널·펼친 시트) 길찾기 머리 줄 닫기 버튼 왼쪽
 function placeRouteOthersBtn() {
   const b = routeOthersBtn();
   const rp = document.getElementById('route-panel');
   const bar = rp.querySelector('.rp-peekbar');
   if (rp.classList.contains('rp-peek') && bar) { if (b.parentElement !== bar) bar.insertBefore(b, bar.querySelector('.rp-peek-open')); }
-  else { const box = document.getElementById('route-result'); if (box && box.firstChild !== b) box.prepend(b); }
+  else { const head = rp.querySelector('.rp-head'); const close = head && head.querySelector('.rp-close'); if (head && (b.parentElement !== head || b.nextElementSibling !== close)) head.insertBefore(b, close); }
   syncRouteOthersBtn();
 }
 function syncRouteOthersBtn() {

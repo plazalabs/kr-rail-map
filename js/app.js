@@ -271,6 +271,7 @@ async function loadData() {
   if (window.KRRAIL_INLINE) {
     LINES = window.KRRAIL_INLINE.lines.features;
     STATIONS = window.KRRAIL_INLINE.stations.features;
+    LineStatus.register(LINES);
     setStatus(`노선 ${LINES.length}개 · 역 ${STATIONS.length}개 로드됨`);
     LINES.forEach(f => visibleLines.add(f.properties.id));
     annotateStations();
@@ -289,6 +290,7 @@ async function loadData() {
     setStatus('노선·역 자료를 받지 못해 예시 자료(일부 노선)만 보여 줍니다');
     dataFail('노선·역', '예시 자료만 표시 중 — 길찾기·순위가 맞지 않음');
   }
+  LineStatus.register(LINES);
   LINES.forEach(f => visibleLines.add(f.properties.id));
   annotateStations();
 }
@@ -309,7 +311,7 @@ const STATUS_LINE = {
   proposed: { layer: 'rail-lines-proposed', label: LineStatus.word('proposed'), dash: [0.2, 1.6], width: [7, 2, 12, 3.5, 16, 5], round: true },
 };
 // 지도 노선 글자 — 카드·공유 그림·길찾기와 같은 LineStatus.label. 연도는 lines.geojson open_year 하나 (source 'lines' 속성 label 로 싣는다)
-function mapLineLabel(p) { return LineStatus.label({ n: p.name_ko, s: p.status, y: p.open_year }); }
+function mapLineLabel(p) { return LineStatus.label({ id: p.id, n: p.name_ko, s: p.status, y: p.open_year }); }
 const UNOPENED_LINE_LAYERS = Object.values(STATUS_LINE).map(s => s.layer);
 const UNOPENED_LAYERS = [...UNOPENED_LINE_LAYERS, 'rail-lines-unopened-label'];
 function lineStatusOf(p) { return (p && p.status) || 'open'; }
@@ -746,7 +748,7 @@ function renderLineList() {
         info.textContent = `${st.km.toFixed(1)}km · ${st.stations}역`;
         // B5 (11-15): km 는 지도 선로를 잰 길이 — 공식 영업거리와 다를 수 있다(예: 대전1 지도 20.7 · 자료마다 22.6~22.74, 끝 역 너머 선로·재는 방식 차이)
         info.title = '지도에 그린 선로 길이(끝 역에서 끝 역까지) — 운영사 공식 영업거리와 조금 다를 수 있어요';
-        label.append(cb, sw, document.createTextNode(p.name_ko || p.id), info);
+        label.append(cb, sw, document.createTextNode(LineStatus.name(p.id, p.name_ko)), info);
         if (p.note) label.title = p.note;
         if (p.status !== 'open') label.title = (label.title ? label.title + ' / ' : '') +
           LineStatus.word(p.status);
@@ -818,26 +820,30 @@ function restoreViewFromUrl() {
   if (v && v !== 'all' && LINE_PRESETS.some(p => p[0] === v)) applyLinePreset(v);
 }
 
-/* ?line=<id> 로 특정 노선만 보기 */
-function focusLineFromUrl() {
-  const lid = new URLSearchParams(location.search).get('line');
-  if (!lid) return false;
+/* 특정 노선만 지도에 표시하고 화면을 맞춘다 (?line= · 검색 노선 선택 공용) */
+function focusLine(lid, opts) {
   const f = LINES.find(l => l.properties.id === lid);
   if (!f) return false;
-  setScope('all', { fly: false });
+  if ((opts && opts.forceAll) || (scope !== 'all' && !metroIds.has(lid))) {
+    setScope('all', { fly: false });
+  }
   visibleLines.clear();
   visibleLines.add(lid);
-  document.querySelectorAll('#line-list .line-item').forEach(l => {
-    const cb = l.querySelector('input');
-    if (cb) cb.checked = l.dataset.lineId === lid;
-  });
+  syncLineChecks();
   updateFilters();
   const b = new maplibregl.LngLatBounds();
   const parts = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
   parts.forEach(part => part.forEach(c => b.extend(c)));
-  map.fitBounds(b, { padding: 60, duration: 0 });
-  setStatus(`${f.properties.name_ko} 노선만 표시 중 · 범위 버튼으로 전체 보기`);
+  map.fitBounds(b, { padding: 60, duration: opts && opts.duration != null ? opts.duration : 600 });
+  setStatus(`${LineStatus.name(lid, f.properties.name_ko)} 노선만 표시 중 · 범위 버튼으로 전체 보기`);
   return true;
+}
+
+/* ?line=<id> 로 특정 노선만 보기 */
+function focusLineFromUrl() {
+  const lid = new URLSearchParams(location.search).get('line');
+  if (!lid) return false;
+  return focusLine(lid, { forceAll: true, duration: 0 });
 }
 
 /* ---------- 검색 (한/영/초성/오타) ----------
@@ -853,8 +859,68 @@ let searchCursor = -1;    // 키보드로 고른 위치
 
 function lineMetaOf(id) {
   const l = LINES.find(x => x.properties.id === id);
-  return l ? { name: l.properties.name_ko, color: l.properties.color || '#888888' }
-           : { name: id, color: '#888888' };
+  return {
+    name: LineStatus.name(id, l && l.properties.name_ko),
+    color: (l && l.properties.color) || '#888888'
+  };
+}
+
+function lineNorm(s) {
+  return window.StationSearch && StationSearch.norm
+    ? StationSearch.norm(s)
+    : String(s || '').toLowerCase().replace(/[\s·.,()\-_/]/g, '');
+}
+function lineAliases(p) {
+  const full = LineStatus.name(p.id, p.name_ko);
+  const n = lineNorm(full);
+  const out = new Set();
+  if (n.length >= 3 && n.endsWith('선') && !n.endsWith('호선')) out.add(n.slice(0, -1));
+  const stripped = n.replace(/^(서울지하철|수도권전철|부산도시철도|인천도시철도|대구도시철도|대전도시철도|광주도시철도)/, '');
+  if (stripped && stripped !== n) out.add(stripped);
+  const cityNum = /^(서울|부산|인천|대구|대전|광주)(?:지하철|도시철도)(\d+호선)$/.exec(n);
+  if (cityNum) out.add(cityNum[1] + cityNum[2]);
+  if (n === '수인분당선') { out.add('분당선'); out.add('수인선'); }
+  if (n === '경의중앙선') { out.add('경의선'); out.add('중앙선'); }
+  if (n.includes('공항철도')) out.add('공항철도');
+  if (p.name_en) {
+    const en = lineNorm(p.name_en);
+    if (en) out.add(en);
+  }
+  return [...out];
+}
+function searchLines(raw) {
+  const q = lineNorm(raw);
+  if (q.length < 2 || !LINES || !LINES.length) return [];
+  const hits = [];
+  for (const f of LINES) {
+    const p = f.properties;
+    const name = lineNorm(LineStatus.name(p.id, p.name_ko));
+    let score = 0;
+    if (name === q) score = 1000;
+    else {
+      const aliases = lineAliases(p);
+      if (aliases.includes(q)) score = 950;
+      else if (name.startsWith(q)) score = 900 - Math.min(40, name.length - q.length);
+      else if (aliases.some(a => a.startsWith(q))) score = 850;
+      else if (name.includes(q)) score = 800 - Math.min(40, name.indexOf(q) * 5);
+    }
+    if (score > 0) hits.push({ feature: f, score });
+  }
+  if (!hits.length) return [];
+  const exactName = hits.filter(h => h.score === 1000);
+  const exactAlias = !exactName.length ? hits.filter(h => h.score === 950) : [];
+  const pool = exactName.length ? exactName : (exactAlias.length ? exactAlias : hits);
+  pool.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    const ma = metroIds.has(a.feature.properties.id) ? 1 : 0;
+    const mb = metroIds.has(b.feature.properties.id) ? 1 : 0;
+    if (mb !== ma) return mb - ma;
+    const oa = (a.feature.properties.status || 'open') === 'open' ? 1 : 0;
+    const ob = (b.feature.properties.status || 'open') === 'open' ? 1 : 0;
+    if (ob !== oa) return ob - oa;
+    return KO_NUM_COLLATOR.compare(a.feature.properties.name_ko || '', b.feature.properties.name_ko || '');
+  });
+  return pool.slice(0, 3).map(h => ({ __line: true, feature: h.feature }));
 }
 
 /* 검색 팔레트 — 역뿐 아니라 기능도 찾는다 (뮤즈 TASK 1, 2026-11-13)
@@ -940,6 +1006,12 @@ function pickSearchHit(f) {
     try { f.run(); } catch (e) { /* 기능 모듈이 없으면 조용히 */ }
     return;
   }
+  if (f && f.__line) {
+    closeSearch(); searchInput.blur();
+    if (document.body.classList.contains('drawer-open') && window.UI && UI.closeDrawer) UI.closeDrawer();
+    focusLine(f.feature.properties.id);
+    return;
+  }
   const c = f.geometry.coordinates;
   map.flyTo({ center: c, zoom: 14 });
   closeSearch();
@@ -966,9 +1038,41 @@ function markCursor(i) {
   else if (bot > searchBox.scrollTop + searchBox.clientHeight) searchBox.scrollTop = bot - searchBox.clientHeight;
 }
 
+function lineHitRow(item, i) {
+  const p = item.feature.properties;
+  const row = document.createElement('div');
+  row.className = 'hit hit-line';
+  row.id = `search-hit-${i}`;
+  row.setAttribute('role', 'option');
+  row.setAttribute('aria-selected', 'false');
+
+  const name = document.createElement('span');
+  name.className = 'hit-name';
+  const dot = document.createElement('i');
+  dot.className = 'hit-dot';
+  dot.style.background = p.color || '#888888';
+  name.appendChild(dot);
+  name.appendChild(document.createTextNode(LineStatus.name(p.id, p.name_ko)));
+  row.appendChild(name);
+
+  const meta = document.createElement('span');
+  meta.className = 'hit-lines';
+  const st = lineStats(p.id);
+  const statusTxt = p.status && p.status !== 'open' ? `(${LineStatus.word(p.status)})` : '';
+  const txt = document.createElement('span');
+  txt.textContent = `노선${statusTxt}` + (st.stations ? ` · ${st.stations}개 역` : '');
+  meta.appendChild(txt);
+  row.appendChild(meta);
+
+  row.addEventListener('mouseenter', () => markCursor(i));
+  row.addEventListener('click', () => pickSearchHit(item));
+  return row;
+}
+
 // 검색 결과 한 줄 (검색·최근 본 역이 같이 쓴다)
 function hitRow(f, i) {
   if (f && f.__palette) return actionRow(f, i);
+  if (f && f.__line) return lineHitRow(f, i);
   const p = f.properties;
   const row = document.createElement('div');
   row.className = 'hit';
@@ -1054,13 +1158,22 @@ function renderSearch(raw) {
     : STATIONS.filter(f => (f.properties.name_ko || '').includes(raw))
         .slice(0, 12).map(feature => ({ feature }))
   ).map(h => h.feature);
-  // 팔레트 줄을 역 앞에 (68점 감사·뮤즈 TASK 1). 기능은 최대 3개.
+  // 동작 항목 → 노선 → 역 순
+  const lineHits = searchLines(raw);
   const acts = paletteMatches(raw).slice(0, 3).map(a => Object.assign({ __palette: true }, a));
   const rq = parseRouteQuery(raw);
   // 동명역이 끼면 지역을 붙여 어느 역인지 보이게 (시청(서울 중구) → 강남)
   const rqName = s => s.properties.name_ko + (rq && rq.ambiguous && regionOf.get(s.properties.id) ? '(' + regionOf.get(s.properties.id) + ')' : '');
   if (rq) acts.unshift({ __palette: true, id: 'route-query', label: rqName(rq.from) + ' → ' + rqName(rq.to) + ' 길찾기', hint: rq.ambiguous ? '이름이 같은 역 중 가까운 역 — 다르면 길찾기 칸에서 고르세요' : '바로 경로 찾기', ic: 'route', run: () => runRoute(rq.from, rq.to) });
-  found.unshift(...acts);
+  // 노선 이름·별칭을 그대로 쳤을 때(신림선·2호선·GTX-A)만 노선이 역보다 위.
+  // 이름 일부만 같은 노선(의정부 → 의정부경전철, 서울역 → GTX-A 서울역~수서)은 역 뒤 — 엔터가 역으로 간다.
+  const qn = lineNorm(raw);
+  const lineExact = h => {
+    const p = h.feature.properties;
+    return lineNorm(LineStatus.name(p.id, p.name_ko)) === qn || lineAliases(p).includes(qn);
+  };
+  found.push(...lineHits.filter(h => !lineExact(h)));
+  found.unshift(...acts, ...lineHits.filter(lineExact));
 
   if (!found.length) {
     searchHits = [];
@@ -1240,16 +1353,21 @@ function routeFromStation(stationName, which, stationId, opts) {
 const lineNameOf = new Map();
 // 후보 목록용 노선 이름 — 운행 중이 아니면 상태 말을 붙인다 ('GTX-D(계획)')
 function lineLabelOf(lid) {
-  const n = lineNameOf.get(lid) || lid;
+  const n = LineStatus.name(lid, lineNameOf.get(lid));
   const st = typeof RouteFinder !== 'undefined' && RouteFinder.statusOf ? RouteFinder.statusOf(lid) : 'open';
   return st && st !== 'open' ? n + '(' + LineStatus.word(st) + ')' : n;
 }
 function setupRouteFinder() {
   LINES.forEach(f => lineNameOf.set(f.properties.id, f.properties.name_ko));
+  LineStatus.register(LINES);
   // I9 (2026-11-14): 그래프는 첫 화면 뒤에 만든다(lazy) — 길찾기 등 처음 쓸 때 또는 지도 준비 뒤 쉬는 시간(buildRouteGraphIdle)
   RouteFinder.buildGraph(LINES, STATIONS, { lazy: true });
   // 지도에 따로 그리지 않는 급행 계통(ITX-청춘)도 경로 결과에 이름이 나오게
-  if (RouteFinder.extraLines) RouteFinder.extraLines().forEach(x => lineNameOf.set(x.id, x.name_ko));
+  if (RouteFinder.extraLines) {
+    const extras = RouteFinder.extraLines();
+    extras.forEach(x => lineNameOf.set(x.id, x.name_ko));
+    LineStatus.register(extras);
+  }
   // K11 (6차 ①B1): 콘솔 출력 대신 — 개발 때 콘솔에서 __routeGraph 로 본다(보면 그때 만든다)
   Object.defineProperty(window, '__routeGraph', { configurable: true, get: () => RouteFinder.ensureGraph() });
   attachAutocomplete(document.getElementById('route-from'));
@@ -1474,7 +1592,7 @@ function resolveRoutePair(fromInput, toInput) {
 }
 function stationLinesLabel(s) {
   // 노선 3개까지 + 나머지는 '+N' (서울역 10개 중 3개만 보여 1·4호선 역이 아닌 줄 알던 것, P16)
-  const names = [...new Set((s.properties.lines || []).map(lid => lineNameOf.get(lid) || lid))];
+  const names = [...new Set((s.properties.lines || []).map(lid => LineStatus.name(lid, lineNameOf.get(lid))))];
   return names.slice(0, 3).join('·') + (names.length > 3 ? ' +' + (names.length - 3) : '');
 }
 document.getElementById('route-btn').addEventListener('click', () => {
@@ -1761,7 +1879,7 @@ document.getElementById('route-go').addEventListener('click', () => {
   // 미개통 노선을 지나는 경로는 명시적으로 알린다.
   // (이 지도는 착공·계획 노선까지 그리므로, 지금 갈 수 있는 길로 오해하면 안 된다)
   if (r.unopenedLines && r.unopenedLines.length) {
-    const names = r.unopenedLines.map(id => lineNameOf.get(id) || id).join(', ');
+    const names = r.unopenedLines.map(id => LineStatus.name(id, lineNameOf.get(id))).join(', ');
     html += `<div class="unopened-notice"><i data-ic="alert"></i> 미개통 구간 포함 — ${names}
       <span class="unopened-sub">가정: 계획 노선 모두 개통(시기 미정 포함) — 지금은 탈 수 없어요</span></div>`;
   }
@@ -1774,7 +1892,7 @@ document.getElementById('route-go').addEventListener('click', () => {
         ? `<div class="leg"><i data-ic="walk"></i> ${a}역 내 환승 (도보 이동)</div>`
         : `<div class="leg"><i data-ic="walk"></i> ${a} → ${b} (도보 이동)</div>`;
     } else {
-      const ln = (lineNameOf.get(leg.lineId) || leg.lineId) + (leg.branch ? ` (${leg.branch})` : '');   // 갈래 운행 — 성수지선 등 (11-15)
+      const ln = LineStatus.name(leg.lineId, lineNameOf.get(leg.lineId)) + (leg.branch ? ` (${leg.branch})` : '');   // 갈래 운행 — 성수지선 등 (11-15)
       const lineColor = (LINES.find(l => l.properties.id === leg.lineId)?.properties.color) || '#888';
       const badge = leg.unopened ? ` <span class="badge-unopened">미개통</span>` : '';
       // 경유역 목록 (네이버 스타일: 세로 타임라인, 전부 표시)
@@ -1851,7 +1969,7 @@ function routeLineInfo(lineId) {
   const x = !l && lineId && RouteFinder.extraLines ? RouteFinder.extraLines().find(e => e.id === lineId) : null;
   return {
     color: (l && l.properties.color) || (x && x.color) || '#8a8f98',
-    name: (l && l.properties.name_ko) || (x && x.name_ko) || '도보',
+    name: !lineId ? '도보' : LineStatus.name(lineId, (l && l.properties.name_ko) || (x && x.name_ko)),
     walk: !lineId,
   };
 }
@@ -2537,7 +2655,7 @@ document.getElementById('locate-btn').addEventListener('click', () => {
     map.flyTo({ center: [lng, lat], zoom: 14, duration: 1000 });
     if (best) {
       const nm = best.properties.name_ko;
-      const lns = (best.properties.lines || []).map(lid => lineNameOf.get(lid) || lid).join('·');
+      const lns = (best.properties.lines || []).map(lid => LineStatus.name(lid, lineNameOf.get(lid))).join('·');
       setStatus(`내 위치: 가장 가까운 역은 ${nm} (${bestD.toFixed(1)}km${lns ? ' · ' + lns : ''})`);
     } else setStatus('내 위치로 이동했습니다.');
   }, err => {
@@ -2666,7 +2784,7 @@ function openStationPopup(feature) {
   const lineIds = orig.properties.lines || [];
   const lineHtml = lineIds.length ? lineIds.map(lid => {
     const ln = LINES.find(l => l.properties.id === lid);
-    const nm = lineNameOf.get(lid) || lid;
+    const nm = LineStatus.name(lid, lineNameOf.get(lid));
     const col = ln ? (ln.properties.color || '#888') : '#888';
     const st = ln && (ln.properties.status || 'open') !== 'open' ? ' (' + LineStatus.word(ln.properties.status) + ')' : '';
     return `<span class="st-line"><span class="dot" style="background:${col}"></span>${nm}${st}</span>`;
@@ -2879,7 +2997,7 @@ const KbNav = (() => {
       marker = new maplibregl.Marker({ element: el });
     }
     marker.setLngLat(s.geometry.coordinates).addTo(map);
-    const lines = (s.properties.lines || []).map(l => lineNameOf.get(l) || l).slice(0, 4).join('·');
+    const lines = (s.properties.lines || []).map(l => LineStatus.name(l, lineNameOf.get(l))).slice(0, 4).join('·');
     setStatus(`${s.properties.name_ko}역 (${lines}) — ${idx + 1}/${list.length}. Enter: 열기 · N/P: 다음/이전`);
   }
   function step(dir) {

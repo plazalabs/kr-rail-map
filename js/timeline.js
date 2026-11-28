@@ -124,7 +124,7 @@
       var sc = stationCount(p.id);
       return {
         id: p.id,
-        name: p.name_ko || p.id,
+        name: LineStatus.name(p.id, p.name_ko),
         color: p.color || '#888888',
         status: p.status,
         statusLabel: LineStatus.word(p.status),

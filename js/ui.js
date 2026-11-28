@@ -201,13 +201,26 @@ const UI = (() => {
   }
 
   /* ---------- 드로어 ---------- */
+  function syncSidebarToggle() {
+    const btn = document.getElementById('sidebar-toggle');
+    if (!btn) return;
+    const open = isMobile()
+      ? document.body.classList.contains('drawer-open')
+      : !document.body.classList.contains('sidebar-hidden');
+    const label = open ? '패널 접기' : '패널 펼치기';
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+  }
   function openDrawer() {
     document.body.classList.add('drawer-open');
+    syncSidebarToggle();
     const b = document.getElementById('sidebar-backdrop');
     if (b) { b.hidden = false; requestAnimationFrame(() => b.classList.add('show')); }
   }
   function closeDrawer() {
     document.body.classList.remove('drawer-open');
+    syncSidebarToggle();
     const b = document.getElementById('sidebar-backdrop');
     if (b) {
       b.classList.remove('show');
@@ -220,14 +233,16 @@ const UI = (() => {
     const btn = document.getElementById('sidebar-toggle');
     if (btn && !btn.dataset.bound) {
       btn.dataset.bound = '1';
-      btn.setAttribute('aria-expanded', 'true');
+      syncSidebarToggle();
       btn.addEventListener('click', () => {
-        if (isMobile()) { openDrawer(); return; }
-        const hidden = document.body.classList.toggle('sidebar-hidden');
+        if (isMobile()) {
+          if (document.body.classList.contains('drawer-open')) closeDrawer();
+          else openDrawer();
+          return;
+        }
+        document.body.classList.toggle('sidebar-hidden');
         // 아이콘은 그대로 둔다. 접기/펼치기 모두 '패널 토글'이라 메뉴 아이콘이 맞다.
-        btn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
-        btn.setAttribute('aria-label', hidden ? '패널 펼치기' : '패널 접기');
-        btn.title = hidden ? '패널 펼치기' : '패널 접기';
+        syncSidebarToggle();
         setTimeout(() => { try { map.resize(); } catch (e) {} syncSidePad(); }, 60);
       });
     }
@@ -252,6 +267,7 @@ const UI = (() => {
     if (bd) bd.addEventListener('click', closeDrawer);
     window.matchMedia('(max-width: 980px)').addEventListener('change', e => {
       if (!e.matches) closeDrawer();
+      syncSidebarToggle();
     });
   }
 

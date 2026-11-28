@@ -1,18 +1,109 @@
-/* LineStatus — 노선 상태(status) 하나에서 화면 말 하나를 만든다.
+/* LineStatus — 노선 상태(status)와 화면 표시 이름의 단일 출처.
  * 표기 규칙(CLAUDE.md 3장): '운행 중 / 공사 중 / 계획 / 구상'. 화면 파일은 이 말을 직접 쓰지 않고 여기서 받는다.
  * status 가 없는 노선은 운행 중(lines.geojson 기본). */
 (function () {
   'use strict';
   var WORDS = { open: '운행 중', construction: '공사 중', planned: '계획', proposed: '구상' };
+  var registry = Object.create(null);
+  var FALLBACK_NAMES = {
+    'gtx-c-sangnoksu': 'GTX-C 상록수 갈래',
+    'gtx-a-seoul-suseo': 'GTX-A 서울역~수서',
+    'gtx-a-changneung': 'GTX-A 창릉 정차',
+    'gtx-a-pyeongtaek': 'GTX-A 평택 연장',
+    'gtx-a-samseong-stop': 'GTX-A 삼성역 정차',
+    'gyeongui-line-seoul': '경의선 (서울역 방면)',
+    'great-train-express-line-a': 'GTX-A',
+    'gtx-b': 'GTX-B',
+    'gtx-c': 'GTX-C',
+    'gtx-d': 'GTX-D',
+    'gtx-e': 'GTX-E',
+    'gtx-f': 'GTX-F',
+    'gtx-g': 'GTX-G',
+    'gtx-h': 'GTX-H',
+    'itx-cheongchun': 'ITX-청춘',
+    'arex': '인천국제공항철도',
+    'gyeongui-jungang-line': '경의·중앙선',
+    'suin-bundang-line': '수인·분당선',
+    'seoul-metropolitan-subway-line-1': '수도권 전철 1호선',
+    'seoul-subway-line-2': '서울 지하철 2호선',
+    'seoul-metro-line-3': '수도권 전철 3호선',
+    'seoul-metropolitan-subway-line-4': '수도권 전철 4호선',
+    'seoul-subway-line-5': '서울 지하철 5호선',
+    'seoul-subway-line-6': '서울 지하철 6호선',
+    'seoul-subway-line-7': '서울 지하철 7호선',
+    'seoul-subway-line-8': '서울 지하철 8호선',
+    'seoul-subway-line-9': '서울 지하철 9호선',
+    'seoul-metropolitan-subway-shinbundang-line': '신분당선',
+    'seoul-metropolitan-subway-gyeongchun-line': '경춘선',
+    'seoul-metropolitan-subway-gyeonggang-line': '경강선',
+    'seoul-metropolitan-subway-seohae-line': '서해선(광역전철)',
+    'sillim-line': '신림선',
+    'ui-sinseol-line': '우이신설선',
+    'gimpo-goldline': '김포 골드라인',
+    'incheon-subway-line-1': '인천 도시철도 1호선',
+    'incheon-subway-line-2': '인천 도시철도 2호선',
+    'dongbuk-line': '동북선',
+    'dongbu-line': '동부선',
+    'donghae-line': '동해선',
+    'daegyeong-line': '대경선',
+    'yangsan-line': '양산선',
+    'busan-metro-line-2-yangsan-ext': '부산 2호선 양산중앙 연장',
+    'daejeon-metro-line-2': '대전 도시철도 2호선',
+    'daegusaneop-line': '대구산업선',
+    'gwangju-metro-line-2-inner-circle-line': '광주 도시철도 2호선'
+  };
+  var RAW_ID_RE = /^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)+$/;
+
+  function isRawId(s) {
+    if (!s || typeof s !== 'string') return false;
+    return RAW_ID_RE.test(s) || Object.prototype.hasOwnProperty.call(FALLBACK_NAMES, s);
+  }
   function word(st) { return WORDS[st || 'open'] || String(st); }
-  /* 노선 글자 {n: 이름, s: status, y: open_year} — 지도 라벨·rank.html 역 카드·rank.html 공유 그림·앱 공유 카드·길찾기 비교 카드가
+
+  /* 노선 데이터(GeoJSON Feature 배열 · {id, name_ko} 배열 · {id: {n}|[이름]|이름} 사전)를 등록한다. */
+  function register(src) {
+    if (!src) return;
+    if (Array.isArray(src)) {
+      for (var i = 0; i < src.length; i++) {
+        var item = src[i];
+        var p = item && item.properties ? item.properties : item;
+        if (p && p.id && p.name_ko && !isRawId(p.name_ko)) registry[p.id] = p.name_ko;
+      }
+      return;
+    }
+    if (typeof src === 'object') {
+      var keys = Object.keys(src);
+      for (var k = 0; k < keys.length; k++) {
+        var id = keys[k], v = src[id];
+        var nm = typeof v === 'string' ? v : Array.isArray(v) ? v[0] : (v && (v.n || v.name_ko));
+        if (nm && !isRawId(nm)) registry[id] = nm;
+      }
+    }
+  }
+
+  /* 내부 노선 ID 가 화면에 그대로 찍히지 않도록 사람 읽는 한국어 이름을 돌려준다. */
+  function name(id, known) {
+    var k = typeof known === 'string' ? known.trim() : '';
+    if (k && !isRawId(k)) return k;
+    var key = id == null ? '' : String(id).trim();
+    if (!key) return '';
+    if (!isRawId(key)) return key;
+    if (registry[key]) return registry[key];
+    if (Object.prototype.hasOwnProperty.call(FALLBACK_NAMES, key)) return FALLBACK_NAMES[key];
+    var gm = /^gtx-([a-h])(?:-.+)?$/i.exec(key);
+    if (gm) return 'GTX-' + gm[1].toUpperCase();
+    return '철도 노선';
+  }
+
+  /* 노선 글자 {id?, n: 이름, s: status, y: open_year} — 지도 라벨·rank.html 역 카드·공유 그림·길찾기 비교 카드가
    * 이 함수 하나를 쓴다. 개통 전: '이름 (상태 말 · 연도)', 연도 없으면 '이름 (상태 말)'. 운행 중: 이름만. */
   function label(m) {
     if (!m) return '';
-    if ((m.s || 'open') === 'open') return m.n;
-    return m.n + ' (' + word(m.s) + (typeof m.y === 'number' ? ' · ' + m.y : '') + ')';
+    var nm = name(m.id || m.n, m.n);
+    if ((m.s || 'open') === 'open') return nm;
+    return nm + ' (' + word(m.s) + (typeof m.y === 'number' ? ' · ' + m.y : '') + ')';
   }
-  var api = { WORDS: WORDS, word: word, label: label };
+  var api = { WORDS: WORDS, word: word, label: label, name: name, register: register };
   if (typeof globalThis !== 'undefined') globalThis.LineStatus = api;
   if (typeof window !== 'undefined') window.LineStatus = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

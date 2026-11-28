@@ -50,7 +50,10 @@
   }
 
   function lineChips(ids, onlyPlan) {
-    const list = (ids || []).map(id => ({ id, m: lineInfo[id] })).filter(x => x.m && (!onlyPlan || (x.m.s && x.m.s !== 'open')));
+    const list = (ids || []).map(id => {
+      const m = lineInfo[id];
+      return m ? { id, m: Object.assign({ id }, m, { n: LineStatus.name(id, m.n) }) } : null;
+    }).filter(x => x && (!onlyPlan || (x.m.s && x.m.s !== 'open')));
     list.sort((a, b) => (/GTX/.test(b.m.n) - /GTX/.test(a.m.n)) || (a.m.n < b.m.n ? -1 : 1));
     const seen = new Set();
     return list.filter(x => { if (seen.has(x.m.n)) return false; seen.add(x.m.n); return true; });
@@ -403,6 +406,7 @@
   Promise.all([fetch('data/rank.json').then(r => r.ok ? r.json() : Promise.reject(r.status)), window.GtxLink ? GtxLink.load() : {}]).then(([d, g]) => {
     gtxIds = g;
     doc = d; lineInfo = d.lines || {};
+    LineStatus.register(lineInfo);
     DEF_Y = RankTable.defaultYear(d); if (!st.y) st.y = DEF_Y;
     // ?open=역ID 로 들어오면(지도 역 상세의 '떡상 랭킹에서 보기') 그 역 카드를 펼친다 — 목록 밖이면 이름으로 찾고, 수도권 밖이면 전국
     if (st.open) {

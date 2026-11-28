@@ -32,10 +32,13 @@
     ];
     var OTHER_NEW = '그 밖의 새 노선', NO_NEW = '환승으로 빨라지는 역', NONE = '변화 없음';
 
+    var LS = typeof LineStatus !== 'undefined' ? LineStatus
+      : (typeof require === 'function' ? (function () { try { return require('./line-status.js'); } catch (e) { return null; } })() : null);
+
     function familyOf(lineId, lines) {
       for (var i = 0; i < FAMILY.length; i++) if (FAMILY[i][0].test(lineId)) return FAMILY[i][1];
       var m = lines && lines[lineId];
-      return m && m.n ? m.n : lineId;
+      return LS && LS.name ? LS.name(lineId, m && m.n) : (m && m.n ? m.n : lineId);
     }
     function isNewLine(lineId, lines) {
       var m = lines && lines[lineId];

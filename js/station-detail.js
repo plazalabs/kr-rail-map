@@ -335,7 +335,7 @@
 
   function lineRow(lid) {
     var line = lineById(lid);
-    var nm = line ? (line.properties.name_ko || lid) : lid;
+    var nm = LineStatus.name(lid, line && line.properties.name_ko);
     var col = line ? (line.properties.color || '#888') : '#888';
     var st = line ? (line.properties.status || 'open') : 'open';
     var label = LineStatus.word(st);
@@ -383,7 +383,7 @@
 
   function adjRow(lid, stationId) {
     var line = lineById(lid);
-    var nm = line ? (line.properties.name_ko || lid) : lid;
+    var nm = LineStatus.name(lid, line && line.properties.name_ko);
     var col = line ? (line.properties.color || '#888') : '#888';
     var a = adjacent(lid, stationId);
     // 인접역은 '이 노선 위의' 그 이름 역 ID 로 잇는다 (IMPL12 — 이름으로 전체를 찾으면 교대가 부산 교대로 갔다)

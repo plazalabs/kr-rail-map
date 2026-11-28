@@ -70,7 +70,7 @@
     const n = names.size;
     return {
       id: lid,
-      name: p.name_ko || lid,
+      name: LineStatus.name(lid, p.name_ko),
       nameEn: p.name_en || '',
       color: p.color || '#888888',
       km: km,
@@ -129,7 +129,7 @@
       .map(f => {
         const p = f.properties;
         const sel = p.id === selId ? ' selected' : '';
-        return `<option value="${p.id}"${sel}>${escapeHtml(p.name_ko || p.id)}</option>`;
+        return `<option value="${p.id}"${sel}>${escapeHtml(LineStatus.name(p.id, p.name_ko))}</option>`;
       })
       .join('');
   }

@@ -20,6 +20,12 @@ const RouteCompare = (() => {
   let RF = null;                 // RouteFinder — 그래프·시간모델의 유일한 출처
   let lineNameOf = new Map();
   let lineMetaOf = new Map();   // 카드에 노선 상태·목표 연도 (commuteCardInfo)
+  const LS = typeof LineStatus !== 'undefined' ? LineStatus
+    : (typeof require === 'function' ? (() => { try { return require('./line-status.js'); } catch (e) { return null; } })() : null);
+  function lineName(id) {
+    const known = lineNameOf.get(id);
+    return LS && LS.name ? LS.name(id, known) : (known || id);
+  }
 
   function hav(ax, ay, bx, by) {
     const r = Math.PI / 180;
@@ -231,7 +237,7 @@ const RouteCompare = (() => {
       });
     }
     // 개통 전 GTX(B·C 등) — 공식 요금이 없다. 일반 전철 요금으로만 셈했다는 사실을 밝힌다
-    const futureGtx = Array.from(new Set((r.legs || []).filter(l => !l.walk && isFutureGtx(l.lineId)).map(l => lineNameOf.get(l.lineId) || l.lineId)));
+    const futureGtx = Array.from(new Set((r.legs || []).filter(l => !l.walk && isFutureGtx(l.lineId)).map(l => lineName(l.lineId))));
     if (futureGtx.length) extraParts.push({ kind: 'pending', line: futureGtx.join('·'), fare: 0, basis: 'estimate' });
     if (arexIndepKm > 0) metroLegKm = Math.max(0, metroLegKm - arexIndepKm);
     if (metroLegKm < 0.05) metroLegKm = 0;   // 구간 거리 합의 부동소수 찌꺼기(2터미널→운서가 1,550원 더 붙던 것)
@@ -744,7 +750,7 @@ const RouteCompare = (() => {
   // "개통되면 얼마나 좋아지냐" 다. 두 값을 나란히 놓고 차이를 숫자로 보여준다.
   function nowFutureHtml(cmp) {
     if (!cmp || cmp.status === 'none' || !cmp.future) return '';
-    const names = (cmp.lines || []).map(id => lineNameOf.get(id) || id);
+    const names = (cmp.lines || []).map(id => lineName(id));
     const lineTxt = names.length ? `<b>${escapeHtml(names.join(' · '))}</b> ` : '';
     const f = cmp.future;
 
@@ -848,7 +854,7 @@ const RouteCompare = (() => {
     // 미개통 노선을 지나는 경로는 명시한다.
     // 이 지도는 착공·계획 노선까지 그리므로 '지금 갈 수 있는 길'로 오해하면 안 된다.
     if (r.unopenedLines && r.unopenedLines.length) {
-      const names = r.unopenedLines.map(id => lineNameOf.get(id) || id).join(', ');
+      const names = r.unopenedLines.map(id => lineName(id)).join(', ');
       html += `<div class="unopened-notice"><i data-ic="alert"></i> 미개통 구간 포함 — ${escapeHtml(names)}` +
         `<span class="unopened-sub">가정: 계획 노선 모두 개통(시기 미정 포함) — 지금은 탈 수 없어요</span></div>`;
     }
@@ -861,7 +867,7 @@ const RouteCompare = (() => {
           ? `<div class="leg"><i data-ic="walk"></i> ${a}역 내 환승 (도보 이동)</div>`
           : `<div class="leg"><i data-ic="walk"></i> ${a} → ${b} (도보 이동)</div>`;
       } else {
-        const ln = escapeHtml((lineNameOf.get(leg.lineId) || leg.lineId) + (leg.branch ? ` (${leg.branch})` : ''));   // 갈래 운행 (11-15)
+        const ln = escapeHtml(lineName(leg.lineId) + (leg.branch ? ` (${leg.branch})` : ''));   // 갈래 운행 (11-15)
         const segStations = [];
         const step = i2 > i1 ? 1 : -1;
         for (let i = i1; i !== i2; i += step) segStations.push(stLink(r.path[i]));
@@ -889,7 +895,7 @@ const RouteCompare = (() => {
   function openOnlyHintHtml(all) {
     const f = all.future;
     if (!f || !(f.unopenedLines || []).length) return '';
-    const names = escapeHtml(f.unopenedLines.map(id => lineNameOf.get(id) || id).join(' · '));
+    const names = escapeHtml(f.unopenedLines.map(id => lineName(id)).join(' · '));
     const how = `<span class="rc-oo-how">위 <b>개통 예정 노선 포함</b>을 켜면 개통 후 경로를 볼 수 있습니다.</span>`;
     if (!all.time) return `<div class="rc-oo-hint"><i data-ic="clock"></i> 개통 예정 <b>${names}</b> 개통 후에는 약 ${f.minutes}분 (지금은 갈 수 없음). ${how}</div>`;
     const saved = all.time.minutes - f.minutes;
@@ -1021,7 +1027,10 @@ const RouteCompare = (() => {
   // 'GTX-D (계획 · 2035)' — 카드가 퍼질 때 확정된 노선처럼 읽히지 않게 상태·목표 연도를 붙인다 (노선 글자는 LineStatus.label 하나)
   function lineStatusLabel(id) {
     const m = lineMetaOf.get(id) || {};
-    return LineStatus.label({ n: lineNameOf.get(id) || id, s: m.status, y: m.year });
+    const known = lineNameOf.get(id);
+    const L = typeof LineStatus !== 'undefined' ? LineStatus : LS;
+    const nm = L && L.name ? L.name(id, known) : (known || id);
+    return L && L.label ? L.label({ id, n: nm, s: m.status, y: m.year }) : nm;
   }
 
   function hide() {
@@ -1037,6 +1046,10 @@ const RouteCompare = (() => {
     lineNameOf = new Map(lines.map(f => [f.properties.id, f.properties.name_ko]));
     lineMetaOf = new Map(lines.map(f => [f.properties.id, { status: f.properties.status, year: f.properties.open_year }]));
     if (RF.extraLines) RF.extraLines().forEach(x => lineNameOf.set(x.id, x.name_ko));   // ITX-청춘 등 급행 계통
+    if (LS && LS.register) {
+      LS.register(lines);
+      if (RF.extraLines) LS.register(RF.extraLines());
+    }
   }
 
   // 테스트에서 요금표를 직접 검증할 수 있도록 노출한다.

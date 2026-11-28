@@ -144,7 +144,7 @@ background:var(--bg,#fff);color:var(--text,#222);font-size:var(--fs-sm);margin-b
       .map(l => {
         const p = l.properties;
         const st = p.status && p.status !== 'open' ? ' (' + statusLabel(p.status) + ')' : '';
-        return `<option value="${esc(p.id)}">${esc(p.name_ko || p.id)}${esc(st)}</option>`;
+        return `<option value="${esc(p.id)}">${esc(LineStatus.name(p.id, p.name_ko))}${esc(st)}</option>`;
       }).join('');
     panel.innerHTML = `
 <div id="cv-head">노선 영향권 <button id="cv-close" title="닫기" aria-label="닫기"><i data-ic="close"></i></button></div>

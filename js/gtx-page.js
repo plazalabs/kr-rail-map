@@ -11,8 +11,9 @@
   var norm = function (q) { return String(q || '').replace(/\s+/g, '').replace(/역$/, ''); };
 
   function lineText(id) {
-    var l = D.lines[id]; if (!l) return id;
-    return LineStatus.label({ n: l[0], s: l[1], y: l[2] });
+    var l = D.lines[id];
+    if (!l) return LineStatus.name(id);
+    return LineStatus.label({ id: id, n: l[0], s: l[1], y: l[2] });
   }
   function bigText(x) {
     var d = x.d == null ? null : D.dest[x.d];
@@ -156,7 +157,7 @@
       if (r.ids.length === 1) { render(r.ids[0]); return; }
       msg.textContent = r.dong ? '이 동에 있는 역을 고르세요' : '이름이 같은 역이 여럿이에요. 하나를 고르세요';
       r.ids.forEach(function (id) {
-        var x = D.s[id], li = el('li'), b = el('button', null, x.n + ' · ' + (x.g || x.r) + (x.ln.length ? ' · ' + x.ln.map(function (l) { return D.lines[l] ? D.lines[l][0] : l; }).join('·') : ''));
+        var x = D.s[id], li = el('li'), b = el('button', null, x.n + ' · ' + (x.g || x.r) + (x.ln.length ? ' · ' + x.ln.map(function (l) { return LineStatus.name(l, D.lines[l] && D.lines[l][0]); }).join('·') : ''));
         b.type = 'button'; b.addEventListener('click', function () { render(id); }); li.appendChild(b); pick.appendChild(li);
       });
       pick.hidden = false; $('card').hidden = true;
@@ -188,6 +189,7 @@
   Promise.all([fetch('data/gtx-card.json').then(function (r) { return r.json(); }), fetch('data/rank-top.json').then(function (r) { return r.json(); }).catch(function () { return null; })])
     .then(function (res) {
       D = res[0]; TOP = res[1];
+      LineStatus.register(D && D.lines);
       renderTop();
       var q = $('q');
       q.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(q.value, '입력'); });

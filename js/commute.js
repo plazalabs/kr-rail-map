@@ -61,7 +61,11 @@
     const same = ST.filter(x => x.properties.name_ko === p.name_ko).length > 1;
     if (!same) return p.name_ko;
     const reg = regionLabel(p.id);
-    return p.name_ko + ' · ' + (reg || (p.lines || [])[0] || p.id);
+    const firstLine = (p.lines || [])[0];
+    const lineNm = firstLine
+      ? (typeof LineStatus !== 'undefined' && LineStatus.name ? LineStatus.name(firstLine) : firstLine)
+      : '';
+    return p.name_ko + (reg || lineNm ? ' · ' + (reg || lineNm) : '');
   }
   function findByLabel(text) {
     const t = String(text || '').trim();

@@ -552,5 +552,21 @@ console.log('\n[대비] 강조 상자 \'−5분\'(.rc-nf-delta) — pink 만 보
   check('다른 테마에는 −5분 보정 규칙이 없음', !/body\[data-theme="(light|dark|eclipse|neon|hospital|win95)"\] \.rc-nf\.hot \.rc-nf-delta/.test(css));
 }
 
+console.log('\n[노선 이름 한 곳] LineStatus.name 예비 이름표 = 자료 이름 (숙제 39)');
+{
+  const src = fs.readFileSync(path.join(ROOT, 'js/line-status.js'), 'utf8');
+  const fb = vm.runInNewContext('(' + src.match(/FALLBACK_NAMES = (\{[\s\S]*?\});/)[1] + ')');
+  const truth = {};
+  JSON.parse(fs.readFileSync(path.join(ROOT, 'data/lines.geojson'), 'utf8')).features.forEach(f => { truth[f.properties.id] = f.properties.name_ko; });
+  const rank = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/rank.json'), 'utf8'));
+  Object.keys(rank.lines || {}).forEach(id => { if (!(id in truth) && rank.lines[id].n) truth[id] = rank.lines[id].n; });
+  truth['itx-cheongchun'] = 'ITX-청춘';   // js/route.js EXPRESS name_ko
+  const bad = Object.keys(fb).filter(id => truth[id] !== fb[id]).map(id => id + ': ' + fb[id] + ' ≠ ' + truth[id]);
+  check('예비 이름표의 모든 이름이 lines.geojson·rank.json·route.js 이름과 글자까지 같음', bad.length === 0, bad.join(' / '));
+  check("name('gtx-c-sangnoksu') = 자료 이름(등록 전에도)", LineStatusLib.name('gtx-c-sangnoksu') === truth['gtx-c-sangnoksu']);
+  check("모르는 내부 ID 는 ID 를 찍지 않음", LineStatusLib.name('zz-unknown-line') === '철도 노선');
+  check("사람 이름이 주어지면 그대로", LineStatusLib.name('sillim-line', '신림선') === '신림선');
+}
+
 console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);

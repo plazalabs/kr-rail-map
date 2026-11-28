@@ -72,7 +72,7 @@
   function statusLabel(st) { return LineStatus.word(st); }
   function lineName(lid) {
     const f = LN.find(l => l.properties.id === lid);
-    return f ? (f.properties.name_ko || lid) : lid;
+    return LineStatus.name(lid, f && f.properties.name_ko);
   }
   function lineColor(lid) {
     const f = LN.find(l => l.properties.id === lid);

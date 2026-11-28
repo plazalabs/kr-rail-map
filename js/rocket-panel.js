@@ -106,7 +106,8 @@
       var y = null;
       Object.keys(doc.year_lines || {}).forEach(function (k) { if (doc.year_lines[k].indexOf(lid) >= 0) y = k; });
       if (at && at !== 'all' && (y == null || +y > +at)) return;   // 이 시나리오(그해까지 개통)에 안 들어간 노선
-      out.push({ id: lid, n: ln.n, c: ln.c, y: y });
+      var nm = (typeof LineStatus !== 'undefined' && LineStatus.name) ? LineStatus.name(lid, ln.n) : ln.n;
+      out.push({ id: lid, n: nm, c: ln.c, y: y });
     });
     out.sort(function (a, b) { return (a.y == null ? 9999 : +a.y) - (b.y == null ? 9999 : +b.y); });
     return out;

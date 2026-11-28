@@ -47,7 +47,7 @@
         if ((s.properties.lines || []).includes(lid)) stIds.add(s.properties.id);
       });
       return {
-        id: lid, name: p.name_ko || lid, color: p.color || '#888',
+        id: lid, name: LineStatus.name(lid, p.name_ko), color: p.color || '#888',
         status: p.status || 'open', category: p.category || 'etc',
         km, stations: stIds.size
       };

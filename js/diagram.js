@@ -638,7 +638,7 @@ const DiagramMode = (() => {
               const dup = arr.filter(q => q.name_ko === p.name_ko).length > 1;
               const kind = { metro: '광역전철', conventional: '일반철도', urban: '도시철도', ktx: '고속철도' }[p.category] || '';
               const o = document.createElement('option'); o.value = p.id;
-              o.textContent = (p.name_ko || p.id) + (dup && kind ? ' (' + kind + ')' : '');
+              o.textContent = LineStatus.name(p.id, p.name_ko) + (dup && kind ? ' (' + kind + ')' : '');
               pick.appendChild(o);
             });
           pick.onchange = () => focusLine(pick.value || null);
@@ -788,7 +788,7 @@ const DiagramMode = (() => {
       };
       const nameOf = id => {
         const l = LINES.find(f => f.properties.id === id);
-        return l ? (l.properties.name_ko || id) : id;
+        return LineStatus.name(id, l && l.properties.name_ko);
       };
       card = document.createElement('div');
       card.className = 'dg-card';

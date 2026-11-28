@@ -404,7 +404,12 @@ console.log('\n[지연 로딩] 역 상세 전용 데이터는 첫 화면에서 �
     /detailDataRequested = true/.test(fn) && fn.includes('access.json') && /loadInvestData\(\)/.test(fn));
   check('loadInvestData() 가 시세·단지·공급을 투자 모드일 때만 한 번 받음',
     inv0 > 0 && /if \(investDataRequested \|\| !investOn\(\)\) return;\s*investDataRequested = true/.test(ifn) &&
-    ['station-price.json', 'station-complex.json', 'station-dev.json'].every(f => ifn.includes(f)));
+    /loadPriceData\(\)/.test(ifn) && ['station-complex.json', 'station-dev.json'].every(f => ifn.includes(f)));
+  // 시세는 loadPriceData() 한 곳에서만 받는다 — 퀴즈 예산 계산도 투자 모드를 켜지 않고 이걸 쓴다(숙제 16)
+  const pp0 = app.indexOf('function loadPriceData()');
+  const pfn = app.slice(pp0, app.indexOf('\n}', pp0));
+  check('loadPriceData() 가 시세를 한 번만 받고(같은 약속 재사용) 투자 모드를 켜지 않음',
+    pp0 > 0 && pfn.includes('station-price.json') && /if \(!priceDataP\)/.test(pfn) && !/KR_MODE\.set|setInvest/.test(pfn));
   check('역 상세를 열 때(beforeShow)와 투자분석을 켤 때 loadDetailData() 호출',
     /StationDetail\.beforeShow = loadDetailData/.test(app) && /if \(on\) loadDetailData\(\)/.test(app) && /api\.beforeShow\(feature\)/.test(sd));
   check('자료 도착 시 투자분석 결과도 다시 그림 (InvestAnalyzer.refresh)',

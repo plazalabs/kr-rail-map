@@ -1066,7 +1066,7 @@ function renderSearch(raw) {
     searchHits = [];
     const none = document.createElement('div');
     none.className = 'hit-none';
-    none.textContent = `'${raw}' 에 해당하는 역이 없습니다`;
+    none.textContent = `'${raw}'에 해당하는 역이 없습니다`;
     searchBox.appendChild(none);
     searchInput.setAttribute('aria-expanded', 'true');
     return;
@@ -1233,7 +1233,7 @@ function routeFromStation(stationName, which, stationId, opts) {
   const how = viaMap ? '지도에서 누르거나 입력하세요' : '입력하세요';
   setStatus(which === 'from'
     ? `${stationName}에서 출발 — 도착역을 ${how}.`
-    : `${stationName}으로 도착 — 출발역을 ${how}.`);
+    : `${typeof KRJosa !== 'undefined' ? KRJosa.attach(stationName, '으로') : stationName + '으로'} 도착 — 출발역을 ${how}.`);
 }
 
 /* ---------- 길찾기 UI ---------- */
@@ -1694,8 +1694,10 @@ document.getElementById('route-go').addEventListener('click', () => {
     return;
   }
   if (pair.guessed.length) {
+    const lastG = pair.guessed[pair.guessed.length - 1];
+    const ro = typeof KRJosa !== 'undefined' ? KRJosa.pick(lastG.properties.name_ko, '으로') : '으로';
     setStatus('동명역: ' + pair.guessed.map(s => `${s.properties.name_ko}(${stationLinesLabel(s)})`).join(', ') +
-      ' 으로 해석했습니다. 다른 역이면 입력칸 목록에서 고르세요.');
+      ro + ' 해석했습니다. 다른 역이면 입력칸 목록에서 고르세요.');
   }
   routeOthersShown = false;   // 새 경로는 기본(경로 밖 역 점 숨김)
   // 3종 비교 모듈이 있으면 사용, 없으면 기존 단일 경로
@@ -2293,16 +2295,30 @@ window.KR_openStationById = id => { const f = stationById(id); if (f) pickSearch
 // KR_MODE 가 없으면(모듈을 못 불러옴) 예전 동작(전부 보임)으로 물러난다.
 const investOn = () => typeof KR_MODE === 'undefined' || KR_MODE.isInvest();
 let investDataRequested = false;
+let priceDataP = null;
 function detailRedraw(ok) {
   if (ok === false) return;
   if (typeof StationDetail !== 'undefined') StationDetail.refresh();
   if (typeof InvestAnalyzer !== 'undefined' && InvestAnalyzer.refresh) InvestAnalyzer.refresh();
 }
+// 시세 요약(station-price.json)만 받는다 — 투자 모드와 무관하게 퀴즈 예산 계산에서도 쓴다(투자 모드는 켜지 않는다).
+function loadPriceData() {
+  if (typeof StationPrice === 'undefined') return Promise.resolve(false);
+  if (StationPrice.isReady()) return Promise.resolve(true);
+  if (!priceDataP) {
+    priceDataP = watchData('주변 시세', StationPrice.load('data/station-price.json')).then(ok => {
+      detailRedraw(ok);
+      return ok !== false && StationPrice.isReady();
+    });
+  }
+  return priceDataP;
+}
+window.KR_loadPriceData = loadPriceData;
 function loadInvestData() {
   if (investDataRequested || !investOn()) return;
   investDataRequested = true;
   if (typeof StationPrice !== 'undefined') {
-    watchData('주변 시세', StationPrice.load('data/station-price.json')).then(detailRedraw);
+    loadPriceData();
     watchData('단지 정보', StationPrice.loadComplexes('data/station-complex.json')).then(detailRedraw);
   }
   if (typeof StationDev !== 'undefined') watchData('입주 예정 세대', StationDev.load('data/station-dev.json')).then(detailRedraw);

@@ -61,7 +61,7 @@
   if (typeof document === 'undefined') { global.StationQuiz = { Logic: Logic }; return; }
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var el = null, ans = { dest: null, limit: 45, budget: 0, withUnopened: false }, step = 0, opener = null;
+  var el = null, ans = { dest: null, limit: 45, budget: 0, withUnopened: false }, step = 0, opener = null, reqId = 0;
 
   function css() {
     if (document.getElementById('qz-style')) return;
@@ -130,6 +130,7 @@
   }
 
   function render() {
+    reqId++;
     if (step === 0) {
       el.innerHTML = head('직장(자주 가는 곳)은 어느 역인가요?') +
         '<div class="ac-wrap"><input id="qz-dest" class="qz-in" placeholder="예: 강남, 여의도, 판교" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" value="' + esc(nameOf(ans.dest)) + '"><div class="ac-list" hidden></div></div>' +
@@ -164,20 +165,38 @@
   }
 
   function needPrice(cb) {
-    if (!ans.budget || typeof StationPrice === 'undefined') return cb();
-    if (StationPrice.isReady()) return cb();
-    if (typeof global.loadDetailData === 'function') { try { global.loadDetailData(); } catch (e) { /* 무시 */ } }
-    var n = 0, iv = setInterval(function () { n++; if (StationPrice.isReady() || n > 40) { clearInterval(iv); cb(); } }, 250);
+    if (!ans.budget) return cb(true);
+    if (typeof StationPrice === 'undefined') return cb(false);
+    if (StationPrice.isReady()) return cb(true);
+    var p = typeof global.KR_loadPriceData === 'function'
+      ? global.KR_loadPriceData()
+      : StationPrice.load('data/station-price.json');
+    Promise.resolve(p).then(function (ok) {
+      cb(ok !== false && StationPrice.isReady());
+    }, function () {
+      cb(false);
+    });
   }
 
   function showResult() {
     step = 4;
+    var myReq = ++reqId;
     el.innerHTML = '<div class="qz-top"><p>나에게 맞는 역 찾기 · 결과</p><button type="button" class="qz-close" aria-label="닫기"><i data-ic="close"></i></button></div><p class="qz-hint">계산 중…</p>';
     hydrate();
-    needPrice(function () {
+    needPrice(function (priceOk) {
+      if (myReq !== reqId || !el || el.hidden || step !== 4) return;
+      if (ans.budget && !priceOk) {
+        el.innerHTML = '<div class="qz-top"><p>나에게 맞는 역 찾기 · 결과</p><button type="button" class="qz-close" aria-label="닫기"><i data-ic="close"></i></button></div>' +
+          '<p class="qz-hint" style="margin-top:8px">시세 자료를 불러오지 못했어요 — 예산을 \'상관없음\'으로 바꾸면 시간만으로 찾아요</p>' +
+          '<div class="qz-nav"><button type="button" class="qz-again">다시 하기</button></div>';
+        hydrate();
+        el.querySelector('.qz-again').addEventListener('click', function () { step = 0; render(); });
+        var retry = el.querySelector('.qz-again'); if (retry) try { retry.focus(); } catch (e) { /* 무시 */ }
+        return;
+      }
       var CM = global.CommuteMap;
       if (!CM || !CM.compute) { el.querySelector('.qz-hint').textContent = '통근 계산 모듈을 불러오지 못했습니다.'; return; }
-      var rowsNow = CM.compute(ans.dest, ans.limit, { withUnopened: false });
+      var rowsNow = CM.compute(ans.dest, ans.withUnopened ? Infinity : ans.limit, { withUnopened: false });
       var rowsAft = ans.withUnopened ? CM.compute(ans.dest, ans.limit, { withUnopened: true }) : null;
       var priceOf = function (id) { if (typeof StationPrice === 'undefined' || !StationPrice.isReady()) return null; var p = StationPrice.of(id); return p && p.medianPrice ? p.medianPrice : null; };
       var r = Logic.pick(rowsNow, rowsAft, priceOf, { budget: ans.budget, withUnopened: ans.withUnopened, dest: ans.dest });
@@ -237,6 +256,7 @@
   }
   function close() {
     if (!el) return;
+    reqId++;
     el.hidden = true;
     if (opener && opener.isConnected && opener.focus) { try { opener.focus({ preventScroll: true }); } catch (e) { /* 무시 */ } }
   }

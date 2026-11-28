@@ -19,11 +19,10 @@
   var DEST = ['도심권', '여의도권', '강남권'];
   var HUB_NOTE = '도심권 = 시청·광화문·종각·서울역, 여의도권 = 여의도·여의나루, 강남권 = 강남·역삼·선릉·삼성 — 그중 가장 빠른 역까지';
 
-  // 받침이 있으면 '은', 없으면 '는' (한글이 아니면 '는')
+  var Josa = (typeof KRJosa !== 'undefined' && KRJosa) ||
+    (typeof require === 'function' ? require('./josa.js') : null);
   function topic(name) {
-    var c = (name || '').charCodeAt((name || '').length - 1);
-    if (c >= 0xAC00 && c <= 0xD7A3) return name + (((c - 0xAC00) % 28) ? '은' : '는');
-    return name + '는';
+    return Josa ? Josa.attach(name, '은') : (name || '') + '는';
   }
   function when(y) { return y === 'all' ? '모두 개통하면' : y + '년,'; }
   function rankText(rk, tie) { return rk == null ? '—' : (tie ? '공동 ' : '') + rk + '위'; }

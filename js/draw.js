@@ -417,7 +417,7 @@ const DrawTools = (() => {
       act.className = 'mini-share';   // 'mini-del' 을 같이 붙이면 삭제 단추로 잘못 잡힌다 (2026-11-13 ui-fixes e2e)
       if (l.shared) {
         act.textContent = '저장'; act.title = '내 노선에 저장'; act.setAttribute('aria-label', '받은 노선을 내 노선에 저장');
-        act.addEventListener('click', () => { delete l.shared; l.id = 'my-' + (seq++); saveMyLines(); renderMyLineList(); setStatus('"' + l.name + '" 을 내 노선에 저장했습니다'); });
+        act.addEventListener('click', () => { delete l.shared; l.id = 'my-' + (seq++); saveMyLines(); renderMyLineList(); setStatus('"' + l.name + '"' + (typeof KRJosa !== 'undefined' ? KRJosa.pick(l.name, '을') : '을') + ' 내 노선에 저장했습니다'); });
       } else {
         act.innerHTML = Icons.svg('link'); act.title = '링크로 보내기'; act.setAttribute('aria-label', l.name + ' 링크 복사');
         act.addEventListener('click', () => {

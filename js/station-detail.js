@@ -604,7 +604,7 @@
     var actionsHtml = '<div class="sd-actions sd-foot">' +
       '<button class="sd-primary" data-act="from" title="' + esc(nameKo) + '에서 출발하는 경로 찾기">' +
       '<span class="sd-ico"><i data-ic="depart"></i></span>여기서 출발</button>' +
-      '<button data-act="to" title="' + esc(nameKo) + '으로 가는 경로 찾기">' +
+      '<button data-act="to" title="' + esc(typeof KRJosa !== 'undefined' ? KRJosa.attach(nameKo, '으로') : nameKo + '으로') + ' 가는 경로 찾기">' +
       '<span class="sd-ico"><i data-ic="flag"></i></span>여기로 도착</button>' +
       '<button class="sd-fav" data-act="fav" title="즐겨찾기" aria-label="즐겨찾기">' +
       '<span class="sd-ico"><i data-ic="star"></i></span></button>' +

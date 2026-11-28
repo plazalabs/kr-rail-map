@@ -61,7 +61,7 @@
   if (typeof document === 'undefined') { global.StationQuiz = { Logic: Logic }; return; }
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var el = null, ans = { dest: null, limit: 45, budget: 0, withUnopened: false }, step = 0, opener = null, reqId = 0;
+  var el = null, ans = { dest: null, limit: 45, budget: 0, withUnopened: false }, step = 0, opener = null, reqId = 0, acEsc = false;
 
   function css() {
     if (document.getElementById('qz-style')) return;
@@ -69,6 +69,7 @@
     s.textContent =
       '#qz-panel{position:fixed;z-index:960;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;' +
       'background:var(--panel-bg,#fff);color:var(--text,#222);border:1px solid var(--border,#dfe3e8);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:16px 18px}' +
+      '#qz-panel.qz-ac{overflow:visible}' +
       '#qz-panel[hidden]{display:none}' +
       '.qz-top{display:flex;align-items:center;gap:8px}.qz-top p{margin:0;font-size:var(--fs-xs);font-weight:700;color:var(--accent,#1565c0)}' +
       '.qz-close{margin-left:auto;border:0;background:none;color:var(--muted,#5b6470);cursor:pointer;padding:4px 6px;border-radius:6px;font-size:var(--fs-lg)}' +
@@ -96,7 +97,12 @@
     el.id = 'qz-panel'; el.hidden = true;
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'false'); el.setAttribute('aria-label', '나에게 맞는 역 찾기');
     document.body.appendChild(el);
-    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    el.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      if (acEsc) { acEsc = false; return; }
+      close();
+    });
   }
 
   function stationById(id) { return typeof STATIONS !== 'undefined' ? STATIONS.find(function (s) { return s.properties.id === id; }) : null; }
@@ -131,6 +137,8 @@
 
   function render() {
     reqId++;
+    acEsc = false;
+    el.classList.toggle('qz-ac', step === 0);
     if (step === 0) {
       el.innerHTML = head('직장(자주 가는 곳)은 어느 역인가요?') +
         '<div class="ac-wrap"><input id="qz-dest" class="qz-in" placeholder="예: 강남, 여의도, 판교" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" value="' + esc(nameOf(ans.dest)) + '"><div class="ac-list" hidden></div></div>' +
@@ -138,6 +146,9 @@
       hydrate(); bindNav();
       var inp = el.querySelector('#qz-dest');
       if (inp.dataset) inp.dataset.sid = ans.dest || '';
+      inp.addEventListener('keydown', function (e) {
+        acEsc = e.key === 'Escape' && inp.getAttribute('aria-expanded') === 'true';
+      });
       if (typeof global.KR_attachAutocomplete === 'function') global.KR_attachAutocomplete(inp);
       inp.addEventListener('ac:pick', function () { if (inp.dataset.sid) { ans.dest = inp.dataset.sid; step = 1; render(); } });
       inp.addEventListener('input', function () { ans.dest = null; el.querySelector('.qz-next').disabled = true; });
@@ -180,6 +191,8 @@
 
   function showResult() {
     step = 4;
+    acEsc = false;
+    el.classList.remove('qz-ac');
     var myReq = ++reqId;
     el.innerHTML = '<div class="qz-top"><p>나에게 맞는 역 찾기 · 결과</p><button type="button" class="qz-close" aria-label="닫기"><i data-ic="close"></i></button></div><p class="qz-hint">계산 중…</p>';
     hydrate();
@@ -257,6 +270,8 @@
   function close() {
     if (!el) return;
     reqId++;
+    acEsc = false;
+    el.classList.remove('qz-ac');
     el.hidden = true;
     if (opener && opener.isConnected && opener.focus) { try { opener.focus({ preventScroll: true }); } catch (e) { /* 무시 */ } }
   }

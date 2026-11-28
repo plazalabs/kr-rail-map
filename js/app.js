@@ -1753,19 +1753,38 @@ function refitLastRoute() { if (lastRouteFit) { try { map.fitBounds(lastRouteFit
   const rp = document.getElementById('route-panel'), dp = document.getElementById('draw-panel');
   if (!rp || !window.ResizeObserver) return;
   const mq = window.matchMedia('(max-width: 980px)');   /* style.css 하단 시트 구간과 같게 */
-  let last = '';
+  let lastLift = 0;
   const sync = () => {
     let h = 0;
     if (mq.matches) for (const p of [rp, dp]) if (p && !p.hidden) h = Math.max(h, p.getBoundingClientRect().height);
-    const v = h ? Math.round(h) + 'px' : '';
-    if (v === last) return;
-    last = v;
+    const ctrls = document.querySelectorAll('.maplibregl-ctrl-bottom-right > :not(.maplibregl-ctrl-attrib)');
+    let lift = Math.round(h);
+    if (lift > 0 && ctrls.length) {
+      // 시트가 크게 펼쳐졌을 때 범례·지도 단추가 맨 위 [몇분컷] 단추와 겹치지 않도록 상한을 둔다
+      const topBar = document.getElementById('m-gtx') || document.getElementById('m-search');
+      const barRect = topBar ? topBar.getBoundingClientRect() : null;
+      const minTop = (barRect && barRect.height > 0 ? Math.ceil(barRect.bottom) : 54) + 8;
+      let topNatural = Infinity;
+      for (const g of ctrls) {
+        const r = g.getBoundingClientRect();
+        if (r.height > 0) topNatural = Math.min(topNatural, r.top + (g.__lift || 0));
+      }
+      if (isFinite(topNatural)) lift = Math.max(0, Math.min(lift, Math.floor(topNatural - minTop)));
+    }
+    if (lift === lastLift) return;
+    lastLift = lift;
+    const tf = lift ? 'translateY(-' + lift + 'px)' : '';
     // body class 를 바꾸면 body 를 보는 감시자(탭바·패널 접기)가 덩달아 돈다 — 단추 묶음에만 직접 쓴다
     // 묶음 전체를 올리면 펼친 출처 글(attribution)까지 지도 한가운데로 올라와 지도를 가린다 — 출처 글만 빼고 올린다
-    for (const g of document.querySelectorAll('.maplibregl-ctrl-bottom-right > :not(.maplibregl-ctrl-attrib)')) g.style.transform = v ? 'translateY(-' + v + ')' : '';
+    for (const g of ctrls) { g.style.transform = tf; g.__lift = lift; }
   };
   const ro = new ResizeObserver(sync);
   for (const p of [rp, dp]) if (p) { ro.observe(p); new MutationObserver(sync).observe(p, { attributes: true, attributeFilter: ['hidden'] }); }
+  const br = document.querySelector('.maplibregl-ctrl-bottom-right');
+  if (br) ro.observe(br);
+  const sl = document.getElementById('status-legend');
+  if (sl) ro.observe(sl);
+  window.addEventListener('resize', sync);
   if (mq.addEventListener) mq.addEventListener('change', sync);
   sync();
 })();

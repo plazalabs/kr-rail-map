@@ -488,6 +488,19 @@ body[data-theme="win95"] #toolbar button.active { border-style: inset; }
   color: var(--text) !important;
 }
 .tb-dropmenu button:hover { background: var(--hover) !important; }
+#toolbar .tb-dropmenu button[aria-checked="true"],
+#toolbar .tb-dropmenu button[aria-pressed="true"],
+#toolbar .tb-dropmenu button.active {
+  background: var(--accent-weak) !important;
+  font-weight: 600;
+}
+.tb-dropmenu button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tb-subhead { padding: 4px 10px 3px; font-size: var(--fs-xs); font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+.tb-sep { height: 1px; margin: 5px 6px; border: 0; background: var(--border); }
+.tb-dropmenu .tb-chk { margin-left: auto; color: var(--accent); visibility: hidden; }
+.tb-dropmenu button[aria-checked="true"] .tb-chk,
+.tb-dropmenu button[aria-pressed="true"] .tb-chk,
+.tb-dropmenu button.active .tb-chk { visibility: visible; }
 /* Q4 (11-15): 도구·분석 메뉴 항목 밑 목적 한 줄 — 글자만 보고는 무엇을 하는지 몰랐다 (설명은 검색 팔레트 hint 와 같은 말) */
 .tb-dropmenu button { flex-wrap: wrap; align-items: center; gap: 0 4px; }
 .tb-desc { flex-basis: 100%; font-size: var(--fs-xs); color: var(--muted); font-weight: normal; line-height: 1.3; margin-top: 1px; white-space: normal; }
@@ -1139,10 +1152,11 @@ body[data-theme="win95"] { --warn-text: #5c3600; }
 .qs-item.active { border-color: var(--accent); background: var(--accent-weak); }
 #guide-card .gd-foot { margin-top: 6px; font-size: var(--fs-xs); color: var(--text-2, var(--muted)); }
 
-/* 전세가율 색칠 범례 (사이드바 지도 레이어) */
+/* 평당 시세·전세가율 색칠 범례 (사이드바 지도 레이어) */
 .jn-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: var(--fs-xs); color: var(--text-2, var(--muted)); margin: 2px 0 4px 22px; }
 .jn-legend[hidden] { display: none; }
-.jn-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 3px; vertical-align: -1px; }
+.jn-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 3px; vertical-align: -1px; box-shadow: inset 0 0 0 1px rgba(128,128,128,.35); }
+.pr-more { flex-basis: 100%; color: var(--muted); line-height: 1.45; margin-top: 2px; }
 
 /* 길찾기 — 키 작은 화면(브라우저 안 높이 ≤ 720px: 1366×768 노트북 + 도구막대)에서는 더 촘촘하게.
  * GitHub 시험 러너(안 높이 625px)에서 창이 45px 넘친 것을 맞춘다 (2026-11-11). */
@@ -1431,6 +1445,7 @@ i[data-ic] { display: inline-flex; align-items: center; font-style: normal; line
     /* overflow 를 두면 위로 띄운 드롭다운이 잘린다 — 버튼 14개는 4줄이면 다 들어간다 */
   }
   body.tb-more-open #toolbar button { box-shadow: none; border-radius: 999px; padding: 9px 14px; }
+  body.tb-more-open #toolbar .tb-dropmenu button { border-radius: 8px; min-height: 44px; }
   /* 시트 안 드롭다운은 위로 띄우지 않고 그 자리에서 펼친다 */
   body.tb-more-open .tb-dropdown { position: static; }
   body.tb-more-open .tb-dropmenu,
@@ -1577,6 +1592,18 @@ body.map-ready #map-skeleton .sk { animation: none; }
 @media (max-width: 980px) {
   body:has(#sd-panel.sd-open) #route-panel { display: none !important; }
 }
+/* PC 에서 역 상세(#sd-panel, 오른쪽 끝 고정 340px·z 1000)가 열린 채 길찾기를 열면
+   역 상세 왼쪽(340 + 12px)으로 옮겨 나란히 두고, 너비는 사이드바 오른쪽 끝(412px)과 겹치지 않게 제한한다. */
+@media (min-width: 981px) {
+  body:has(#sd-panel.sd-open) #route-panel { right: 352px; width: min(400px, calc(100vw - 776px)); }   /* 776 = 역 상세 352 + 사이드바 오른쪽 끝 412 + 여백 12 */
+  body.sidebar-hidden:has(#sd-panel.sd-open) #route-panel { width: min(400px, calc(100vw - 444px)); }   /* 사이드바 숨김: 역 상세 352 + 레일 68 + 여백 24 */
+}
+/* 981~1063px: 사이드바 412 + 역 상세 352 + 길찾기 288 = 1052 가 안 들어감 → 길찾기가 열린 동안만 역 상세를 300px 로 줄여
+   길찾기 right 312 · 너비 100vw-736(1024 → 288) 로 셋이 겹치지 않게 (11-29 R-27·R-1129a) */
+@media (min-width: 981px) and (max-width: 1063px) {
+  body:has(#route-panel:not([hidden])) #sd-panel.sd-open { width: 300px !important; }
+  body:not(.sidebar-hidden):has(#sd-panel.sd-open) #route-panel { right: 312px; width: min(400px, calc(100vw - 736px)); }
+}
 
 /* ---------- F5 떠 있는 사이드바 (PC 981px 이상) ----------
    지도는 레일 오른쪽 화면 전체를 쓰고, 사이드바는 그 위에 뜬 카드. 숨기면 지도가 그대로 넓게 보인다.
@@ -1718,7 +1745,7 @@ body.map-ready #map-skeleton .sk { animation: none; }
    안 고른 것과 똑같아졌다 → 시스템 강조색(Highlight)으로. 다크 테마의 지도 단추 아이콘 뒤집기(filter: invert)는 MapLibre 가 주는
    고대비용 흰 아이콘을 검게 만들어 검은 바탕에 안 보였다 → 고대비에서는 뒤집지 않는다. 테마 변수는 그대로(543행 원칙). */
 @media (forced-colors: active) {
-  button.active, button[aria-pressed="true"], [role="tab"][aria-selected="true"] {
+  button.active, button[aria-pressed="true"], button[aria-checked="true"], [role="tab"][aria-selected="true"] {
     forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; border-color: Highlight !important;
   }
   .maplibregl-ctrl-icon { filter: none !important; }

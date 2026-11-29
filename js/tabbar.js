@@ -1,7 +1,7 @@
 /* TabBar — 휴대폰 아래 탭 5칸 (디자인 결함 전수 수정 작업 1, 2026-11-12)
  * 길찾기 · 떡상 · 시세 · 게시판 · 더보기
  * 탭은 새 기능이 아니라 '기존 버튼을 대신 눌러 주는 리모컨'이다 — app.js 로직·버튼 id 를 그대로 두려고.
- *   길찾기 = #route-btn, 떡상 = #rocket-btn, 시세 = 투자 모드 켜고(#mode-btn) 전세가율 색칠(#layer-jeonse)
+ *   길찾기 = #route-btn, 떡상 = #rocket-btn, 시세 = 평당 시세 색칠(#layer-price)
  *   게시판 = board.html, 더보기 = 나머지 툴바(#toolbar)를 아래 시트로 (body.tb-more-open)
  * 선택 표시(aria-current)는 각 패널이 열려 있는지 보고 정한다.
  */
@@ -11,11 +11,14 @@
 
   function $(id) { return document.getElementById(id); }
   function isOpen(id) { var el = $(id); return !!(el && !el.hidden); }
+  function isMobile() { return !!(global.matchMedia && global.matchMedia('(max-width: 980px)').matches); }
+  function sdOpen() { var sd = $('sd-panel'); return !!(sd && sd.classList.contains('sd-open')); }
+  function closeDetail() { if (global.StationDetail && global.StationDetail.hide) global.StationDetail.hide(); }
 
   var STATE = {
     route: function () { return isOpen('route-panel'); },
     rocket: function () { return isOpen('rocket-panel'); },
-    price: function () { var cb = $('layer-jeonse'); return !!(cb && cb.checked); },
+    price: function () { var cb = $('layer-price'); return !!(cb && cb.checked); },
     more: function () { return document.body.classList.contains('tb-more-open'); },
     side: function () { return !document.body.classList.contains('sidebar-hidden'); }
   };
@@ -31,19 +34,38 @@
   }
 
   function price() {
-    var mode = global.KR_MODE;
-    if (mode && !mode.isInvest()) { var mb = $('mode-btn'); if (mb) mb.click(); }
-    var cb = $('layer-jeonse');
+    var cb = $('layer-price');
     if (!cb) return;
     cb.checked = !cb.checked;
     cb.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
   var ACT = {
-    route: function () { var b = $('route-btn'); if (b) b.click(); },
-    rocket: function () { var b = $('rocket-btn'); if (b) b.click(); },
+    route: function () {
+      if (isMobile() && sdOpen()) {
+        closeDetail();
+        var rp = $('route-panel');
+        if (rp) {
+          if (rp.hidden) { var rb = $('route-btn'); if (rb) rb.click(); else rp.hidden = false; }
+          rp.classList.remove('rp-peek');
+        }
+        return;
+      }
+      var b = $('route-btn'); if (b) b.click();
+    },
+    rocket: function () {
+      if (isMobile() && sdOpen()) {
+        closeDetail();
+        if (!isOpen('rocket-panel')) { var kb = $('rocket-btn'); if (kb) kb.click(); }
+        return;
+      }
+      var b = $('rocket-btn'); if (b) b.click();
+    },
     price: price,
-    more: function () { setMore(!STATE.more()); },
+    more: function () {
+      if (isMobile() && sdOpen()) closeDetail();
+      setMore(!STATE.more());
+    },
     // PC 레일 '노선' = 기존 사이드바 접기 버튼 (js/ui.js)
     side: function () { var b = $('sidebar-toggle'); if (b) b.click(); },
     help: function () { if (global.Guide) global.Guide.show(true); }
@@ -103,7 +125,7 @@
     var later = function () { if (!raf) raf = (global.requestAnimationFrame || setTimeout)(function () { raf = 0; sync(); }); };
     var outsideMap = function (list) { for (var i = 0; i < list.length; i++) { var t = list[i].target; if (!(t.closest && t.closest('#map'))) return true; } return false; };
     if (global.MutationObserver) new MutationObserver(function (list) { if (outsideMap(list)) later(); }).observe(wrap, { attributes: true, attributeFilter: ['hidden'], subtree: true, childList: true });
-    var cb = $('layer-jeonse');
+    var cb = $('layer-price');
     if (cb) cb.addEventListener('change', sync);
     if (global.MutationObserver) new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     markSoon();

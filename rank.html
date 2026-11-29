@@ -160,12 +160,12 @@ color:var(--tierink);background:var(--tierbg)}
 .big .b{font-size:26px;font-weight:800;letter-spacing:-.03em}
 .big .badge{font-size:13px;padding:3px 10px}
 .bars{margin:12px 0 4px;display:grid;gap:9px}
-.bar-row{display:grid;grid-template-columns:44px 1fr 92px;gap:10px;align-items:center;font-size:13px}
+.bar-row{display:grid;grid-template-columns:44px 1fr 118px;gap:10px;align-items:center;font-size:13px}
 .bar-row .d{font-weight:700}
 .bar-row .tr{position:relative;height:16px}
 .bar-row .tr i{position:absolute;left:0;top:0;height:7px;border-radius:99px;background:var(--bar-now)}
 .bar-row .tr i.af{top:9px;background:var(--bar-aft)}
-.bar-row .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--text2)}
+.bar-row .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--text2);white-space:nowrap}  /* 숙제 94: 가장 긴 값 '−15분 226→211분' 116px(13px) — 92px 에선 '분'이 다음 줄로 */
 .bar-row .v b{color:var(--text)}
 .bar-row .v .cut{color:var(--i-up);font-weight:700}
 .legend{font-size:12px;color:var(--muted);display:flex;gap:12px;margin-top:2px}
@@ -197,7 +197,8 @@ h1{font-size:20px}
 .scr b{font-size:17px}
 .seg button{padding:6px 8px;font-size:13px}
 .lbl{display:none}
-.bar-row{grid-template-columns:38px 1fr 84px}
+.bar-row{grid-template-columns:38px 1fr 108px}
+.bar-row .v{font-size:12px}
 }
 </style>
 <!-- 방문 통계: Umami(쿠키 없음, 실제 사이트에서만 셈 — data-domains). 자료 페이지 '방문 통계' 참고 -->

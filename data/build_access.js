@@ -118,6 +118,8 @@ unopened.forEach(f => { if (capitalLines.has(f.properties.id)) lineYear[f.proper
 const stageYear = {};
 (RF.stopStages ? RF.stopStages() : []).forEach(s => { if (s.lid in lineYear) { lineYear[s.by] = s.year; stageYear[s.by] = s.year; } });
 const YEARS = Array.from(new Set(Object.values(lineYear).filter(y => y != null))).sort((a, b) => a - b);
+const DEFAULT_YEAR = 2031;
+if (!YEARS.includes(DEFAULT_YEAR)) throw new Error('기본 시나리오 연도 ' + DEFAULT_YEAR + ' 가 연도 단계에 없음');
 const allowOf = y => new Set(Object.keys(lineYear).filter(id => lineYear[id] != null && lineYear[id] <= y));
 const CORE_IDX = ['cbd', 'ybd', 'gbd'].map(c => dests.findIndex(d => d.id === c));
 // 지금 길을 없애는 정차 단계 (창릉 2030·삼성 2028 — js/route.js). 연도 계산의 바닥값을 단계가 바뀔 때 다시 잡는 데 쓴다
@@ -128,7 +130,6 @@ const stageKey = y => [...stagesAt(y)].sort().join(',');
 // 정차역 하나가 생길 때 어떤 길이든 늘 수 있는 최대치 = 정차 손실 1.79분(창릉과 같은 값, js/route.js) → 정수 분이라 2.
 // 앞 해에 갈 수 있던 길은 다음 해에도 (그 역에 서느라 이만큼 늦을 뿐) 남는다 — 탐색 오차가 이보다 크게 늘리는 걸 막는다.
 const STAGE_LOSS = 2;
-const coreTimes = m => dests.filter((d, i) => CORE_IDX.includes(i)).map(d => bestOf(m, d));
 
 // --- 계산 ---------------------------------------------------------------
 const ids = stations.features.map(f => f.properties.id);
@@ -142,6 +143,7 @@ const STAGE_REASON = {
   'gtx-a-samseong-stop': 'GTX-A 삼성역 정차 — 서울역~수서 사이에 역이 하나 늘어 그만큼 더 걸림',
 };
 const slowerReasons = {};
+const slowerReasons31 = {};
 const t0 = Date.now();
 for (const id of ids) {
   // 두 번의 다익스트라로 5개 거점을 한꺼번에 얻는다.
@@ -176,25 +178,60 @@ for (const id of ids) {
     const gn = bestIdx(nowMap, gd), ga = bestIdx(aftMap, gd);
     out[id].g = [gn, (na != null && aa === na) ? gn : ga];
   }
-  // 연도별 — CBD·YBD·GBD 셋만. 개통은 길을 더할 뿐이므로 앞 해(또는 지금)보다 길면 앞 값을 쓴다
+  // 연도별 — 거점 5곳 전체로 계산하고 _access_years.json 의 y 는 업무지구 3곳(CORE_IDX)만 꺼낸다.
+  // 개통은 길을 더할 뿐이므로 앞 해(또는 지금)보다 길면 앞 값을 쓴다.
   out[id].y = {};
-  let prev = CORE_IDX.map(i => out[id].now[i]);
+  let prev = out[id].now.slice();
   let prevStage = '';
+  let gbdIdx = GBD_I >= 0 ? bestIdx(nowMap, dests[GBD_I]) : null;
   for (const y of YEARS) {
     // 그 해에 정차 단계가 새로 들어오면 앞 해 값은 바닥이 될 수 없다(없어진 직행 길) → 지금 노선 + 그 해 정차로 다시 잡는다
     const sk = stageKey(y);
     if (sk !== prevStage) {
       const k = stagesAt(y).size - (prevStage ? prevStage.split(',').length : 0);   // 이 해에 새로 들어온 정차 단계 수
-      const base = coreTimes(RF.allTimesFrom(id, { openOnly: true, allow: stagesAt(y), noWait: false }));
+      const bm = RF.allTimesFrom(id, { openOnly: true, allow: stagesAt(y), noWait: false });
+      const base = dests.map(d => bestOf(bm, d));
+      if (GBD_I >= 0) {
+        const bg = base[GBD_I], cg = prev[GBD_I] == null ? null : prev[GBD_I] + STAGE_LOSS * k;
+        if (bg != null && (cg == null || bg < cg)) gbdIdx = bestIdx(bm, dests[GBD_I]);
+      }
       prev = base.map((b, i) => { const c = prev[i] == null ? null : prev[i] + STAGE_LOSS * k; return b == null ? c : (c == null ? b : Math.min(b, c)); });
       prevStage = sk;
     }
     const m = RF.allTimesFrom(id, { openOnly: true, allow: allowOf(y), noWait: false });
-    const v = dests.filter((d, i) => CORE_IDX.includes(i)).map((d, k) => {
-      const t = bestOf(m, d); const p = prev[k];
+    const v = dests.map((d, i) => {
+      const t = bestOf(m, d); const p = prev[i];
       return t == null ? p : (p == null ? t : Math.min(p, t));
     });
-    out[id].y[y] = v; prev = v;
+    if (GBD_I >= 0) {
+      const tg = bestOf(m, dests[GBD_I]), pg = prev[GBD_I];
+      if (tg != null && (pg == null || tg < pg)) gbdIdx = bestIdx(m, dests[GBD_I]);
+    }
+    out[id].y[y] = CORE_IDX.map(i => v[i]);
+    if (y === DEFAULT_YEAR) {
+      out[id].a31 = v;
+      if (GBD_I >= 0) {
+        const gd = dests[GBD_I], na = out[id].now[GBD_I], a31g = v[GBD_I];
+        const gn = bestIdx(nowMap, gd);
+        let g31a = null;
+        if (a31g != null) {
+          if (na != null && a31g === na) g31a = gn;
+          else if (bestOf(m, gd) === a31g) g31a = bestIdx(m, gd);
+          else g31a = gbdIdx;
+        }
+        out[id].g31 = [gn, g31a];
+      }
+      const slowIdx31 = dests.map((d, i) => i).filter(i => out[id].now[i] != null && v[i] != null && v[i] > out[id].now[i]);
+      if (slowIdx31.length) {
+        const why = [];
+        for (const s of stagesAt(DEFAULT_YEAR)) {
+          const ms = RF.allTimesFrom(id, { openOnly: true, allow: new Set([s]), noWait: false });
+          if (slowIdx31.some(i => { const t = bestOf(ms, dests[i]); return t != null && t > out[id].now[i]; })) why.push(STAGE_REASON[s] || (s + ' 정차 추가'));
+        }
+        if (why.length) slowerReasons31[id] = why.join(' · ');
+      }
+    }
+    prev = v;
   }
   // ⏱ 출퇴근 배차 포함 — 처음 탈 때·갈아탈 때 배차 ÷ 2 를 기다린다 (지금 / 개통 후 / 연도별)
   const coreOf = m => dests.filter((d, i) => CORE_IDX.includes(i)).map(d => bestOf(m, d));
@@ -237,6 +274,7 @@ Object.keys(out).forEach(id => {
 
 const doc = {
   updated: new Date().toISOString().slice(0, 10),
+  default_year: DEFAULT_YEAR,
   basis: '역에서 거점까지 걸리는 시간(분) — 지금과 개통 후. 공개 자료를 바탕으로 한 추정값.',
   destinations: dests.map(d => ({
     id: d.id, name: d.name, label: d.label,
@@ -246,6 +284,7 @@ const doc = {
   excluded,
   slower_reasons: slowerReasons,
 };
+if (Object.keys(slowerReasons31).length) doc.slower_reasons31 = slowerReasons31;
 
 // 연도별 값(y)은 지도 화면이 쓰지 않는다 — 떡상 랭킹 자료(build_rank.js)만 쓰므로 따로 둔다.
 // access.json 에 넣으면 88KB → 238KB 로 불어 역 상세가 3배 무거워졌다 (2026-11-12).

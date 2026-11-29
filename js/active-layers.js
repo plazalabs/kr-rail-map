@@ -7,6 +7,7 @@
   'use strict';
   var ITEMS = [
     { id: 'rocket', label: '개통 효과 지도', hint: '색 = 개통 후 순위가 오른 계단', on: function () { if (global.StationRocket && StationRocket.isOn) return !!StationRocket.isOn(); var c = document.getElementById('layer-rocket'); return !!(c && c.checked); } },
+    { id: 'price', label: '평당 시세 색칠', hint: '법정동 중위 · 최근 6개월', on: function () { var c = document.getElementById('layer-price'); return !!(c && c.checked); } },
     { id: 'jeonse', label: '전세가율 색칠', hint: '법정동 집계 · 80% 이상 주의', on: function () { var c = document.getElementById('layer-jeonse'); return !!(c && c.checked); } },
     { id: 'area', label: '역세권 범위', hint: '근사', on: function () { var c = document.getElementById('layer-station-area'); return !!(c && c.checked); } },
     { id: 'commute', label: '통근권', hint: '색 = 목적지 역까지 분', on: function () { return !!(global.CommuteMap && CommuteMap.isActive && CommuteMap.isActive()); } },
@@ -41,7 +42,7 @@
     css();
     el = document.createElement('div'); el.id = 'al-chip'; el.hidden = true; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
     wrap.appendChild(el);
-    ['layer-rocket', 'layer-jeonse', 'layer-station-area'].forEach(function (id) { var c = document.getElementById(id); if (c) c.addEventListener('change', function () { setTimeout(update, 50); }); });
+    ['layer-rocket', 'layer-price', 'layer-jeonse', 'layer-station-area'].forEach(function (id) { var c = document.getElementById(id); if (c) c.addEventListener('change', function () { setTimeout(update, 50); }); });
     document.addEventListener('click', function () { setTimeout(update, 120); }, true);
     // 떡상 패널이 레이어를 스스로 켜고 끌 때(체크박스 change 이벤트 없음)도 바로 고친다
     if (global.StationRocket && StationRocket.onToggle) StationRocket.onToggle(function () { setTimeout(update, 0); });   // 통근권·영향권은 패널 단추로 켜고 끈다

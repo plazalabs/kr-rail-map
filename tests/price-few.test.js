@@ -24,7 +24,8 @@ check('법정동 표(districts)도 같은 규칙', d.districts.every(x => x.deal
 
 console.log('\n[화면 — 소스 모양]');
 const sd = read('js/station-detail.js'), mm = read('js/market-map.js'), pr = read('js/price.js');
-const sec = (sd.match(/function priceSection\(sid\) \{[\s\S]*?\n  \}/) || [''])[0];
+const sec = (sd.match(/function priceSection\(sid(?:, opts)?\) \{[\s\S]*?\n  \}/) || [''])[0];
+check('역 상세: priceSection 함수를 찾음 (못 찾으면 아래 검사가 빈 글로 헛통과)', sec.length > 200, sec.length);
 check('역 상세: 거래 적음이면 값 대신 "거래 적음 (N건)"', /거래 적음 \(' \+ price\.deals \+ '건\)/.test(sec), sec.slice(0, 200));
 check('역 상세: 값이 없다고 절을 말없이 지우지 않는다', !/if \(!price \|\| !price\.medianPerPyeong\) return '';/.test(sec));
 check('타일: 거래 적음 판단은 건수로만 (값이 없어도)', /raw && raw\.deals < 5 \? '거래 적음'/.test(mm));

@@ -329,10 +329,15 @@ const UI = (() => {
       }
       const open = document.querySelector('#route-panel:not([hidden]), #draw-panel:not([hidden])');
       if (open) { open.hidden = true; return; }
-      const ddOpen = !!document.querySelector('.tb-dropdown.open');
+      const openDd = document.querySelector('.tb-dropdown.open');
+      const ddFocusIn = openDd && openDd.contains(document.activeElement);
       closeDropdowns();
+      if (ddFocusIn) {
+        const b = openDd.querySelector('.tb-dropbtn');
+        if (b) { try { b.focus({ preventScroll: true }); } catch (err) { /* 무시 */ } }
+      }
       if (document.body.classList.contains('drawer-open')) { closeDrawer(); return; }
-      if (ddOpen) return;
+      if (openDd) return;
       // 닫을 것이 없으면: 입력칸에서 빠져나와 지도로 (K1) — 지도에서는 화살표·+/− 로 움직인다(map-keyboard)
       const a = document.activeElement;
       // 입력칸 밖에서 한 번 더 Esc → PC 왼쪽 패널도 접어 지도를 한눈에 (회장님 피드백 11-15). 다시 펴기는 손잡이 › 또는 레일 '노선'

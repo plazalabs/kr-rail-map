@@ -89,6 +89,8 @@
       <label class="layer-opt"><input type="checkbox" id="layer-station-area"> 역세권 범위 <span class="sa-approx">근사</span></label>
       <label class="layer-opt"><input type="checkbox" id="layer-rocket"> <i data-ic="trend"></i> 개통 효과 지도 <span class="sa-approx">GTX 개통 후</span></label>
       <div id="rk-legend" class="jn-legend" hidden><span><i style="background:var(--map-rocket)"></i><span data-tier-label="rocket"></span> ▲100+</span><span><i style="background:var(--map-up)"></i><span data-tier-label="up"></span> ▲10+</span><span><i style="background:var(--map-flat)"></i><span data-tier-label="flat"></span></span><span><i style="background:var(--map-down)"></i><span data-tier-label="down"></span></span><span><i style="background:var(--map-new)"></i><span data-tier-label="new"></span></span><span class="rk-more">▲ = 개통 후 접근성 <b>순위가 오른 계단 수</b> (집값 아님) · 상대 하락 = 다른 역이 더 좋아져 밀림 · 수도권 역만 · 점이 클수록 업무지구에 가깝다</span></div>
+      <label class="layer-opt"><input type="checkbox" id="layer-price"> 평당 시세 색칠 <span class="sa-approx">시세</span></label>
+      <div id="pr-legend" class="jn-legend" hidden></div>
       <label class="layer-opt"><input type="checkbox" id="layer-jeonse"> 전세가율 색칠 <span class="sa-approx">투자</span></label>
       <div id="jn-legend" class="jn-legend" hidden><span><i style="background:#1e63d6"></i>50% 미만</span><span><i style="background:#2e9e4f"></i>50~70%</span><span><i style="background:#f59e0b"></i>70~80%</span><span><i style="background:#c62828"></i>80% 이상</span></div>
     </div>
@@ -134,13 +136,21 @@
     <div id="toolbar" role="toolbar" aria-label="지도 도구">
       <a class="tb-gtx" href="gtx.html?ref=entry-map" title="몇분컷 — 역별 개통 전후 걸리는 시간" aria-label="몇분컷 — 역별 개통 전후 걸리는 시간"><i data-ic="clock"></i><span>몇분컷</span><i data-ic="arrow"></i></a>
       <button id="rocket-btn" class="tb-rocket j7-off" data-rocket-open aria-pressed="false" title="GTX 개통하면 우리 역은 몇 등이 될까 — 지도 안 개통 효과 순위"><i data-ic="trend"></i> GTX 개통 효과</button>
-      <div class="tb-group" role="group" aria-label="배경 지도">
-        <button data-style="normal" class="active" title="일반 지도" aria-label="일반 지도로 보기" aria-pressed="true">일반</button>
-        <button data-style="satellite" title="위성 지도" aria-label="위성 지도로 보기" aria-pressed="false">위성</button>
-        <button data-style="gray" title="흑백 지도" aria-label="흑백 지도로 보기" aria-pressed="false">흑백</button>
+      <div class="tb-dropdown" id="map-dropdown">
+        <button id="map-menu-btn" class="tb-dropbtn" aria-haspopup="true" aria-expanded="false" aria-controls="tb-dropmenu-map">지도</button>
+        <div id="tb-dropmenu-map" class="tb-dropmenu" role="group" aria-label="지도 보기">
+          <div id="tb-basemap-head" class="tb-subhead">배경 지도</div>
+          <div class="tb-radios" role="menu" aria-labelledby="tb-basemap-head">
+            <button type="button" data-style="normal" class="active" role="menuitemradio" aria-checked="true" title="일반 지도" aria-label="일반 지도로 보기"><span>일반</span><i class="tb-chk" data-ic="check"></i></button>
+            <button type="button" data-style="satellite" role="menuitemradio" aria-checked="false" title="위성 지도" aria-label="위성 지도로 보기"><span>위성</span><i class="tb-chk" data-ic="check"></i></button>
+            <button type="button" data-style="gray" role="menuitemradio" aria-checked="false" title="흑백 지도" aria-label="흑백 지도로 보기"><span>흑백</span><i class="tb-chk" data-ic="check"></i></button>
+          </div>
+          <hr class="tb-sep" aria-hidden="true">
+          <button id="maponly-btn" type="button" class="tb-maponly" aria-pressed="false" title="지도만 보기 (왼쪽·오른쪽 창 한 번에 접기)"><i data-ic="map"></i><span class="tb-mo-label">지도만 보기</span><i class="tb-chk" data-ic="check"></i><small class="tb-desc">왼쪽·오른쪽 창 한 번에 접기</small></button>
+          <button id="diagram-btn" type="button" title="45도 개략 노선도"><span>노선도</span><i class="tb-chk" data-ic="check"></i><small class="tb-desc">45도 개략 노선도</small></button>
+        </div>
       </div>
       <button id="route-btn" class="tb-primary j7-off">길찾기</button>
-      <button id="diagram-btn" title="45도 개략 노선도">노선도</button>
       <button id="locate-btn" class="tb-icon" title="내 위치" aria-label="내 위치로 이동"><i data-ic="locate"></i></button>
       <div class="tb-dropdown">
         <button class="tb-dropbtn" aria-expanded="false" aria-controls="tb-dropmenu-1">도구</button>
@@ -240,6 +250,7 @@
 <script defer src="js/search.js"></script>
 <script defer src="js/exits.js"></script>
 <script defer src="js/price.js"></script>
+<script defer src="js/price-layer.js"></script>
 <script defer src="js/market.js"></script>
 <script defer src="js/jeonse.js"></script>
 <script defer src="js/price-trend.js"></script>

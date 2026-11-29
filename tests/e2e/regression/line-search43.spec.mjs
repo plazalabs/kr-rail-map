@@ -37,4 +37,25 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     expect(errs, '콘솔 오류').toEqual([]);
     await ctx.close();
   });
+
+  test(`[R-111] 노선만 보기(신림선) 뒤 다른 노선의 역(의정부)을 고르면 그 역 노선이 다시 보임 · ${w}px`, async ({ browser }) => {
+    const { ctx, page, errs } = await open(browser, w, h);
+    await firstHits(page, '신림선');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#status')).toContainText('신림선 노선만 표시 중');
+    expect(await page.evaluate(() => visibleLines.size), '신림선만').toBe(1);
+    await firstHits(page, '의정부');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#sd-panel')).toBeVisible();
+    const st = await page.evaluate(() => {
+      const s = STATIONS.find(x => x.properties.name_ko === '의정부');
+      return { lines: s.properties.lines, on: s.properties.lines.filter(id => visibleLines.has(id)).length, size: visibleLines.size };
+    });
+    expect(st.on, '의정부역 노선이 켜짐 ' + JSON.stringify(st)).toBeGreaterThan(0);
+    expect(st.size, '범위 노선 전체로 돌아옴').toBeGreaterThan(1);
+    expect(errs, '콘솔 오류').toEqual([]);
+    await ctx.close();
+  });
 }

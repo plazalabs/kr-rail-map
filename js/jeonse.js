@@ -91,12 +91,28 @@
     [LAYER + '-label', LAYER].forEach(function (id) { try { if (mapRef.getLayer(id)) mapRef.removeLayer(id); } catch (e) { /* 무시 */ } });
     try { if (mapRef.getSource(LAYER)) mapRef.removeSource(LAYER); } catch (e) { /* 무시 */ }
   }
+  function turnOffPrice() {
+    if (typeof document !== 'undefined') {
+      var pcb = document.getElementById('layer-price');
+      if (pcb && pcb.checked) {
+        pcb.checked = false;
+        pcb.dispatchEvent(new Event('change', { bubbles: true }));
+        return;
+      }
+    }
+    if (global.StationPriceLayer && global.StationPriceLayer.isLayerOn && global.StationPriceLayer.isLayerOn()) {
+      global.StationPriceLayer.setLayer(false);
+    }
+  }
   function setLayer(on) {
     layerOn = !!on;
+    var cb = typeof document !== 'undefined' ? document.getElementById('layer-jeonse') : null;
+    if (cb && cb.checked !== layerOn) cb.checked = layerOn;
     var lg = document.getElementById('jn-legend');
     if (lg) lg.hidden = !layerOn;
     if (!layerOn) { removeLayer(); return; }
-    load().then(function () { addLayer(); });
+    turnOffPrice();
+    load().then(function () { if (layerOn) addLayer(); });
   }
   function initLayer(map, stations) {
     mapRef = map; stationsRef = stations;

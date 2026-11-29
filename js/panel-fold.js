@@ -135,7 +135,12 @@
     mapBtn.setAttribute('aria-pressed', p);
     mapBtn.classList.toggle('active', on);
     mapBtn.title = on ? '창 다시 펴기' : '지도만 보기 (왼쪽·오른쪽 창 한 번에 접기)';
-    mapBtn.lastChild.textContent = on ? ' 창 펴기' : ' 지도만';
+    var desc = mapBtn.querySelector('.tb-desc');
+    if (desc) {
+      desc.textContent = on ? '켜짐 · 누르면 창 다시 펴기' : '왼쪽·오른쪽 창 한 번에 접기';
+    } else if (mapBtn.lastChild) {
+      mapBtn.lastChild.textContent = on ? ' 창 펴기' : ' 지도만 보기';
+    }
   }
   /* ---------- 접은 상태 기억 (아이디어 ②) — 왼쪽 패널만. 오른쪽 창은 누를 때 여는 것이라 열면 늘 펼친 채 ---------- */
   var leftSaved = null;
@@ -159,17 +164,23 @@
     })();
   }
   function initMapOnly() {
-    var mode = document.getElementById('mode-btn');
-    if (!mode || mapBtn) return;
-    mapBtn = document.createElement('button');
-    mapBtn.id = 'maponly-btn';
-    mapBtn.type = 'button';
-    mapBtn.className = 'tb-maponly';
-    mapBtn.setAttribute('aria-pressed', 'false');
-    var ic = document.createElement('i'); ic.setAttribute('data-ic', 'map');
-    mapBtn.appendChild(ic); mapBtn.appendChild(document.createTextNode(' 지도만'));
+    if (mapBtn) return;
+    var existing = document.getElementById('maponly-btn');
+    if (existing) {
+      mapBtn = existing;
+    } else {
+      var mode = document.getElementById('mode-btn');
+      if (!mode) return;
+      mapBtn = document.createElement('button');
+      mapBtn.id = 'maponly-btn';
+      mapBtn.type = 'button';
+      mapBtn.className = 'tb-maponly';
+      mapBtn.setAttribute('aria-pressed', 'false');
+      var ic = document.createElement('i'); ic.setAttribute('data-ic', 'map');
+      mapBtn.appendChild(ic); mapBtn.appendChild(document.createTextNode(' 지도만 보기'));
+      mode.parentNode.insertBefore(mapBtn, mode.nextSibling);
+    }
     mapBtn.addEventListener('click', toggleMapOnly);
-    mode.parentNode.insertBefore(mapBtn, mode.nextSibling);
     if (window.Icons && Icons.hydrate) Icons.hydrate(mapBtn);
     new MutationObserver(function () { syncMapBtn(); rememberLeft(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     syncMapBtn();

@@ -38,7 +38,9 @@ const HAS_PRICE = `!!document.querySelector('#sd-panel.sd-open .sd-price')`;
 const HAS_DEV = `[...document.querySelectorAll('#sd-panel .sd-sec h3')].some(h => h.textContent === '앞으로 들어올 세대')`;
 const HAS_MARKET = `!!document.querySelector('#sd-panel .sd-market-sec')`;
 const HAS_ACCESS = `[...document.querySelectorAll('#sd-panel .sd-sec h3')].some(h => h.textContent === '도심 접근성')`;
-const HAS_HINT = `!!document.querySelector('#sd-panel .sd-mode-on')`;
+const HAS_HINT = `!!document.querySelector('#sd-panel .sd-mode-on')`;   // 숙제 18(11-17 결정)로 없앤 옛 '투자 모드 켜기' 버튼 — 이제 늘 없어야 함
+// 철도 모드 역 상세 = 교통·시세·이야기 (개발 탭 없음) — 숙제 18
+const RAIL_TABS = `!!document.querySelector('#sd-panel #sd-tab-p') && !document.querySelector('#sd-panel #sd-tab-d')`;
 
 (async () => {
   // ── A·B·C·D: 한 프로필에서 (새로고침 포함)
@@ -65,16 +67,19 @@ const HAS_HINT = `!!document.querySelector('#sd-panel .sd-mode-on')`;
     hintText: (document.querySelector('#sd-panel .sd-mode-on')||{}).textContent || null,
     hintLast: (() => { const h = document.querySelector('#sd-body .sd-mode-hint'); return !!h && !h.nextElementSibling; })() })`);
   R.check('A. 역 상세: 시세·공급·실거래7종 절 없음, 도심 접근성은 있음', !a1.price && !a1.dev && !a1.market && a1.access, a1);
-  R.check("A. 역 상세 맨 아래에 '투자 모드 켜기' 안내 한 줄", a1.hint && a1.hintLast && /투자 모드 켜기/.test(a1.hintText || ''), a1);
+  a1.railTabs = await b.evaluate(RAIL_TABS);
+  R.check("A. 철도 모드 역 상세: 시세 탭 있음·개발 탭 없음·'투자 모드 켜기' 버튼 없음 (숙제 18)", a1.railTabs && !a1.hint, a1);
   await b.shot(path.join(OUT, 'rail-mode.png'));
 
-  // B. 안내 줄 실클릭
-  const p1 = await press(b, '#sd-panel .sd-mode-on');
+  // B. 툴바 [투자] 실클릭 (켜기는 한 곳 — 숙제 18). 역 상세가 툴바 오른쪽을 덮으므로 닫고 누른 뒤 다시 연다
+  await b.evaluate(`StationDetail.hide(), 0`); await sleep(400);
+  const p1 = await press(b, '#mode-btn');
+  await b.evaluate(openGangnam);
   const priceMs = await waitFor(b, HAS_PRICE, 20000);
   const b1 = await b.evaluate(`({ mode: document.body.dataset.mode, pressed: document.getElementById('mode-btn').getAttribute('aria-pressed'),
     hint: ${HAS_HINT}, dev: ${HAS_DEV}, investShown: getComputedStyle(document.getElementById('invest-btn')).display !== 'none', saved: localStorage.getItem('krrail-mode') })`);
-  R.check('B. 안내 줄 실클릭 → 시세 절이 뜸', p1.ok && priceMs !== null, { press: p1, priceMs });
-  R.check('B. 투자 모드: 안내 줄 사라짐, 스위치 눌림, 투자분석 메뉴 보임, 저장됨',
+  R.check('B. 툴바 [투자] 실클릭 → 시세 절이 뜸', p1.ok && priceMs !== null, { press: p1, priceMs });
+  R.check('B. 투자 모드: 옛 안내 버튼 없음, 스위치 눌림, 투자분석 메뉴 보임, 저장됨',
     b1.mode === 'invest' && b1.pressed === 'true' && !b1.hint && b1.investShown && b1.saved === 'invest', b1);
   await waitFor(b, HAS_DEV, 15000);
   R.check("B. 투자 모드: '앞으로 들어올 세대' 절도 뜸", await b.evaluate(HAS_DEV));
@@ -102,15 +107,15 @@ const HAS_HINT = `!!document.querySelector('#sd-panel .sd-mode-on')`;
   await b.evaluate(`StationDetail.hide(), 0`); await sleep(400);
   const p2 = await press(b, '#mode-btn');
   await b.evaluate(openGangnam);
-  const goneMs = await waitFor(b, `${HAS_ACCESS} && !(${HAS_PRICE}) && ${HAS_HINT}`, 5000);
+  const goneMs = await waitFor(b, `${HAS_ACCESS} && !(${HAS_MARKET}) && !(${HAS_DEV}) && ${RAIL_TABS} && !(${HAS_HINT})`, 5000);
   const d1 = await b.evaluate(`({ mode: document.body.dataset.mode, pressed: document.getElementById('mode-btn').getAttribute('aria-pressed'), saved: localStorage.getItem('krrail-mode'),
     dev: ${HAS_DEV}, investShown: getComputedStyle(document.getElementById('invest-btn')).display !== 'none' })`);
-  R.check('D. 툴바 스위치 실클릭 → 다시 연 역 상세에 시세 없고 안내 줄 다시 나옴', p2.ok && goneMs !== null, { press: p2, goneMs });
-  // 열린 패널도 모드가 바뀌면 바로 다시 그려진다 (안내 줄로 켠 B 와 반대 방향)
+  R.check('D. 툴바 스위치 실클릭 → 다시 연 역 상세는 철도 모드(실거래7종·공급 없음, 교통·시세·이야기 탭)', p2.ok && goneMs !== null, { press: p2, goneMs });
+  // 열린 패널도 모드가 바뀌면 바로 다시 그려진다
   await b.evaluate(`KR_MODE.set('invest'), 0`);
-  const backMs = await waitFor(b, HAS_PRICE, 5000);
+  const backMs = await waitFor(b, `${HAS_MARKET} && !(${RAIL_TABS})`, 5000);
   await b.evaluate(`KR_MODE.set('rail'), 0`);
-  const offMs = await waitFor(b, `!(${HAS_PRICE}) && ${HAS_HINT}`, 5000);
+  const offMs = await waitFor(b, `!(${HAS_MARKET}) && ${RAIL_TABS} && !(${HAS_HINT})`, 5000);
   R.check('D. 패널이 열린 채 모드가 바뀌면 바로 다시 그림 (켜기·끄기)', backMs !== null && offMs !== null, { backMs, offMs });
   R.check('D. 철도 모드로 저장, 공급 절·투자분석 메뉴도 숨김', d1.mode === 'rail' && d1.pressed === 'false' && d1.saved === 'rail' && !d1.dev && !d1.investShown, d1);
   const exc = b.logs.filter(l => /EXC/.test(l));

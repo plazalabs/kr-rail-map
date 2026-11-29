@@ -169,7 +169,7 @@
       const m = Math.round(acc.score.after);
       const p = m <= 20 ? 15 : m <= 30 ? 12 : m <= 40 ? 8 : m <= 50 ? 5 : m <= 70 ? 2 : 0;
       score += p;
-      parts.push(`도심 3대 업무지구 평균 ${m}분 (+${p})`);
+      parts.push(`도심 3대 업무지구 평균${acc.year ? `(${acc.year}년)` : ''} ${m}분 (+${p})`);
     }
 
     score = Math.min(100, Math.max(0, Math.round(score)));

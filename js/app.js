@@ -139,14 +139,20 @@ function styleKeyFor(mode, theme) {
   if (mode === 'satellite') return 'satellite';
   return (DARK_THEMES.has(theme) ? 'dark' : 'positron') + (mode === 'gray' ? '-gray' : '');   // 흑백↔일반 전환 때 배경 색을 되돌리려고 스타일을 다시 받는다
 }
+const STYLE_LABELS = { normal: '일반', satellite: '위성', gray: '흑백' };
 function applyView() {
   const mode = modeFromHash();
   document.querySelectorAll('#toolbar [data-style]').forEach(b => {
     const on = b.dataset.style === mode;
     b.classList.toggle('active', on);
-    // 눌린 상태를 스크린리더에도 알린다 (색으로만 구분되면 안 됨)
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    // 선택 상태를 스크린리더에도 알린다 (색으로만 구분되면 안 됨)
+    if (b.getAttribute('role') === 'menuitemradio') b.setAttribute('aria-checked', on ? 'true' : 'false');
+    else b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  const mapMenuBtn = document.getElementById('map-menu-btn');
+  if (mapMenuBtn) {
+    mapMenuBtn.textContent = mode === 'normal' ? '지도' : '지도: ' + (STYLE_LABELS[mode] || mode);
+  }
   document.body.dataset.theme = theme;
   document.querySelectorAll('#theme-row .theme-btn').forEach(b =>
     b.classList.toggle('active', b.dataset.theme === theme));
@@ -940,7 +946,9 @@ const PALETTE = [
   { id: 'stats', label: '철도망 통계', hint: '노선·역·연장 합계', keys: ['통계'], ic: 'chart', run: clickId('stats-btn') },
   { id: 'timeline', label: '개통 타임라인', hint: '언제 무엇이 개통하나', keys: ['타임라인', '개통 예정', '언제'], ic: 'calendar', run: clickId('timeline-btn') },
   { id: 'compare', label: '노선 비교', hint: '두 노선 길이·역 수', keys: ['비교'], ic: 'repeat', run: clickId('compare-btn') },
-  { id: 'invest', label: '투자 모드 켜기·끄기', hint: '시세·전세가율·공급 보기', keys: ['투자', '시세', '전세', '집값', '아파트'], ic: 'home', run: clickId('mode-btn') },
+  { id: 'price', label: '평당 시세 색칠', hint: '역마다 법정동 평당 시세를 지도 색으로', keys: ['시세', '집값', '평당', '아파트'], ic: 'won',
+    run: () => { const cb = document.getElementById('layer-price'); if (cb && !cb.checked) { cb.checked = true; cb.dispatchEvent(new Event('change', { bubbles: true })); } } },
+  { id: 'invest', label: '투자 모드 켜기·끄기', hint: '단지·전세가율·공급 보기', keys: ['투자', '전세'], ic: 'home', run: clickId('mode-btn') },
 ];
 const PALETTE_QUICK = ['route', 'rocket', 'market', 'quiz', 'commute'];
 function paletteMatches(raw) {
@@ -1011,6 +1019,18 @@ function pickSearchHit(f) {
     if (document.body.classList.contains('drawer-open') && window.UI && UI.closeDrawer) UI.closeDrawer();
     focusLine(f.feature.properties.id);
     return;
+  }
+  // 노선만 보기(신림선) 중에 그 노선에 없는 역(의정부)을 고르면 지금 범위의 노선을 다시 다 켠다 —
+  // 안 그러면 역 상세는 열리는데 주변 노선이 하나도 안 보인다 (숙제 111)
+  const stLines = f.properties.lines || [];
+  if (stLines.length && !stLines.some(id => visibleLines.has(id))) {
+    if (!stLines.some(id => scopeLines().some(l => l.properties.id === id))) setScope('all', { fly: false });
+    else {
+      visibleLines.clear();
+      scopeLines().forEach(l => visibleLines.add(l.properties.id));
+      syncLineChecks();
+      updateFilters();
+    }
   }
   const c = f.geometry.coordinates;
   map.flyTo({ center: c, zoom: 14 });
@@ -1335,12 +1355,26 @@ function routeFromStation(stationName, which, stationId, opts) {
   // [출발]은 출발만, [도착]은 도착만 바꾸고 반대편은 그대로 둔 채 다시 찾는다. 새로 시작은 길찾기 ✕ 로 닫고 다시 고른다.
   // 이름이 아니라 그 역(ID)을 넘긴다. 서울 시청 패널에서 눌렀는데 부산 시청이 잡히면 안 된다.
   setRouteStation(mine, stationById(stationId) || stationName);
+  // 숙제 103 (회장님 지시 11-22): 고른 역이 반대편 칸과 같은 역이면 '같아요' 안내 대신 반대편을 비우고 그쪽을 고르게 한다
+  // (광운대 → 삼성 뒤 삼성 [출발] = 출발 삼성·도착 빈칸 "도착역을 고르세요"). 손으로 친 같은 역은 [찾기]의 '같아요' 안내 그대로.
+  const mineSt = routeInputStation(mine);
+  const otherSt = other.value.trim() ? routeInputStation(other) : null;
+  if (mineSt && otherSt && mineSt.properties.id === otherSt.properties.id) {
+    setRouteStation(other, '');
+    clearRouteHighlight();
+    box.innerHTML = '';
+    clearRoutePeek();
+    if (!viaMap) other.focus();
+    setStatus(which === 'from' ? '도착역을 고르세요' : '출발역을 고르세요');
+    return;
+  }
   if (other.value.trim()) {
     // 반대편이 이미 채워져 있으면 바로 찾는다. 한 번 더 누르게 하지 않는다.
     document.getElementById('route-go').click();
     return;
   }
   box.innerHTML = '';
+  clearRoutePeek();
   // 지도 말풍선에서 고른 것이면 다음 역도 지도에서 누르게 둔다 — 입력칸에 초점을 주면 휴대폰 키보드가 지도를 가린다
   if (!viaMap) other.focus();
   const how = viaMap ? '지도에서 누르거나 입력하세요' : '입력하세요';
@@ -1798,6 +1832,14 @@ function setRoutePeek(on, text) {
   else if (on) rp.querySelector('.rp-peek-sum').textContent = routeSummaryText() || '경로 결과';
   placeRouteOthersBtn();
   if (on && window.KRTrack) { /* 접기는 세지 않는다 — 너무 잦음 */ }
+}
+function clearRoutePeek() {
+  const rp = document.getElementById('route-panel');
+  if (!rp) return;
+  rp.classList.remove('rp-peek', 'rp-has-result');
+  const sum = rp.querySelector('.rp-peek-sum');
+  if (sum) sum.textContent = '';
+  if (document.getElementById('route-others')) placeRouteOthersBtn();
 }
 
 // P10: 휴대폰에서 입력칸에 글자를 넣은 채 '경로 찾기'를 누르면, 손을 대는 순간 화면 키보드·후보 목록이 내려가며
@@ -2540,6 +2582,7 @@ Promise.all([styleReadyP, dataPromise]).then(() => {
   if (typeof InvestAnalyzer !== 'undefined') InvestAnalyzer.init(map, STATIONS, LINES);
   if (typeof CoverageMap !== 'undefined') CoverageMap.init(map, STATIONS, LINES);
   if (typeof CommuteMap !== 'undefined') CommuteMap.init(map, STATIONS);
+  if (typeof StationPriceLayer !== 'undefined' && StationPriceLayer.initLayer) StationPriceLayer.initLayer(map, STATIONS);
   if (typeof StationJeonse !== 'undefined' && StationJeonse.initLayer) StationJeonse.initLayer(map, STATIONS);   // 전세가율 색칠 레이어
   if (typeof StationRocket !== 'undefined') StationRocket.init(map, STATIONS);   // 떡상 지도 레이어 (rank.json, 켤 때 받음)
   if (typeof RocketPanel !== 'undefined' && RocketPanel.init) RocketPanel.init(map, STATIONS);
@@ -2559,6 +2602,7 @@ function restoreCustomLayers(styleReady) {
     addDataLayers(); updateFilters(); DrawTools.restyle();
     addExitLayers();
     if (typeof StationArea !== 'undefined') StationArea.restore();
+    if (typeof StationPriceLayer !== 'undefined' && StationPriceLayer.restore) StationPriceLayer.restore();
     if (typeof StationJeonse !== 'undefined' && StationJeonse.restore) StationJeonse.restore();
     if (typeof StationRocket !== 'undefined') StationRocket.restore();
     // K10: 배경(일반·위성·흑백)·테마를 바꾸면 경로 선은 스타일과 함께 사라지고 역 칩만 남던 것 → 경로를 다시 그린다
@@ -2897,12 +2941,15 @@ map.on('click', e => {
     const p = e.point, r = 18;
     feats = map.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], { layers: ['rail-stations'] });
   } catch (_) { return; }
+  if (feats.length) {
+    // 상자 안에 역이 여럿이면 누른 자리에서 가장 가까운 역 — 결과 순서는 거리 순이 아니다(여의도 자리를 눌러도 샛강이 먼저 온다)
+    const dist = f => { const q = map.project(f.geometry.coordinates); return Math.hypot(q.x - e.point.x, q.y - e.point.y); };
+    feats.sort((a, b) => dist(a) - dist(b));
+    // 떡상 패널이 열려 있으면 패널이 그 역을 보여 준다 (역 상세는 패널의 '역 상세' 버튼으로)
+    if (typeof RocketPanel !== 'undefined' && RocketPanel.handleMapClick && RocketPanel.handleMapClick(feats[0])) return;
+  }
+  if (typeof StationPriceLayer !== 'undefined' && StationPriceLayer.handleMapClick && StationPriceLayer.handleMapClick(e)) return;
   if (!feats.length) return;
-  // 상자 안에 역이 여럿이면 누른 자리에서 가장 가까운 역 — 결과 순서는 거리 순이 아니다(여의도 자리를 눌러도 샛강이 먼저 온다)
-  const dist = f => { const q = map.project(f.geometry.coordinates); return Math.hypot(q.x - e.point.x, q.y - e.point.y); };
-  feats.sort((a, b) => dist(a) - dist(b));
-  // 떡상 패널이 열려 있으면 패널이 그 역을 보여 준다 (역 상세는 패널의 '역 상세' 버튼으로)
-  if (typeof RocketPanel !== 'undefined' && RocketPanel.handleMapClick && RocketPanel.handleMapClick(feats[0])) return;
   // 역 상세 대신 말풍선 [출발][도착][역 정보] — 지도만으로 출발·도착을 정한다
   openStationPopup(feats[0]);
 });

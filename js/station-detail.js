@@ -20,6 +20,8 @@
   var panel = null;
   var lastTab = 't';     // 역 상세 탭 기억 (F3): t 교통 · p 시세 · d 개발 · k 이야기
   var orderCache = {};   // lineId -> { chains: [[역명...], ...] }
+  var priceLoadFailed = false;
+  var priceReqPending = false;
 
 
   /* ---------- CSS (동적 삽입) ---------- */
@@ -44,10 +46,7 @@
     '.mk-table b{font-variant-numeric:tabular-nums}' +
     '.mk-where{font-size:var(--fs-xs);color:var(--muted,#5b6470)}' +
     '.mk-none,.mk-few{color:var(--muted,#5b6470)}' +
-    '.sd-mode-hint{margin-top:18px;padding-top:12px;border-top:1px solid var(--border,#e5e7eb)}' +
-    '.sd-mode-on{width:100%;text-align:left;padding:9px 12px;border-radius:8px;cursor:pointer;' +
-      'border:1px dashed var(--border,#d1d5db);background:var(--surface-2,transparent);color:var(--text,inherit);font-size:var(--fs-sm)}' +
-    '.sd-mode-on:hover{background:var(--hover,#f3f4f6)}' +
+    '.sd-price-hint{margin:12px 0 0;color:var(--muted,#5b6470);font-size:var(--fs-sm);line-height:1.5}' +
     '.sd-sec h3{font-size:var(--fs-sm);color:var(--muted,#5b6470);margin:0 0 8px;font-weight:600}' +
     '.sd-hw{flex-basis:100%;padding-left:18px;font-size:var(--fs-xs);color:var(--muted,#5b6470);font-variant-numeric:tabular-nums}' +
     '.sd-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border,#f4f4f4);font-size:var(--fs-md)}' +
@@ -150,11 +149,13 @@
     '.sd-empty{margin-top:14px;color:var(--muted,#5b6470);font-size:var(--fs-sm)}' +
     '#sd-body .sd-actions.sd-foot{position:sticky;bottom:0;margin:16px -16px -14px;padding:10px 16px 12px;' +
       'background:var(--panel-bg,#fff);border-top:1px solid var(--border,#e5e7eb);z-index:1}' +
-    '@media (max-width:768px){' +
-    '#sd-panel{top:auto;bottom:0;left:0;right:0;width:100%;max-width:100%;height:auto;' +
+    '@media (max-width:980px){' +
+    '#sd-panel{top:auto;bottom:calc(56px + env(safe-area-inset-bottom));left:0;right:0;width:100%;max-width:100%;height:auto;' +
     'max-height:62vh;border-radius:14px 14px 0 0;box-shadow:var(--shadow-lg,0 -2px 12px rgba(0,0,0,.18));' +
-    'transform:translateY(105%)}' +
-    '#sd-panel.sd-open{transform:translateY(0)}' +
+    'transform:translateY(calc(100% + 72px + env(safe-area-inset-bottom)));visibility:hidden;pointer-events:none;' +
+    'transition:transform .25s ease,visibility 0s linear .25s}' +
+    '#sd-panel.sd-open{transform:translateY(0);visibility:visible;pointer-events:auto;' +
+    'transition:transform .25s ease,visibility 0s}' +
     '}';
 
   function injectCSS() {
@@ -436,7 +437,7 @@
   //
   // 패널 맨 위에 놓는다. 이 앱을 부동산 판단에 쓰기 때문에, 출구 12개와
   // 인접역을 지나 스크롤해야 시세가 나오면 순서가 거꾸로다.
-  function priceSection(sid) {
+  function priceSection(sid, opts) {
     // 역 ID 로 찾는다 (IMPL12 — 이름으로 찾으면 부산 시청에 서울 시청 시세가 떴다)
     var price = (typeof StationPrice !== 'undefined' && StationPrice.isReady())
       ? StationPrice.of(sid) : null;
@@ -483,8 +484,47 @@
       if (nm.length) h += '<div class="sd-note sd-samedong">같은 법정동(' + esc(price.dong) + ')에 있는 <b>' + esc(nm.slice(0, 6).join('·')) + (nm.length > 6 ? ' 외 ' + (nm.length - 6) + '곳' : '') +
         '</b>역도 이 숫자를 똑같이 씁니다 — 역마다 따로 잰 시세가 아닙니다.</div>';
     }
-    h += complexBlock(sid);
+    if (!opts || opts.complex !== false) h += complexBlock(sid);
     return h + '</div>';
+  }
+
+  // 철도 모드 시세 탭 — 평당 시세 요약만(단지·전세가율·실거래·차트는 투자 모드 전용)
+  function railPriceSection(sid) {
+    if (typeof StationPrice === 'undefined' || StationPrice.hasFailed() || priceLoadFailed) {
+      return '<p class="sd-empty">시세 자료를 불러오지 못했습니다</p>';
+    }
+    if (!StationPrice.isReady()) {
+      return '<p class="sd-empty sd-price-loading">불러오는 중…</p>';
+    }
+    return priceSection(sid, { complex: false }) +
+      '<p class="sd-price-hint">단지·전세가율·실거래까지 보려면 툴바의 [투자]를 켜세요</p>';
+  }
+
+  // 철도 모드에서는 시세 탭을 처음 누를 때만 시세 요약(station-price.json)을 받는다
+  function requestPrice() {
+    if (typeof StationPrice === 'undefined') {
+      priceLoadFailed = true;
+      if (panel && panel.classList.contains('sd-open') && lastTab === 'p' && panel.querySelector('#sd-pane-p .sd-price-loading')) refresh();
+      return;
+    }
+    if (StationPrice.isReady() || StationPrice.hasFailed() || priceLoadFailed) {
+      if (panel && panel.classList.contains('sd-open') && lastTab === 'p' && panel.querySelector('#sd-pane-p .sd-price-loading')) refresh();
+      return;
+    }
+    if (priceReqPending) return;
+    priceReqPending = true;
+    var p = typeof global.KR_loadPriceData === 'function'
+      ? global.KR_loadPriceData()
+      : StationPrice.load('data/station-price.json');
+    Promise.resolve(p).then(function (ok) {
+      priceReqPending = false;
+      if (!ok || !StationPrice.isReady()) priceLoadFailed = true;
+      if (panel && panel.classList.contains('sd-open') && lastTab === 'p' && panel.querySelector('#sd-pane-p .sd-price-loading')) refresh();
+    }, function () {
+      priceReqPending = false;
+      priceLoadFailed = true;
+      if (panel && panel.classList.contains('sd-open') && lastTab === 'p' && panel.querySelector('#sd-pane-p .sd-price-loading')) refresh();
+    });
   }
 
   /* 단지 목록 — 법정동 하나에 평당가 하나로는 판단이 안 된다.
@@ -610,7 +650,7 @@
       '<span class="sd-ico"><i data-ic="star"></i></span></button>' +
       '</div>';
 
-    // 투자 모드(js/mode.js)가 꺼져 있으면 시세·단지·공급을 그리지 않는다 — 자료를 이미 받았더라도.
+    // 투자 모드(js/mode.js)가 꺼져 있으면 단지·전세가율·실거래·차트·공급을 그리지 않는다 — 자료를 이미 받았더라도.
     // KR_MODE 가 없으면(모듈 없음) 예전처럼 그린다.
     var invest = typeof KR_MODE === 'undefined' || KR_MODE.isInvest();
 
@@ -635,7 +675,9 @@
         chips.push(['강남권까지', gb.now + '분' + (gb.save > 0 ? ' → ' + gb.after + '분' : '')]);
         var vn = function (k) { var id = gb.via && gb.members && gb.members[gb.via[k]]; var f = id && typeof STATIONS !== 'undefined' && STATIONS.find(function (x) { return x.properties.id === id; }); return f ? f.properties.name_ko + '역' : null; };
         var v0 = vn(0), v1 = vn(1);
-        glanceNote = '강남권 = 강남·역삼·선릉·삼성 중 가장 빠른 역' + (v0 ? ' · 지금 ' + v0 + (gb.save > 0 && v1 && v1 !== v0 ? ' → 개통 후 ' + v1 : '') : '');
+        var aftWord = ac.year ? ac.year + '년 개통 후' : '개통 후';
+        glanceNote = '강남권 = 강남·역삼·선릉·삼성 중 가장 빠른 역' +
+          (v0 ? ' · 지금 ' + v0 + (gb.save > 0 && v1 && v1 !== v0 ? ' → ' + aftWord + ' ' + v1 : (gb.save > 0 && ac.year ? ' (' + ac.year + '년 기준)' : '')) : '');
       }
     }
     if (chips.length) {
@@ -649,8 +691,9 @@
     // ---- 탭 4개 (F3) ---- 교통(T) · 시세(P) · 개발(D) · 이야기(K). 탭 패널은 모두 DOM 에 두고 고르지 않은 것은 hidden.
     var T = '', P = '', D = '', K = '';
 
-    // 시세 탭: 매매 시세·단지 → 전세가율 → 실거래 7종
+    // 시세 탭: 투자 모드는 매매 시세·단지 → 전세가율 → 실거래 7종, 철도 모드는 평당 시세 요약만
     if (invest) P += priceSection(sid);
+    else P += railPriceSection(sid);
     // 가격 흐름 (G2, 2026-11-13) — 같은 법정동 반기별 평당 중위 2023~. 시세 바로 아래
     if (invest && typeof StationTrend !== 'undefined' && StationTrend.isReady()) P += StationTrend.sectionHtml(sid);
 
@@ -750,14 +793,6 @@
     }
     T += '</details>';
 
-    // 철도 모드에서는 맨 아래에 투자 모드 안내 한 줄 (2026-11-09 회장님 결정).
-    // 철도만 보는 사람은 지나치면 되고, 집값을 찾는 사람은 여기서 바로 켠다.
-    // 탭이 생긴 뒤(F3)엔 시세·개발 탭이 숨으므로 교통 탭 맨 아래에 둔다.
-    if (!invest) {
-      T += '<div class="sd-mode-hint"><button type="button" class="sd-mode-on" ' +
-        'title="역 상세에 시세·단지·공급을 보여 줍니다"><i data-ic="home"></i> 이 역의 집값·공급 보기 → 투자 모드 켜기</button></div>';
-    }
-
     // '첫차 / 막차' 칸은 없앴다. 자료가 없어서 '시간표 데이터 없음' 한 줄만
     // 남는 빈 칸이었고, 그 빈 칸이 액션 버튼을 화면 밖으로 밀어내고 있었다.
 
@@ -766,12 +801,13 @@
     if (invest && !D) D = '<p class="sd-empty">이 역 주변에 잡힌 공급(입주·정비) 자료가 없습니다.</p>';
     if (!K) K = '<p class="sd-empty">이야기 기능을 불러오지 못했습니다.</p>';
 
-    var tabs = [['t', '교통', T]];
-    if (invest) tabs.push(['p', '시세', P], ['d', '개발', D]);
+    var tabs = [['t', '교통', T], ['p', '시세', P]];
+    if (invest) tabs.push(['d', '개발', D]);
     tabs.push(['k', '이야기', K]);
     // 마지막으로 고른 탭을 기억한다 — 역을 옮겨 다니며 시세만 비교하는 사람이 매번 탭을 다시 누르지 않게.
-    // 투자 모드가 꺼져 시세·개발 탭이 없어지면 교통으로.
+    // 투자 모드가 꺼져 개발 탭이 없어지면 교통으로.
     var sel = tabs.some(function (t) { return t[0] === lastTab; }) ? lastTab : 't';
+    lastTab = sel;
     html += '<div class="sd-tabs" role="tablist" aria-label="역 정보 분류">' + tabs.map(function (t) {
       var on = t[0] === sel;
       return '<button type="button" role="tab" class="sd-tab" id="sd-tab-' + t[0] + '" data-tab="' + t[0] + '"' +
@@ -799,6 +835,7 @@
         if (on && focus) b.focus();
       });
       body.querySelectorAll('.sd-pane').forEach(function (pn) { pn.hidden = pn.getAttribute('data-pane') !== key; });
+      if (key === 'p' && !invest) requestPrice();
       // 탭을 바꾸면 내용 맨 위부터 (탭 줄은 붙어 있으므로 탭 줄 바로 아래로)
       var tl = body.querySelector('.sd-tabs');
       if (tl && panel.scrollTop > tl.offsetTop) panel.scrollTop = tl.offsetTop;
@@ -859,12 +896,6 @@
       });
     });
 
-    // 투자 모드 켜기 (안내 줄) — 켜면 KR_MODE 구독자(app.js)가 자료를 받고 패널을 다시 그린다
-    var modeOn = body.querySelector('.sd-mode-on');
-    if (modeOn) modeOn.addEventListener('click', function () {
-      if (typeof KR_MODE !== 'undefined') KR_MODE.set('invest');
-    });
-
     var dgBtn = body.querySelector('.sd-dg');
     if (dgBtn) dgBtn.addEventListener('click', function () {
       hide();
@@ -874,7 +905,7 @@
     if (lfBtn) lfBtn.addEventListener('click', function () {
       var ac = StationAccess.of(sid);
       if (!ac) return;
-      StationShareImage.saveLife({ name: nameKo, rows: ac.rows, asof: StationAccess.asof ? StationAccess.asof() : '', q: 'st=' + encodeURIComponent(sid) }, { wait: false })   // access.json 은 기다림 뺀 시간
+      StationShareImage.saveLife({ name: nameKo, rows: ac.rows, year: ac.year, asof: StationAccess.asof ? StationAccess.asof() : '', q: 'st=' + encodeURIComponent(sid) }, { wait: false, y: ac.year })   // access.json 은 기다림 뺀 시간
         .then(function (msg) { if (msg) lfBtn.textContent = msg + ' — 다시 공유 →'; });
     });
     fillHeadways(sid, nameKo);
@@ -913,6 +944,7 @@
     // 액션 버튼이 화면 밖에서 시작한다. 항상 맨 위부터 보여준다.
     panel.scrollTop = 0;
     setOpen(true);
+    if (!invest && sel === 'p') requestPrice();
   }
 
   // 열림/닫힘 한 곳: 클래스(밀어 넣기 애니메이션) + inert(보조기술·키보드에서 빼기) + aria-hidden(inert 모르는 옛 브라우저)

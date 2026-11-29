@@ -26,6 +26,13 @@ const StationAccess = (() => {
   const CORE = ['cbd', 'ybd', 'gbd'];
   // GBD 중시: 강남을 두 번 센다 → (CBD + YBD + 2×GBD) / 4. 일자리·소득이 가장 큰 축이라 따로 본다.
   const GBD_WEIGHT = { cbd: 1, ybd: 1, gbd: 2 };
+  const SHORT_DEST = { cbd: '도심', ybd: '여의도', gbd: '강남권', seoul: '서울역', pangyo: '판교' };
+
+  function baseYear() {
+    if (doc && doc.default_year != null) return doc.default_year;
+    if (ranks && ranks.year != null) return ranks.year;
+    return null;
+  }
 
   function fmt(min) {
     if (min == null) return '—';
@@ -89,27 +96,32 @@ const StationAccess = (() => {
   }
 
   /* 한 역의 접근성. 자료가 없으면 null.
-   * 반환: { rows:[{id,label,now,after,save}], score:{now,after}, rank:{now,after} } */
+   * 반환: { rows:[{id,label,now,after,afterAll,save,isNew,members,via}], year, afterAll, score:{now,after,gbd}, rank } */
   function of(stationId) {
     if (!doc || !stationId) return null;
     const rec = byId[stationId];
     if (!rec) return null;
+    const hasA31 = Array.isArray(rec.a31);
+    const aftKey = hasA31 ? 'a31' : 'after';
+    const gbdVia = Array.isArray(rec.g31) ? rec.g31 : (rec.g || null);
     const rows = doc.destinations.map((d, i) => {
-      const nw = rec.now[i], af = rec.after[i];
+      const nw = rec.now[i], af = rec[aftKey][i], afAll = rec.after[i];
       return {
         id: d.id, label: d.label, name: d.name,
-        now: nw, after: af,
+        now: nw, after: af, afterAll: afAll,
         // 단축폭. '지금 갈 수 없음' 이었다가 개통 후 갈 수 있게 되면 null 이
         // 아니라 '신규' 로 표시해야 한다 (0분 단축으로 보이면 안 된다).
         save: (nw == null || af == null) ? null : nw - af,
         isNew: nw == null && af != null,
-        // 묶음(권역) 안 어느 역이 가장 빨랐나 — member_ids 번호 [지금, 개통 후]. GBD 만 자료에 있다 (감사 이전1)
-        members: d.member_ids, via: (d.id === 'gbd' && rec.g) ? rec.g : null,
+        // 묶음(권역) 안 어느 역이 가장 빨랐나 — member_ids 번호 [지금, 개통 후]. GBD 만 자료에 있다
+        members: d.member_ids, via: (d.id === 'gbd' && gbdVia) ? gbdVia : null,
       };
     });
     return {
       rows,
-      score: { now: scoreOf(rec, 'now'), after: scoreOf(rec, 'after'), gbd: scoreOf(rec, 'after', GBD_WEIGHT) },
+      year: hasA31 ? baseYear() : null,
+      afterAll: rec.after.slice(),
+      score: { now: scoreOf(rec, 'now'), after: scoreOf(rec, aftKey), gbd: scoreOf(rec, aftKey, GBD_WEIGHT) },
       rank: rankOf(stationId),
     };
   }
@@ -176,12 +188,13 @@ const StationAccess = (() => {
       return '<div class="sa-note sa-none">이 역은 선형 데이터가 없어 도심 접근성을 ' +
         '계산하지 못했습니다. (지방 일반철도 일부 구간이 여기 해당합니다.)</div>';
     }
-    // 68점 감사 5번: 길찾기(환승 대기 포함)와 숫자가 다른 이유를 표 바로 위에
+    const yr = a.year;
+    const aftHead = yr ? (esc(yr) + '년 개통 후') : '개통 후';
     let h = '<div class="sa-def">갈아탈 때 기다림까지 넣은 시간 — <b>출근(7~9시) 배차 기준</b>(처음 열차 기다림은 뺌)</div>' +
       '<table class="sa-tbl"><thead><tr>' +
       '<th class="sa-lab"><span class="sr-only">업무지구</span></th>' +
       '<th class="sa-now">지금</th>' +
-      '<th class="sa-aft">개통 후</th>' +
+      '<th class="sa-aft">' + aftHead + '</th>' +
       '<th class="sa-gain"><span class="sr-only">빨라지는 분</span></th></tr></thead><tbody>';
     for (const r of a.rows) {
       let gain = '';
@@ -197,9 +210,20 @@ const StationAccess = (() => {
         '<td>' + gain + '</td></tr>';
     }
     h += '</tbody></table>';
-    // 개통 후 느려지는 칸이 있으면 이유를 같이 (자료 access.slower_reasons)
-    const why = doc.slower_reasons && doc.slower_reasons[stationId];
-    if (why && a.rows.some(r => r.save != null && r.save < 0)) h += '<div class="sa-note sa-slow-note">+N분 = 개통 후 더 걸림: ' + esc(why) + '</div>';
+    // 개통 후 느려지는 칸이 있으면 이유를 같이 (기본 연도 기준 slower_reasons31, 옛 자료는 slower_reasons)
+    const hasA31 = Array.isArray(byId[stationId] && byId[stationId].a31);
+    const reasonMap = hasA31 ? doc.slower_reasons31 : doc.slower_reasons;
+    const why = reasonMap && reasonMap[stationId];
+    if (why && a.rows.some(r => r.save != null && r.save < 0)) {
+      h += '<div class="sa-note sa-slow-note">+N분 = ' + (yr ? esc(yr) + '년 ' : '') + '개통 후 더 걸림: ' + esc(why) + '</div>';
+    }
+    // 기준 연도 뒤 노선(계획·구상)까지 넣으면 달라지는 칸만 표 아래 작은 회색 한 줄로.
+    // 노선 이름은 붙이지 않는다 — 어느 노선이 이 역을 빠르게 하는지 자료에 없어서, 전체 목록 이름을 붙이면 틀린 말이 될 수 있다 (11-29 클로드 검수)
+    const diffs = a.rows.filter(r => r.afterAll != null && r.afterAll !== r.after);
+    if (diffs.length && yr) {
+      const parts = diffs.map(r => (SHORT_DEST[r.id] || r.label.split('(')[0].trim()) + ' ' + (r.afterAll === 0 ? '여기' : fmt(r.afterAll)));
+      h += '<div class="sa-note sa-later">' + esc(yr) + '년 뒤에 생길 노선(구상 포함)까지 생기면: ' + esc(parts.join(' · ')) + '</div>';
+    }
 
     // 요약 — 3대 업무지구 평균, 전국 순위, 개통 단축 순위.
     // 줄을 둘로 나눈다. 한 줄에 몰면 좁은 패널에서 숫자가 줄바꿈으로 쪼개진다.
@@ -229,8 +253,11 @@ const StationAccess = (() => {
 
     // 역 수는 하나(stations.geojson 의 역 id 개수 — rank-station.json stations). 순위 범위·순위 밖 역 수도 그 파일 값 그대로
     const tot = ranks ? ranks.stations.toLocaleString() : '';
+    const aftNote = yr
+      ? '두 번째 숫자는 <b>' + esc(yr) + '년까지 개통한다고 본 값</b>(홈·축지법 랭킹·GTX 카드와 같은 기준)이고 −N분은 그 차이입니다. '
+      : '두 번째 숫자가 <b>개통 후</b>이고 −N분은 그 차이입니다. ';
     h += '<div class="sa-note">※ 실제 시각표가 아니라 추정값입니다. 타고 가는 시간 + 갈아탈 때 걷는 시간 + <b>갈아탈 때 기다리는 시간</b>(공식 출근 시간 배차의 절반)을 ' +
-      '더했습니다. 처음 열차를 기다리는 시간은 뺐습니다(역에 닿는 때에 따라 매번 달라서). 길찾기 기본(출근 시간대)과 같은 시간대입니다. 두 번째 숫자가 <b>개통 후</b>이고 −N분은 그 차이입니다. ' +
+      '더했습니다. 처음 열차를 기다리는 시간은 뺐습니다(역에 닿는 때에 따라 매번 달라서). 길찾기 기본(출근 시간대)과 같은 시간대입니다. ' + aftNote +
       (ranks ? '순위는 CBD(도심·서울역)·YBD(여의도)·GBD(강남) 세 곳 평균을 ' + ranks.year + '년까지 개통한다고 보고 매긴 것으로, 홈 카드·축지법 랭킹과 같은 기준입니다. ' +
         '전국 ' + tot + '역 가운데 수도권 역은 수도권 ' + ranks.total.c.toLocaleString() + '역 중, 그 밖은 전국 ' + ranks.total.n.toLocaleString() + '역 중 몇 번째인지이고' +
         (ranks.unranked ? ', ' + ranks.unranked + '역은 그해까지 개통한 노선으로 거점에 닿지 않아 순위 밖입니다.' : '.') : '') + '</div>';
@@ -238,7 +265,7 @@ const StationAccess = (() => {
   }
 
   function asof() { return (doc && doc.updated) || ''; }   // 자료 기준일 (공유 카드 아래 띠)
-  return { load, loadRanks, setRanks, rankOf, isReady, of, biggestGain, sectionHtml, fmt, setDoc, asof };
+  return { load, loadRanks, setRanks, rankOf, isReady, of, biggestGain, sectionHtml, fmt, setDoc, asof, year: baseYear };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = StationAccess;

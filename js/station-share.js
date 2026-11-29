@@ -162,7 +162,8 @@
   function drawLife(info, o) {
     o = o || {};
     var k = cardBase(1350), g = k.g, F = FONT, rows = info.rows || [], s = lifeSummary(rows);
-    g.fillStyle = '#9fb3d1'; g.font = '600 34px ' + F; g.fillText(scenario('all'), 72, 132);
+    var yr = (o && o.y) || (info && info.year) || 'all';
+    g.fillStyle = '#9fb3d1'; g.font = '600 34px ' + F; g.fillText(scenario(yr), 72, 132);
     g.fillStyle = '#ffffff'; g.font = '800 84px ' + F;
     var nm = info.name + '역'; while (g.measureText(nm).width > 936 && nm.length > 3) nm = nm.slice(0, -2) + '…';
     g.fillText(nm, 72, 226);

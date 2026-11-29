@@ -42,8 +42,13 @@
     ['clock', '통근권 찾기', '직장까지 45분 안에 닿는 역을 지도에', function () {
       if (global.CommuteMap) global.CommuteMap.show();
     }],
-    ['home', '투자 모드', '역 주변 시세·전세가율·실거래·공급 물량', function () {
-      if (global.KR_MODE) global.KR_MODE.toggle();
+    ['won', '역 시세 지도', '역마다 평당 시세를 지도 색으로', function (opts) {
+      var cb = document.getElementById('layer-price');
+      if (!cb) return;
+      var next = (opts && opts.forceOn) ? true : !cb.checked;
+      if (cb.checked === next) return;
+      cb.checked = next;
+      cb.dispatchEvent(new Event('change', { bubbles: true }));
     }],
     ['map', '노선도', '전국 노선을 지하철 노선도처럼', function () { click('diagram-btn'); }],
   ];
@@ -52,14 +57,14 @@
     return '<button type="button" class="' + cls + '" data-i="' + i + '" title="' + it[1] + ' — ' + it[2] + '"><span class="gd-ic" aria-hidden="true">' + Icons.svg(it[0]) +
       '</span><span><b>' + it[1] + '</b><small>' + it[2] + '</small></span></button>';
   }
-  function run(i) {
+  function run(i, opts) {
     // 휴대폰: 서랍을 닫아야 지도·패널이 보인다
     if (global.UI && global.UI.closeDrawer && document.body.classList.contains('drawer-open')) global.UI.closeDrawer();
-    try { ITEMS[i][3](); } catch (e) { /* 모듈이 없으면 조용히 */ }
+    try { ITEMS[i][3](opts); } catch (e) { /* 모듈이 없으면 조용히 */ }
     syncQuick();
   }
 
-  /* 사이드바 '빠른 시작' — 늘 보이는 네 칸. 투자 모드 칸은 켜짐/꺼짐을 보여 준다 */
+  /* 사이드바 '빠른 시작' — 늘 보이는 칸. 역 시세 지도 칸은 켜짐/꺼짐을 보여 준다 */
   function renderQuick() {
     var box = document.getElementById('quick-start');
     if (!box || box.childElementCount) return;
@@ -68,16 +73,18 @@
     box.querySelectorAll('.qs-item').forEach(function (b) {
       b.addEventListener('click', function () { run(+b.getAttribute('data-i')); });
     });
-    if (global.KR_MODE && global.KR_MODE.onChange) global.KR_MODE.onChange(syncQuick);
+    var cb = document.getElementById('layer-price');
+    if (cb) cb.addEventListener('change', syncQuick);
     syncQuick();
   }
   function syncQuick() {
     var b = document.querySelector('#quick-start .qs-item[data-i="2"]');
-    if (!b || !global.KR_MODE) return;
-    var on = global.KR_MODE.isInvest();
+    var cb = document.getElementById('layer-price');
+    if (!b) return;
+    var on = !!(cb && cb.checked);
     b.classList.toggle('active', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.querySelector('b').textContent = on ? '투자 모드 켜짐' : '투자 모드';
+    b.querySelector('b').textContent = on ? '역 시세 지도 켜짐' : '역 시세 지도';
   }
 
   // force: '사용법' 버튼으로 다시 열 때 — 이미 본 사람·링크로 온 사람도 연다 (작업 8)
@@ -105,7 +112,7 @@
       b.addEventListener('click', function () {
         var i = +b.getAttribute('data-i');
         close();
-        run(i);
+        run(i, { forceOn: true });
       });
     });
     // 후보 목록이 열린 채 Esc → 목록만 닫는다(카드까지 닫지 않게). 자동완성보다 먼저 상태를 적어 둔다

@@ -82,15 +82,15 @@ const STATE = `(() => {
   const exc1 = b.logs.filter(l => /EXC/.test(l));
   b.close(); await sleep(800);
 
-  // 철도 모드: 시세·개발 탭 없음 · 투자 모드 안내는 교통 탭
+  // 철도 모드(숙제 18): 교통·시세·이야기 — 개발 탭 없음 · 옛 '투자 모드 켜기' 버튼 없음
   const r = await launch({ port: 9862, w: 1440, h: 900 });
   await r.send('Network.setBypassServiceWorker', { bypass: true });
   await r.goto(BASE + '#normal', 800); await ready(r);
   await open(r, '일산', 'gyeongui-jungang-line');
   s = await r.evaluate(STATE);
-  R.check('철도 모드: 탭 2개 [교통 이야기]', s.tabs.map(t => t.label).join(',') === '교통,이야기', s.tabs.map(t => t.label));
-  R.check('철도 모드: 투자 모드 안내가 교통 탭에 보인다', await r.evaluate(`(() => { const e = document.querySelector('#sd-pane-t .sd-mode-on'); return !!e && e.offsetParent !== null; })()`));
-  R.check('없는 탭 고르기는 false', await r.evaluate(`StationDetail.selectTab('p') === false`));
+  R.check('철도 모드: 탭 3개 [교통 시세 이야기]', s.tabs.map(t => t.label).join(',') === '교통,시세,이야기', s.tabs.map(t => t.label));
+  R.check("철도 모드: 옛 '투자 모드 켜기' 버튼 없음", await r.evaluate(`!document.querySelector('#sd-panel .sd-mode-on')`));
+  R.check('없는 탭(개발) 고르기는 false', await r.evaluate(`StationDetail.selectTab('d') === false`));
   const exc2 = r.logs.filter(l => /EXC/.test(l));
   r.close(); await sleep(800);
 

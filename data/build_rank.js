@@ -145,7 +145,8 @@ function openYear(p) {
   if (!('open_year' in p)) throw new Error('open_year 없는 미개통 노선: ' + p.id + ' — node data/plan_status.js 먼저');
   return p.open_year == null ? null : +p.open_year;
 }
-const DEFAULT_YEAR = 2031;
+const DEFAULT_YEAR = access.default_year;
+if (DEFAULT_YEAR == null) throw new Error('access.json 에 default_year 없음 — node data/build_access.js 먼저');
 if (!(yearsDoc.years || []).includes(DEFAULT_YEAR)) throw new Error('기본 시나리오 연도 ' + DEFAULT_YEAR + ' 가 연도 단계에 없음');
 const doc = {
   updated: access.updated,

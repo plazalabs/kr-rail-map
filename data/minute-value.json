@@ -1,0 +1,52 @@
+{
+  "updated": "2026-12-03",
+  "price_basis": {
+    "updated": "2026-09",
+    "source": "국토교통부 아파트 매매 실거래가 (공공데이터포털)"
+  },
+  "access_updated": "2026-11-29",
+  "unit": "만원/평(전용)/분",
+  "scope": "서울 법정동 관측 평균 · 인과 아님",
+  "dest": "강남권(강남·역삼·선릉·삼성 중 가장 빠른 역)",
+  "headline": 121,
+  "headline_method": "dong_trim",
+  "station": {
+    "slope": -140.1,
+    "r": -0.64,
+    "n": 230,
+    "mean_min": 27.8,
+    "mean_price": 6223
+  },
+  "dong": {
+    "slope": -144.6,
+    "r": -0.62,
+    "n": 138,
+    "mean_min": 28.7,
+    "mean_price": 6165.2
+  },
+  "dong_trim": {
+    "slope": -120.7,
+    "r": -0.57,
+    "n": 132,
+    "mean_min": 28.6,
+    "mean_price": 6014.6
+  },
+  "others": {
+    "cbd": {
+      "slope": 13.1,
+      "r": 0.05,
+      "n": 132,
+      "mean_min": 22.5,
+      "mean_price": 6014.6,
+      "show": false
+    },
+    "ybd": {
+      "slope": -12.8,
+      "r": -0.07,
+      "n": 132,
+      "mean_min": 30,
+      "mean_price": 6014.6,
+      "show": false
+    }
+  }
+}

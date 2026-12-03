@@ -99,32 +99,41 @@
     };
   }
 
+  function legendTargets() {
+    if (typeof document === 'undefined') return [];
+    var out = [];
+    var mapLg = document.getElementById('pr-map-legend') || document.querySelector('[data-price-legend]');
+    if (mapLg) out.push(mapLg);
+    var sideLg = document.getElementById('pr-legend');
+    if (sideLg && out.indexOf(sideLg) < 0) out.push(sideLg);
+    return out;
+  }
+
   function renderLegend(state) {
-    var lg = typeof document !== 'undefined' ? document.getElementById('pr-legend') : null;
-    if (!lg) return;
+    var targets = legendTargets();
+    if (!targets.length) return;
+    var h = '';
     if (state === 'loading') {
-      lg.innerHTML = '<span class="pr-more">시세 자료를 불러오는 중…</span>';
-      return;
+      h = '<span class="pr-more">시세 자료를 불러오는 중…</span>';
+    } else if (state === 'error' || !breaks.length) {
+      h = '<span class="pr-more">시세 자료를 불러오지 못했습니다</span>';
+    } else {
+      var ranges = [
+        '~' + fmt(breaks[0]) + '만',
+        fmt(breaks[0]) + '~' + fmt(breaks[1]) + '만',
+        fmt(breaks[1]) + '~' + fmt(breaks[2]) + '만',
+        fmt(breaks[2]) + '~' + fmt(breaks[3]) + '만',
+        fmt(breaks[3]) + '만~'
+      ];
+      var swatches = ranges.map(function (txt, i) {
+        return '<span><i style="background:' + COLORS[i] + '"></i>' + esc(txt) + '</span>';
+      }).join('') + '<span><i style="background:' + GRAY + '"></i>거래 적음·자료 없음</span>';
+      var meta = global.StationPrice && global.StationPrice.meta ? global.StationPrice.meta() : null;
+      var updated = meta && meta.updated ? ' (' + esc(meta.updated) + ')' : '';
+      h = '<div class="pr-lg-items">' + swatches + '</div>' +
+        '<div class="pr-lg-sub">평당 매매 중위 · 최근 6개월' + updated + '</div>';
     }
-    if (state === 'error' || !breaks.length) {
-      lg.innerHTML = '<span class="pr-more">시세 자료를 불러오지 못했습니다</span>';
-      return;
-    }
-    var ranges = [
-      '~' + fmt(breaks[0]) + '만',
-      fmt(breaks[0]) + '~' + fmt(breaks[1]) + '만',
-      fmt(breaks[1]) + '~' + fmt(breaks[2]) + '만',
-      fmt(breaks[2]) + '~' + fmt(breaks[3]) + '만',
-      fmt(breaks[3]) + '만~'
-    ];
-    var h = ranges.map(function (txt, i) {
-      return '<span><i style="background:' + COLORS[i] + '"></i>' + esc(txt) + '</span>';
-    }).join('');
-    h += '<span><i style="background:' + GRAY + '"></i>거래 적음·자료 없음</span>';
-    var meta = global.StationPrice && global.StationPrice.meta ? global.StationPrice.meta() : null;
-    var updated = meta && meta.updated ? ' · 기준 ' + esc(meta.updated) : '';
-    h += '<span class="pr-more">평당(전용) 아파트 매매 중위 · 최근 6개월 · 법정동 값(같은 동 역은 같은 값)' + updated + '</span>';
-    lg.innerHTML = h;
+    targets.forEach(function (lg) { lg.innerHTML = h; });
   }
 
   function addLayer() {
@@ -218,12 +227,12 @@
     layerOn = !!on;
     var cb = typeof document !== 'undefined' ? document.getElementById('layer-price') : null;
     if (cb && cb.checked !== layerOn) cb.checked = layerOn;
-    var lg = typeof document !== 'undefined' ? document.getElementById('pr-legend') : null;
-    if (lg) lg.hidden = !layerOn;
+    legendTargets().forEach(function (lg) { lg.hidden = !layerOn; });
     if (!layerOn) {
       removeLayer();
       return;
     }
+    if (global.Guide && typeof document !== 'undefined' && document.getElementById('guide-card')) global.Guide.close();
     if (global.leaveRouteMode) global.leaveRouteMode();
     turnOffJeonse();
     if (!global.StationPrice || !global.StationPrice.isReady()) renderLegend('loading');

@@ -697,6 +697,11 @@
     // 가격 흐름 (G2, 2026-11-13) — 같은 법정동 반기별 평당 중위 2023~. 시세 바로 아래
     if (invest && typeof StationTrend !== 'undefined' && StationTrend.isReady()) P += StationTrend.sectionHtml(sid);
 
+    // 1분의 값 — 교통 탭 맨 위, '도심 접근성' 바로 위. 철도·투자 모드 모두 표시.
+    if (typeof MinuteValue !== 'undefined' && typeof StationAccess !== 'undefined' && StationAccess.isReady()) {
+      T += MinuteValue.sectionHtml(sid, nameKo, st);
+    }
+
     // 도심 접근성 — '이 집에서 강남까지 몇 분'. 개통으로 얼마나 줄어드는지까지. 교통 탭 맨 위.
     // 자료(access.json)가 아직 없으면 이 절을 통째로 건너뛴다.
     if (typeof StationAccess !== 'undefined' && StationAccess.isReady()) {
@@ -821,6 +826,7 @@
 
     var body = panel.querySelector('#sd-body');
     body.innerHTML = html;
+    if (typeof MinuteValue !== 'undefined' && MinuteValue.bind) MinuteValue.bind(body, sid);
     fillGtx(sid, feature);
 
     // 탭 전환: 누르기 + ←/→/Home/End (WAI-ARIA 탭 패턴, 자동 활성화)
@@ -956,6 +962,7 @@
     if (v) panel.removeAttribute('aria-hidden'); else panel.setAttribute('aria-hidden', 'true');
   }
   function hide() {
+    if (typeof MinuteValue !== 'undefined' && MinuteValue.resetOpen) MinuteValue.resetOpen();
     setOpen(false);
   }
 

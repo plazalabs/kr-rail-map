@@ -20,6 +20,8 @@ export async function open(browser, w, h, { theme } = {}) {
   await page.route('https://cloud.umami.is/**', r => r.abort());
   await page.goto('./');
   await expect(page.locator('#status')).toContainText('로드됨', { timeout: 30_000 });
+  // '로드됨'(노선·역) 뒤 지도 스타일까지 떠야 길찾기·말풍선이 다 켜진다(app.js dataReady) — 느린 PC 에서 1초 안팎 (12-03)
+  await page.waitForFunction(() => typeof dataReady !== 'undefined' && dataReady === true, null, { timeout: 30_000 });
   return { ctx, page, errs, mobile };
 }
 

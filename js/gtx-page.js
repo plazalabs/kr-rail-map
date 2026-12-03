@@ -127,7 +127,7 @@
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         result('저장'); msg.textContent = '카드 그림을 저장했어요. 링크: ' + url;
       };
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      if ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) && file && navigator.canShare && navigator.canShare({ files: [file] })) {   // v342: PC 는 바로 저장
         navigator.share({ files: [file], title: x.n + ' 몇분컷', text: url })
           .then(function () { result('공유함'); msg.textContent = '공유했어요.'; })
           .catch(function (e) { if (e && e.name === 'AbortError') result('취소'); else save(); });

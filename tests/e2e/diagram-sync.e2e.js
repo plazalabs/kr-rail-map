@@ -95,10 +95,13 @@ async function runA(b, tag) {
     await b.evaluate(`DiagramMode.exit(); 0`);
     // P15: 노선도가 떠 있을 때 툴바 '위성' 실클릭 → 노선도 닫히고 위성 지도 (전엔 아무 반응 없음)
     await b.evaluate(`DiagramMode.enter(); 0`); await sleep(800);
+    // v336(숙제 95): 배경지도 단추는 툴바 '지도 ▾' 메뉴 안 — 메뉴를 열고 누른다 (12-03 시험 고침)
+    await press(b, '#map-menu-btn'); await sleep(300);
     const pr = await press(b, '#toolbar [data-style="satellite"]');
     await sleep(800);
-    const p15 = await b.evaluate(`({ dg: DiagramMode.isActive(), hash: location.hash, pressed: document.querySelector('#toolbar [data-style="satellite"]').getAttribute('aria-pressed') })`);
+    const p15 = await b.evaluate(`({ dg: DiagramMode.isActive(), hash: location.hash, pressed: (b => b.getAttribute('aria-checked') || b.getAttribute('aria-pressed'))(document.querySelector('#toolbar [data-style="satellite"]')) })`);   // v336 메뉴 항목 = aria-checked
     R.check('P15 노선도 중 위성 단추 → 노선도 닫힘 + 위성', pr.ok && !p15.dg && p15.hash === '#satellite' && p15.pressed === 'true', JSON.stringify({ pr, p15 }));
+    await press(b, '#map-menu-btn'); await sleep(300);
     await press(b, '#toolbar [data-style="normal"]'); await sleep(500);
     const exc = b.logs.filter(x => /EXC/.test(x));
     R.check('예외 0 (PC)', exc.length === 0, exc.slice(0, 3));

@@ -84,7 +84,10 @@
     var on = !!(cb && cb.checked);
     b.classList.toggle('active', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.querySelector('b').textContent = on ? '역 시세 지도 켜짐' : '역 시세 지도';
+    var label = b.querySelector('b');
+    if (!label) return;
+    if (on) label.innerHTML = '시세 지도 ' + (global.Icons && Icons.svg ? Icons.svg('check') : 'ON');
+    else label.textContent = '역 시세 지도';
   }
 
   // force: '사용법' 버튼으로 다시 열 때 — 이미 본 사람·링크로 온 사람도 연다 (작업 8)

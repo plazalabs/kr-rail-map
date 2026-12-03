@@ -145,15 +145,19 @@ const StationAccess = (() => {
     st.textContent =
       '.sa-tbl{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}' +
       '.sa-tbl td{padding:4px 0;border-bottom:1px solid var(--border,#f1f1f1);vertical-align:baseline}' +
-      '.sa-tbl th{padding:0 0 4px;font-size:var(--fs-xs);font-weight:500;color:var(--muted,#9ca3af);' +
-      'text-align:right;white-space:nowrap}' +
-      '.sa-tbl th.sa-lab{text-align:left}' +
+      '.sa-tbl th{padding:0 0 6px;font-size:var(--fs-xs);font-weight:600;color:var(--muted,#5b6470);' +
+      'text-align:right;vertical-align:bottom;line-height:1.25;border-bottom:1px solid var(--border,#e5e7eb);word-break:keep-all}' +
+      '.sa-tbl th.sa-lab{text-align:left;padding-right:6px}' +
+      '.sa-tbl th.sa-now,.sa-tbl td.sa-now{padding-left:8px}' +
+      '.sa-tbl th.sa-aft,.sa-tbl td.sa-aft{padding-left:10px}' +
+      '.sa-tbl th.sa-gain-h,.sa-tbl td:last-child{padding-left:8px;text-align:right}' +
+      '.sa-tbl td:last-child{white-space:nowrap}' +
       '.sa-tbl tr:last-child td{border-bottom:0}' +
       '.sa-lab{color:var(--text-2,#374151)}' +   // --fg-2 는 없는 이름이라 다크에서도 짙은 회색(대비 1.7)이었다 (axe 11-15)
       '.sa-now{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}' +
       '.sa-aft{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;' +
-      'color:var(--muted,#5b6470);padding-left:8px}' +
-      '.sa-gain{text-align:right;font-size:var(--fs-xs);font-weight:600;white-space:nowrap;padding-left:8px;' +
+      'color:var(--muted,#5b6470)}' +
+      '.sa-gain{text-align:right;font-size:var(--fs-xs);font-weight:600;white-space:nowrap;' +
       'color:#0f7b3f}' +
       '.sa-gain.sa-new{color:#1a73e8}' +
       // 다크 테마(어두운 바탕)에서는 초록·파랑을 밝게 — 대비 4.5:1 (axe 11-15)
@@ -189,13 +193,13 @@ const StationAccess = (() => {
         '계산하지 못했습니다. (지방 일반철도 일부 구간이 여기 해당합니다.)</div>';
     }
     const yr = a.year;
-    const aftHead = yr ? (esc(yr) + '년 개통 후') : '개통 후';
+    const aftHead = yr ? (esc(yr) + '년<br>개통 후') : '개통 후';
     let h = '<div class="sa-def">갈아탈 때 기다림까지 넣은 시간 — <b>출근(7~9시) 배차 기준</b>(처음 열차 기다림은 뺌)</div>' +
       '<table class="sa-tbl"><thead><tr>' +
-      '<th class="sa-lab"><span class="sr-only">업무지구</span></th>' +
+      '<th class="sa-lab">업무지구</th>' +
       '<th class="sa-now">지금</th>' +
       '<th class="sa-aft">' + aftHead + '</th>' +
-      '<th class="sa-gain"><span class="sr-only">빨라지는 분</span></th></tr></thead><tbody>';
+      '<th class="sa-gain-h">빨라지는 분</th></tr></thead><tbody>';
     for (const r of a.rows) {
       let gain = '';
       if (r.isNew) gain = '<span class="sa-gain sa-new">신규</span>';

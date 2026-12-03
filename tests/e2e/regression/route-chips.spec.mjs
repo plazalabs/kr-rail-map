@@ -12,6 +12,8 @@ async function boot(page) {
   });
   await page.goto('./');
   await expect(page.locator('#status')).toContainText('로드됨', { timeout: 20_000 });
+  // '로드됨' 뒤 지도 스타일까지 떠야 길찾기가 켜진다(app.js dataReady, 12-03)
+  await page.waitForFunction(() => typeof dataReady !== 'undefined' && dataReady === true, null, { timeout: 30_000 });
 }
 
 async function route(page, from, to, unopened) {

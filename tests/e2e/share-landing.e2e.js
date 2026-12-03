@@ -58,7 +58,7 @@ const root = BASE.replace(/#.*$/, '').replace(/\?.*$/, '');
   {
     const b = await launch({ port: 9797, w: 1440, h: 900 });
     await b.send('Network.setBypassServiceWorker', { bypass: true });
-    await b.send('Page.addScriptToEvaluateOnNewDocument', { source: STUB + `navigator.canShare = function () { return true; }; navigator.share = function (d) { window.__shared = d; return Promise.resolve(); };` });
+    await b.send('Page.addScriptToEvaluateOnNewDocument', { source: STUB + `var __mm = window.matchMedia.bind(window); window.matchMedia = function (q) { return String(q).indexOf("coarse") >= 0 ? { matches: true, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} } : __mm(q); }; navigator.canShare = function () { return true; }; navigator.share = function (d) { window.__shared = d; return Promise.resolve(); };` });
     await b.goto(root + '#normal', 800); await ready(b);
     const gen = await b.evaluate(`(async () => {
       const sid = STATIONS.find(f => f.properties.name_ko === '서울').properties.id;

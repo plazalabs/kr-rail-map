@@ -840,7 +840,10 @@ function focusLine(lid, opts) {
   const b = new maplibregl.LngLatBounds();
   const parts = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
   parts.forEach(part => part.forEach(c => b.extend(c)));
-  map.fitBounds(b, { padding: 60, duration: opts && opts.duration != null ? opts.duration : 600 });
+  const linePad = (window.UI && UI.isMobile && UI.isMobile())
+    ? { top: mobileTopBarHeight() + 24, bottom: mobileTabBarHeight() + 24, left: 36, right: 56 }
+    : 60;
+  map.fitBounds(b, { padding: linePad, duration: opts && opts.duration != null ? opts.duration : 600 });
   setStatus(`${LineStatus.name(lid, f.properties.name_ko)} 노선만 표시 중 · 범위 버튼으로 전체 보기`);
   return true;
 }
@@ -1007,9 +1010,33 @@ function closeSearch() {
   searchInput.removeAttribute('aria-activedescendant');
 }
 
+function mobileTopBarHeight() {
+  const tb = document.getElementById('m-search') || document.getElementById('m-gtx') || document.getElementById('sidebar-toggle');
+  const r = tb ? tb.getBoundingClientRect() : null;
+  return r && r.height > 0 ? Math.ceil(r.bottom) : 54;
+}
+function mobileTabBarHeight() {
+  const tab = document.getElementById('tabbar');
+  const r = tab ? tab.getBoundingClientRect() : null;
+  return r && r.height > 0 ? Math.ceil(r.height) : 56;
+}
+function mobileDetailOffsetY(estimated) {
+  if (!window.UI || !UI.isMobile || !UI.isMobile()) return 0;
+  const vh = window.innerHeight || 0;
+  if (!vh) return 0;
+  const topPad = mobileTopBarHeight() + 16;
+  const sd = document.getElementById('sd-panel');
+  const sheetH = !estimated && sd && sd.classList.contains('sd-open') && sd.offsetHeight > 0
+    ? Math.min(sd.offsetHeight, Math.round(vh * 0.62))
+    : Math.round(vh * 0.55);
+  const bottomPad = Math.min(Math.max(0, vh - topPad - 80), sheetH + mobileTabBarHeight() + 12);
+  return Math.round((topPad - bottomPad) / 2);
+}
+
 function pickSearchHit(f) {
   if (f && f.__palette) {
     closeSearch(); searchInput.blur();
+    if (window.UI && UI.isMobile && UI.isMobile() && document.body.classList.contains('drawer-open') && UI.closeDrawer) UI.closeDrawer();
     if (window.KRTrack) KRTrack('검색 팔레트', { 기능: f.id });
     try { f.run(); } catch (e) { /* 기능 모듈이 없으면 조용히 */ }
     return;
@@ -1033,7 +1060,9 @@ function pickSearchHit(f) {
     }
   }
   const c = f.geometry.coordinates;
-  map.flyTo({ center: c, zoom: 14 });
+  if (window.UI && UI.isMobile && UI.isMobile() && document.body.classList.contains('drawer-open') && UI.closeDrawer) UI.closeDrawer();
+  const dy = mobileDetailOffsetY(true);
+  map.flyTo(dy ? { center: c, zoom: 14, offset: [0, dy] } : { center: c, zoom: 14 });
   closeSearch();
   searchInput.blur();
   // 역 상세 패널까지 열어준다 (지도가 이동한 뒤에)
@@ -1861,8 +1890,24 @@ function clearRoutePeek() {
     if (e.isTrusted && firedAt && Date.now() - firedAt < 800) { e.preventDefault(); e.stopImmediatePropagation(); firedAt = 0; }
   }, true);
 })();
+// '로드됨'(노선·역 자료) 뒤 지도 스타일까지 떠야 길찾기 모듈(RouteCompare.init)이 켜진다 — 그 사이(느린 기기 1초 안팎)에 누르면
+// '경로를 찾을 수 없습니다'가 떴다(12-03 실측). 준비될 때까지 기다렸다가 한 번만 다시 찾는다.
+let routeWaitTimer = 0;
 document.getElementById('route-go').addEventListener('click', () => {
   const box = document.getElementById('route-result');
+  if (!dataReady) {
+    box.innerHTML = '<p class="rc-loading">길찾기 준비 중…</p>';
+    if (!routeWaitTimer) {
+      const t0 = Date.now();
+      routeWaitTimer = setInterval(() => {
+        if (!dataReady && Date.now() - t0 < 20000) return;
+        clearInterval(routeWaitTimer); routeWaitTimer = 0;
+        if (dataReady) document.getElementById('route-go').click();
+        else box.innerHTML = '<p class="rc-loading">지도를 불러오지 못해 길찾기를 시작하지 못했어요. 새로고침해 주세요.</p>';
+      }, 100);
+    }
+    return;
+  }
   const pair = resolveRoutePair(document.getElementById('route-from'), document.getElementById('route-to'));
   const from = pair.from, to = pair.to;
   if (!from || !to) { box.innerHTML = '출발역과 도착역을 목록에서 선택해주세요.'; return; }
@@ -2281,19 +2326,20 @@ function highlightRoute(path, legs, opt) {
   }
 
   const bounds = coords.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]));
-  // 길찾기 창이 가리는 쪽을 비워 둔다 — 데스크톱은 오른쪽 400px 창, 휴대폰은 바닥 시트
-  const rp = document.getElementById('route-panel');
-  const mobile = window.innerWidth <= 768;
-  const sheet = mobile && rp && !rp.hidden ? Math.min(rp.getBoundingClientRect().height, window.innerHeight * 0.6) : 0;
-  const pad = mobile
-    ? { top: 70, bottom: Math.max(85, sheet + 70), left: 30, right: 30 }
-    : { top: 115, bottom: 85, left: 70, right: 440 };
+  // 길찾기 창이 가리는 쪽을 비워 둔다 — 데스크톱은 오른쪽 400px 창, 휴대폰은 위 검색바·번호표와 아래 시트·탭바
+  const routePad = () => {
+    const m = window.innerWidth <= 980, el = document.getElementById('route-panel');
+    if (!m) return { top: 115, bottom: 85, left: 70, right: 440 };
+    const topBar = mobileTopBarHeight();
+    const tabH = mobileTabBarHeight();
+    const sh = el && !el.hidden ? Math.min(el.getBoundingClientRect().height, window.innerHeight * 0.6) : 0;
+    const top = Math.min(Math.round(window.innerHeight * 0.3), topBar + 66);
+    const bottom = Math.min(Math.round(window.innerHeight * 0.55), Math.max(tabH + 30, Math.ceil(sh) + tabH + 24));
+    return { top, bottom, left: 36, right: 56 };
+  };
+  const pad = routePad();
   // 나중에 다시 맞출 수 있게 남긴다 (휴대폰 키보드가 내려간 뒤 — refitLastRoute)
-  lastRouteFit = { bounds, pad: () => {
-    const m = window.innerWidth <= 768, el = document.getElementById('route-panel');
-    const sh = m && el && !el.hidden ? Math.min(el.getBoundingClientRect().height, window.innerHeight * 0.6) : 0;
-    return m ? { top: 70, bottom: Math.max(85, sh + 70), left: 30, right: 30 } : { top: 115, bottom: 85, left: 70, right: 440 };
-  } };
+  lastRouteFit = { bounds, pad: routePad };
   if (opt && opt.keepView) { /* 배경만 바뀐 경우 — 보던 화면 그대로 */ }
   else try { map.fitBounds(bounds, { padding: pad, maxZoom: 12.2 }); }
   catch (e) { map.fitBounds(bounds, { padding: 40, maxZoom: 12.2 }); }   // 화면이 너무 작아 여백이 안 들어가면
@@ -2513,6 +2559,7 @@ function loadDetailData(opts) {
   detailDataRequested = true;
   if (typeof StationAccess !== 'undefined') watchData('도심 접근성', StationAccess.load('data/access.json')).then(detailRedraw);
   if (typeof StationAccess !== 'undefined' && StationAccess.loadRanks) watchData('역 순위', StationAccess.loadRanks('data/rank-station.json')).then(detailRedraw);   // 홈 카드·떡상 패널과 같은 순위 (data/build_rank.js)
+  if (typeof MinuteValue !== 'undefined' && MinuteValue.load) watchData('1분의 값', MinuteValue.load('data/minute-value.json')).then(detailRedraw);
 }
 // 역 상세 패널이 처음 열릴 때 (지도 load 전에 검색으로 여는 경우도 포함)
 if (typeof StationDetail !== 'undefined') StationDetail.beforeShow = loadDetailData;
@@ -2828,8 +2875,12 @@ function showStation(feature, lngLat) {
   rememberStation(feature);
   if (window.KRTrack) KRTrack('역 상세', { 역: feature.properties.name_ko });   // 어떤 역을 많이 보나 (js/track.js)
   closeStationPopup();
+  if (window.UI && UI.isMobile && UI.isMobile() && document.body.classList.contains('drawer-open') && UI.closeDrawer) UI.closeDrawer();
   if (typeof StationDetail !== 'undefined' && StationDetail.show) {
     StationDetail.show(feature);
+    if (window.UI && UI.isMobile && UI.isMobile() && feature && feature.geometry && Array.isArray(feature.geometry.coordinates)) {
+      try { map.easeTo({ center: feature.geometry.coordinates, offset: [0, mobileDetailOffsetY(false)], duration: 350 }); } catch (e) {}
+    }
     return;
   }
   openStationPopup(feature, lngLat);
@@ -2878,33 +2929,64 @@ function openStationPopup(feature) {
   const ll = orig.geometry.coordinates;
   const pop = new maplibregl.Popup({ closeButton: false, closeOnClick: true, maxWidth: 'none', offset: 14, className: 'st-pop' })
     .setLngLat(ll).setDOMContent(el).addTo(map);
-  // 지도 위에 겹친 패널·탭 바·검색 칸에 가리지 않는 방향을 고른다 (지도 라이브러리의 자동 방향은 지도 테두리만 본다)
+  // 지도 위에 겹친 패널·탭 바·검색 칸·확대 단추에 가리지 않는 방향을 고른다 (지도 라이브러리의 자동 방향은 지도 테두리만 본다)
   const pe = pop.getElement();
   const pc = pe.querySelector('.maplibregl-popup-content');
-  // 점수: 화면 안에 다 들어오면 10, 그다음 다른 화면 요소에 안 가린 모서리 수(0~4)
+  const ctrlEl = document.querySelector('.maplibregl-ctrl-bottom-right .maplibregl-ctrl-group');
+  const ctrlBox = ctrlEl ? ctrlEl.getBoundingClientRect() : null;
+  const hitsCtrl = r => !!(ctrlBox && ctrlBox.width > 0 && ctrlBox.height > 0 &&
+    r.left < ctrlBox.right + 4 && r.right > ctrlBox.left - 4 &&
+    r.top < ctrlBox.bottom + 4 && r.bottom > ctrlBox.top - 4);
+  // 점수: 화면 안에 다 들어오면 10, 다른 요소에 안 가린 모서리 수(0~4), +/− 단추와 안 겹치면 +1, 단추가 다 눌리면 +4 (최대 19)
   const seen = () => {
     const box = pe.getBoundingClientRect(), cb = pc.getBoundingClientRect();
     const n = [[cb.left + 8, cb.top + 8], [cb.right - 8, cb.top + 8], [cb.left + 8, cb.bottom - 8], [cb.right - 8, cb.bottom - 8]]
       .filter(([x, y]) => { const t = document.elementFromPoint(x, y); return t && pe.contains(t); }).length;
     const inside = box.left >= 0 && box.top >= 0 && box.right <= window.innerWidth && box.bottom <= window.innerHeight;
-    return (inside ? 10 : 0) + n;
+    // 단추 가운데가 다 눌리나 — 폰에서 길찾기 시트가 올라온 뒤 말풍선이 시트 밑으로 가 [도착]이 안 눌리던 것(12-03 R-96 360px)
+    const btnOK = [...pe.querySelectorAll('button')].every(bt => {
+      const r = bt.getBoundingClientRect(); if (!r.width) return true;
+      const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return t && pe.contains(t);
+    });
+    return (inside ? 10 : 0) + n + (hitsCtrl(cb) ? 0 : 1) + (btnOK ? 4 : 0);
   };
   let best = { anchor: undefined, n: seen() };
-  if (best.n < 14) {
+  if (best.n < 19) {
     for (const anchor of ['bottom', 'top', 'left', 'right', 'bottom-left', 'bottom-right', 'top-left', 'top-right']) {
       pop.options.anchor = anchor; pop.setLngLat(ll);
       const n = seen();
       if (n > best.n) best = { anchor, n };
-      if (n === 14) break;
+      if (n === 19) break;
     }
     pop.options.anchor = best.anchor; pop.setLngLat(ll);
   }
-  // 어느 방향도 화면에 다 안 들어오면(좁은 휴대폰에서 가장자리와 가운데 사이 역) 말풍선을 옆으로 밀고, 꼬리는 역을 계속 가리킨다
-  if (best.n < 10) {
-    const pt = map.project(ll), a = pt.y > map.getContainer().clientHeight / 2 ? 'bottom' : 'top';
+  // 폰에서 길찾기 시트가 올라와 어느 방향도 단추가 다 안 눌리면: 지도를 밀어 역을 시트 위 빈 곳 아래쪽에 두고 말풍선은 위로 (12-03 R-96 360px)
+  let vLock = false; // 위아래 방향이 이미 정해졌나 — 시트 때문에 'bottom'으로 정했으면 옆으로 밀 때도 뒤집지 않는다 (v339)
+  if (best.n < 19 && window.UI && UI.isMobile && UI.isMobile()) {
+    const rpEl = document.getElementById('route-panel');
+    const rr = rpEl && !rpEl.hidden ? rpEl.getBoundingClientRect() : null;
+    if (rr && rr.height > 0 && rr.top < window.innerHeight) {
+      pop.options.anchor = 'bottom'; pop.setLngLat(ll);
+      const h = pe.getBoundingClientRect().height, topY = mobileTopBarHeight() + 4;
+      if (rr.top - topY >= h + 8) {
+        const want = Math.round(rr.top - 6), pt = map.project(ll);
+        map.panBy([0, pt.y - want], { animate: false });
+        pop.setLngLat(ll);
+        best = { anchor: 'bottom', n: seen() }; vLock = true;
+      } else { pop.options.anchor = best.anchor; pop.setLngLat(ll); }
+    }
+  }
+  // 어느 방향도 화면에 다 안 들어오거나 +/− 단추와 겹치면 말풍선을 옆으로 밀고, 꼬리는 역을 계속 가리킨다
+  if (best.n < 10 || (best.n < 19 && hitsCtrl(pc.getBoundingClientRect()))) {
+    // 위·아래는 앞에서 고른 방향을 지킨다(단추가 눌리는 쪽) — 없을 때만 역 높이로 (12-03)
+    // 시트 때문에 지도를 밀어 'bottom'으로 정했으면 화면 밖으로 넘쳐(n<10) 있어도 그대로 두고 좌우만 민다 (v339 360px 왼쪽 끝 강남)
+    const pt = map.project(ll), a = vLock ? 'bottom' : (best.anchor === 'bottom' || best.anchor === 'top') && best.n >= 10 ? best.anchor : (pt.y > map.getContainer().clientHeight / 2 ? 'bottom' : 'top');
     pop.options.anchor = a; pop.setLngLat(ll);
     const b = pe.getBoundingClientRect(), M = 8;
-    const dx = Math.round(b.left < M ? M - b.left : b.right > window.innerWidth - M ? window.innerWidth - M - b.right : 0);
+    const rightMax = (ctrlBox && ctrlBox.width > 0 && b.top < ctrlBox.bottom + 4 && b.bottom > ctrlBox.top - 4 && ctrlBox.left - 6 - b.width >= M)
+      ? ctrlBox.left - 6
+      : window.innerWidth - M;
+    const dx = Math.round(b.left < M ? M - b.left : b.right > rightMax ? rightMax - b.right : 0);
     pop.setOffset({ [a]: [dx, a === 'bottom' ? -14 : 14] });
     const tip = pe.querySelector('.maplibregl-popup-tip');
     if (tip) tip.style.transform = 'translateX(' + (-dx) + 'px)';

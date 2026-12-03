@@ -377,6 +377,19 @@ const DiagramMode = (() => {
     }
   }
 
+  // 숙제 116: 배치 계산(layout)이 노선도 시간의 약 90% — 폰(CPU 4배 느림)에서 약 2초, 열 때마다 다시 했다(12-03 실측 2.3~2.9초 회색).
+  // 같은 역·선 묶음이면 처음 계산한 자리를 다시 쓴다. layout 은 노드 x·y 만 바꾸므로 그 둘만 기억한다.
+  let layoutCache = null;   // { key, pos: Map(id → [x, y]) }
+  function layoutCached(N) {
+    const key = N.nodes.length + ':' + N.edges.length + ':' + N.nodes.map(n => n.id).join(',');
+    if (layoutCache && layoutCache.key === key) {
+      N.nodes.forEach(n => { const p = layoutCache.pos.get(n.id); n.x = p[0]; n.y = p[1]; });
+      return;
+    }
+    layout(N);
+    layoutCache = { key, pos: new Map(N.nodes.map(n => [n.id, [n.x, n.y]])) };
+  }
+
   /* ---------- SVG ---------- */
   const NS = 'http://www.w3.org/2000/svg';
   function mk(tag, attrs, parent) {
@@ -596,6 +609,8 @@ const DiagramMode = (() => {
 
     const scroll = document.createElement('div');
     scroll.className = 'dg-scroll';
+    // 처음 계산하는 동안 빈 회색 대신 (폰은 위 '계산 중…' 글자가 숨겨져 있다) — 숙제 116
+    scroll.innerHTML = '<p class="dg-wait" role="status">노선도 그리는 중…</p>';
 
     const legend = document.createElement('div');
     legend.className = 'dg-legend';
@@ -611,12 +626,16 @@ const DiagramMode = (() => {
     active = true;
     syncButton();
 
-    requestAnimationFrame(() => {
+    // 글자가 먼저 화면에 그려지게 한 박자 쉬고 계산한다(rAF 안에서 바로 계산하면 그리기 전에 막힌다)
+    const myOverlay = overlay;
+    requestAnimationFrame(() => setTimeout(() => {
+      if (!active || overlay !== myOverlay) return;   // 그 사이 닫았으면 계산하지 않는다
       const t0 = performance.now();
       try {
         const net = buildNetwork();
         if (!net) throw new Error('표시할 노선이 없습니다');
-        layout(net);
+        layoutCached(net);
+        scroll.textContent = '';
         const out = render(net);
         const canvas = document.createElement('div');
         canvas.className = 'dg-canvas';
@@ -649,7 +668,7 @@ const DiagramMode = (() => {
         scroll.innerHTML = '<p style="padding:40px;text-align:center;color:var(--muted)">' +
           '노선도를 만들 수 없습니다: ' + esc(e.message || e) + '</p>';
       }
-    });
+    }, 0));
 
     bar.querySelector('#dg-close').onclick = () => exit();
     bar.querySelector('#dg-zoom-in').onclick = () => zoomBy(1.25);

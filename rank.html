@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="vendor/pretendard/pretendard.css">
 <style>
 :root{--bg:#fff;--surface:#f6f7f9;--card:#fff;--text:#16191d;--text2:#4a5158;--muted:#5b6470;--border:#e3e6ea;
---accent:#1b64da;--accentbg:#e8f0fe;
+--accent:#1b64da;--accentbg:#e8f0fe;--accent-text:#fff;
 /* 지도 화면(css/style.css)과 같은 모양 토큰 — 카드 18, 칩 999, 선 대신 그림자 (작업 5) */
 --r-card:18px;--r-chip:999px;--shadow:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06);--shadow-lg:0 12px 32px rgba(16,24,40,.14);
 /* 등급 색 — 축지법급(진한 초록)·상승(초록)·유지(회색)·밀림(주황)·신규(보라) */
@@ -32,7 +32,7 @@
 /* 글자용 등급 색 — 흰·연한 바탕에서 대비 4.5 이상 (선·띠는 위 색 그대로, 2026-11-12) */
 --i-rocket:#08743c;--i-up:#1f7a4a;--i-flat:#5f676f;--i-down:#a85200;--i-new:#6a2fc0}
 @media(prefers-color-scheme:dark){:root{--bg:#14171a;--surface:#1c2024;--card:#191d21;--text:#e8eaed;--text2:#b3bac1;--muted:#8b939b;
---border:#2c3238;--accent:#8ab0ff;--accentbg:#1b2840;
+--border:#2c3238;--accent:#8ab0ff;--accentbg:#1b2840;--accent-text:#08111f;
 --t-rocket:#4fd88a;--t-rocket-bg:#12301f;--t-up:#7fd3a3;--t-up-bg:#16281e;--t-flat:#8b939b;--t-flat-bg:#22272c;
 --t-down:#f0a060;--t-down-bg:#33230f;--t-new:#c4a3ff;--t-new-bg:#2a1f3d;--gold:#e8c35a;--goldbg:#33290f;--bar-now:#3a4148;--bar-aft:#8ab0ff;
 --i-rocket:#4fd88a;--i-up:#7fd3a3;--i-flat:#9aa2aa;--i-down:#f0a060;--i-new:#c4a3ff;
@@ -80,7 +80,7 @@ select,input[type=search]{font:inherit;font-size:13px;padding:7px 10px;border:1p
 input[type=search]{flex:1;min-width:140px}
 .hint{font-size:12px;color:var(--muted);margin:8px 0 0}
 .wait-tg{border:1px solid transparent;background:var(--surface);border-radius:var(--r-chip);padding:6px 11px;font-size:13px;cursor:pointer;color:var(--text2);white-space:nowrap}
-.wait-tg[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.wait-tg[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:700}
 /* 개통 연도 슬라이더 */
 .yr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border-radius:16px;padding:8px 12px;margin-top:8px}
 .yr .play{border:0;background:var(--t-rocket);color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px;flex:none}
@@ -175,7 +175,7 @@ color:var(--tierink);background:var(--tierbg)}
 .nl{display:inline-flex;align-items:center;gap:6px;margin:0 8px 6px 0}
 .gtx-go{display:flex;align-items:center;gap:6px;width:max-content;min-height:44px;margin-top:8px;color:var(--accent);text-decoration:none;font-size:13px;font-weight:700}
 .gtx-go:hover{text-decoration:underline}
-.go{display:inline-block;margin-top:12px;padding:8px 14px;border-radius:var(--r-chip);background:var(--accent);color:#fff;text-decoration:none;font-size:13px;font-weight:700}
+.go{display:inline-block;margin-top:12px;padding:8px 14px;border-radius:var(--r-chip);background:var(--accent);color:var(--accent-text);text-decoration:none;font-size:13px;font-weight:700}
 .share{margin:12px 0 0 6px;padding:8px 14px;border-radius:var(--r-chip);border:0;box-shadow:var(--shadow);background:var(--card);cursor:pointer;font-size:13px;font-weight:700}
 .share-msg{font-size:12px;color:var(--muted);margin-left:8px}
 .more{display:block;width:100%;margin:14px 0 0;padding:11px;border:0;box-shadow:var(--shadow);border-radius:var(--r-chip);background:var(--card);cursor:pointer;font-size:15px}

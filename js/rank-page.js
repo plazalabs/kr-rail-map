@@ -364,7 +364,7 @@
     const file = (typeof File === 'function') ? new File([blob], name, { type: 'image/png' }) : null;
     let why = '';
     try {
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      if ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) && file && navigator.canShare && navigator.canShare({ files: [file] })) {   // v342: PC 는 바로 저장
         await navigator.share({ files: [file], title: r.name + ' GTX 개통 후 ' + r.aft.rank + '위', text: location.origin + location.pathname + '?ref=card-rank' });
         result('공유함');
         if (msgEl) msgEl.textContent = '공유했어요.';

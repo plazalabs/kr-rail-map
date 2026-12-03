@@ -90,7 +90,6 @@
       <label class="layer-opt"><input type="checkbox" id="layer-rocket"> <i data-ic="trend"></i> 개통 효과 지도 <span class="sa-approx">GTX 개통 후</span></label>
       <div id="rk-legend" class="jn-legend" hidden><span><i style="background:var(--map-rocket)"></i><span data-tier-label="rocket"></span> ▲100+</span><span><i style="background:var(--map-up)"></i><span data-tier-label="up"></span> ▲10+</span><span><i style="background:var(--map-flat)"></i><span data-tier-label="flat"></span></span><span><i style="background:var(--map-down)"></i><span data-tier-label="down"></span></span><span><i style="background:var(--map-new)"></i><span data-tier-label="new"></span></span><span class="rk-more">▲ = 개통 후 접근성 <b>순위가 오른 계단 수</b> (집값 아님) · 상대 하락 = 다른 역이 더 좋아져 밀림 · 수도권 역만 · 점이 클수록 업무지구에 가깝다</span></div>
       <label class="layer-opt"><input type="checkbox" id="layer-price"> 평당 시세 색칠 <span class="sa-approx">시세</span></label>
-      <div id="pr-legend" class="jn-legend" hidden></div>
       <label class="layer-opt"><input type="checkbox" id="layer-jeonse"> 전세가율 색칠 <span class="sa-approx">투자</span></label>
       <div id="jn-legend" class="jn-legend" hidden><span><i style="background:#1e63d6"></i>50% 미만</span><span><i style="background:#2e9e4f"></i>50~70%</span><span><i style="background:#f59e0b"></i>70~80%</span><span><i style="background:#c62828"></i>80% 이상</span></div>
     </div>
@@ -235,6 +234,7 @@
     </div>
 
     <div id="status" role="status" aria-live="polite">철도의 축, 도시의 내일 · 지도 로딩 중…</div>
+    <div id="pr-map-legend" class="pr-map-legend" data-price-legend role="region" aria-label="평당 시세 범례" hidden></div>
   </main>
 </div>
 
@@ -259,6 +259,7 @@
 <script defer src="js/diagram.js"></script>
 <script defer src="js/diagram-export.js"></script>
 <script defer src="js/access.js"></script>
+<script defer src="js/minute-value.js"></script>
 <script defer src="js/dev.js"></script>
 <script defer src="js/gtx-link.js"></script>
 <script defer src="js/station-detail.js"></script>

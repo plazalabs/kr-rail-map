@@ -69,6 +69,7 @@ jobs:
         run: |
           set -e
           python data/build_station_price.py
+          node data/build_minute_value.js
           python data/build_station_complex.py
           python data/build_station_market.py
           python data/build_station_jeonse.py
@@ -90,7 +91,7 @@ jobs:
         run: |
           git config user.name "kr-rail-map data bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/station-price.json data/station-complex.json data/station-market.json data/station-jeonse.json data/station-trend.json sw.js
+          git add data/station-price.json data/station-complex.json data/station-market.json data/station-jeonse.json data/station-trend.json data/minute-value.json sw.js
           if git diff --cached --quiet; then echo "바뀐 자료 없음"; exit 0; fi
           git commit -m "data: 실거래 시세 자동 갱신 ${{ steps.p.outputs.a }}~${{ steps.p.outputs.b }}"
           git push

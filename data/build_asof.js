@@ -20,6 +20,7 @@ function rows() {
   const price = J('data/station-price.json'), cx = J('data/station-complex.json'), tr = J('data/station-trend.json');
   const je = J('data/station-jeonse.json'), mk = J('data/station-market.json'), dev = J('data/station-dev.json');
   const acc = J('data/access.json'), rank = J('data/rank.json'), reg = J('data/station-region.json');
+  const mv = J('data/minute-value.json');
   const lines = J('data/lines.geojson');
   const add = (what, basis, date, note) => { if (date) out.push({ what, basis, date, note: note || '' }); };
   // 다음 갱신 예정 (4차 N4, 2026-11-14): 실거래는 계약 후 30일 안에 신고 → 다음 달 거래는 그다음 달 말에야 거의 찬다.
@@ -34,6 +35,7 @@ function rows() {
   if (dev && dev.updated) add('앞으로 들어올 세대(주택인허가)', '사용검사 전 인허가 건', dev.updated + ' 받음', '미착공 건은 취소·지연될 수 있음');
   if (acc && acc.updated) add('도심 접근성(역→업무지구 시간)', '공개 시간표·역간 시간 바탕 추정', rank && rank.updated ? rank.updated + ' 계산' : acc.updated + ' 계산', '');
   if (rank && rank.updated) add('축지법 순위(개통 후 순위 변화)', '연도 = 그해까지 개통한다고 가정', rank.updated + ' 계산', '');
+  if (mv && mv.updated) add('1분의 값(강남권 소요시간·시세)', mv.scope || '서울 법정동 관측 평균 · 인과 아님', mv.updated + ' 계산', mv.price_basis && mv.price_basis.updated ? '시세 ' + ym(mv.price_basis.updated) + (mv.access_updated ? ' · 접근성 ' + mv.access_updated : '') + ' 기준' : '');
   if (lines) {
     const ck = [...new Set(lines.features.map(f => f.properties.plan_checked).filter(Boolean))].sort();
     if (ck.length) add('미래 노선 개통 시기·사업 단계', '노선별 발표·보도 (아래 미래 노선 근거 표)', ck[ck.length - 1] + ' 확인', '계획은 바뀔 수 있음');

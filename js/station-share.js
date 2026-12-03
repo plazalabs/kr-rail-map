@@ -419,6 +419,103 @@
       info.name + '역까지 ' + info.limit + '분 안 — 지금 ' + s.n + '곳 → 개통 후 ' + s.m + '곳', 'card-reach', info.q);
   }
 
+  // 1분의 값 공유 카드 — 화면 상자(MinuteValue)와 같은 계산·반올림, 개통 이득과 시장 관측 평균은 별도 상자로 분리
+  function minuteSummary(info) {
+    if (!info || typeof info.now !== 'number' || info.now <= 0) return null;
+    var MV = (typeof MinuteValue !== 'undefined') ? MinuteValue : global.MinuteValue;
+    if (!MV || typeof MV.calcYear !== 'function' || typeof MV.fmtDays !== 'function') return null;
+    var st = String(info.name || '').trim();
+    var stLabel = st ? (st.slice(-1) === '역' ? st : st + '역') : '이 역';
+    var N = info.now;
+    var c = MV.calcYear(N);
+    var gain = null;
+    if (info.after != null && info.after < N) {
+      var yrPart = info.year ? info.year + '년까지 개통 가정 시 ' : '개통 가정 시 ';
+      var saved = MV.fmtDays(((N - info.after) * 2 * 250) / 60 / 24);
+      gain = yrPart + info.after + '분 → 1년 ' + saved + '일 되찾음';
+    }
+    var market = null;
+    if (info.headline != null) {
+      market = '서울에서 강남권 1분 가까우면 평당 약 ' + info.headline + '만원 더 비쌌다' +
+        (info.n && info.basis ? ' (서울 법정동 ' + info.n + '곳 · ' + info.basis + ' 실거래)' : '');
+    }
+    return {
+      main: stLabel + ' → 강남권 ' + N + '분',
+      year: '하루 왕복 ' + c.roundTrip + '분 = 1년 ' + c.hoursText + '시간 = ' + c.days + '일을 지하철에서',
+      gain: gain,
+      market: market,
+      caveat: '관측된 평균 · 이 역 값이 오른다는 뜻이 아닙니다',
+      days: c.days
+    };
+  }
+  function drawMinute(info, o) {
+    o = o || {};
+    var k = cardBase(1350), g = k.g, F = FONT, W = k.W, maxW = W - 144;
+    var s = minuteSummary(info);
+    if (!s) {
+      cardFooter(k, '역~역 추정 · 처음 열차 기다림·걷는 시간 제외 · 출근 250일 기준', info && info.asof);
+      return k.c;
+    }
+    var fitLine = function (weight, text, limitW, startPx, minPx) {
+      var px = startPx;
+      g.font = weight + ' ' + px + 'px ' + F;
+      while (g.measureText(text).width > limitW && px > minPx) {
+        px -= 2;
+        g.font = weight + ' ' + px + 'px ' + F;
+      }
+      return fitText(g, text, limitW);
+    };
+    g.fillStyle = '#9fb3d1'; g.font = '700 34px ' + F;
+    g.fillText('1분의 값', 72, 148);
+    g.fillStyle = '#ffffff';
+    g.fillText(fitLine('800', s.main, maxW, 64, 42), 72, 240);
+    g.fillStyle = '#ffffff'; g.font = '800 176px ' + F;
+    g.fillText(s.days, 72, 445);
+    var dw = g.measureText(s.days).width;
+    g.fillStyle = '#ffd166'; g.font = '800 76px ' + F;
+    g.fillText('일', 72 + dw + 12, 445);
+    g.fillStyle = '#c8d3e6';
+    g.fillText(fitLine('600', s.year, maxW, 32, 24), 72, 528);
+    if (s.gain) {
+      roundRect(g, 72, 588, maxW, 96, 20);
+      g.fillStyle = 'rgba(95,227,154,.14)'; g.fill();
+      g.strokeStyle = 'rgba(95,227,154,.35)'; g.lineWidth = 1.5; g.stroke();
+      g.fillStyle = '#5fe39a';
+      g.fillText(fitLine('800', s.gain, maxW - 64, 34, 24), 104, 648);
+    }
+    g.fillStyle = 'rgba(255,255,255,.16)';
+    g.fillRect(72, 796, maxW, 2);
+    var bx = 72, by = 844, bw = maxW, bh = 276, innerX = bx + 36, innerW = bw - 72;
+    roundRect(g, bx, by, bw, bh, 24);
+    g.fillStyle = 'rgba(255,255,255,.07)'; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 1.5; g.stroke();
+    if (s.market) {
+      var parenIdx = s.market.indexOf(' (');
+      if (parenIdx > 0) {
+        g.fillStyle = '#e6eef9';
+        g.fillText(fitLine('700', s.market.slice(0, parenIdx), innerW, 30, 22), innerX, 920);
+        g.fillStyle = '#c8d3e6';
+        g.fillText(fitLine('500', s.market.slice(parenIdx + 1), innerW, 25, 20), innerX, 968);
+      } else {
+        g.fillStyle = '#e6eef9';
+        g.fillText(fitLine('700', s.market, innerW, 30, 22), innerX, 940);
+      }
+    }
+    g.fillStyle = '#9fb3d1';
+    g.fillText(fitLine('500', s.caveat, innerW, 24, 20), innerX, 1048);
+    cardFooter(k, '역~역 추정 · 처음 열차 기다림·걷는 시간 제외 · 출근 250일 기준', info.asof);
+    return k.c;
+  }
+  function saveMinute(info, o) {
+    if (!info) return Promise.resolve('');
+    var s = minuteSummary(info);
+    if (!s) return Promise.resolve('');
+    var st = String(info.name || '').trim();
+    var stLabel = st ? (st.slice(-1) === '역' ? st : st + '역') : '이 역';
+    return saveCanvas(drawMinute(info, o), '1분의값_' + st + '.png',
+      stLabel + ' 1년 ' + s.days + '일을 지하철에서', 'card-minute', info.q);
+  }
+
   // tag: 어떤 카드가 퍼졌는지 세려고 공유 주소에 ?ref= 이름표 (6차 공유 피드백 — 측정 없는 바이럴은 구멍)
   // 결과도 따로 센다(2026-11-15): 누름(share_card) → 결과(share_result: 공유함·저장함·취소·공유 실패→저장·만들기 실패) → 받은 사람 도착(js/track.js '공유로 도착')
   // q: 받은 사람이 카드 내용을 바로 보게 하는 주소 조건(예: 'rocket=1&st=…') — 카드를 만든 곳이 채운다 (11-15)
@@ -436,7 +533,8 @@
         return '이미지를 저장했어요';
       };
       var why = '';
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      var touch = global.matchMedia && global.matchMedia('(pointer: coarse)').matches;   // v342: 공유 창은 손가락 화면에서만, PC(마우스)는 바로 저장
+      if (touch && file && navigator.canShare && navigator.canShare({ files: [file] })) {
         return navigator.share({ files: [file], title: title, text: location.origin + location.pathname + (tag ? '?ref=' + tag + (q ? '&' + q : '') : (q ? '?' + q : '')) })
           .then(function () { result('공유함'); return '공유했어요'; }, function (e) {
             if (e && e.name === 'AbortError') { result('취소'); return ''; }
@@ -447,5 +545,5 @@
     });
   }
 
-  global.StationShareImage = { draw: draw, save: save, fileName: fileName, drawTop10: drawTop10, saveTop10: saveTop10, top10Layout: top10Layout, scenario: scenario, planLabel: planLabel, CARD_TIER: CARD_TIER, changeText: changeText, drawLife: drawLife, saveLife: saveLife, lifeSummary: lifeSummary, drawCommute: drawCommute, saveCommute: saveCommute, commuteSummary: commuteSummary, drawReach: drawReach, saveReach: saveReach, drawTwo: drawTwo, saveTwo: saveTwo, twoBest: twoBest, reachSummary: reachSummary, BRAND: BRAND, FONT: FONT, cardBase: cardBase, cardFooter: cardFooter, saveCanvas: saveCanvas };
+  global.StationShareImage = { draw: draw, save: save, fileName: fileName, drawTop10: drawTop10, saveTop10: saveTop10, top10Layout: top10Layout, scenario: scenario, planLabel: planLabel, CARD_TIER: CARD_TIER, changeText: changeText, drawLife: drawLife, saveLife: saveLife, lifeSummary: lifeSummary, drawCommute: drawCommute, saveCommute: saveCommute, commuteSummary: commuteSummary, drawReach: drawReach, saveReach: saveReach, drawTwo: drawTwo, saveTwo: saveTwo, twoBest: twoBest, reachSummary: reachSummary, minuteSummary: minuteSummary, drawMinute: drawMinute, saveMinute: saveMinute, BRAND: BRAND, FONT: FONT, cardBase: cardBase, cardFooter: cardFooter, saveCanvas: saveCanvas };
 })(typeof window !== 'undefined' ? window : globalThis);

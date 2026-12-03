@@ -54,3 +54,5 @@ docs/img/
 
 # Playwright 보고서·결과 (실행할 때마다 새로 생김)
 playwright-report/
+# 계보용 상세 실거래 원본 캐시(fetch_rtms_dev.py)
+data/_rtms_dev/

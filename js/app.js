@@ -2875,6 +2875,8 @@ function showStation(feature, lngLat) {
   rememberStation(feature);
   if (window.KRTrack) KRTrack('역 상세', { 역: feature.properties.name_ko });   // 어떤 역을 많이 보나 (js/track.js)
   closeStationPopup();
+  // 겹침 규칙 ③: 역 정보를 열면 처음 안내 카드는 닫는다 — 1280 에서 지도 가운데에 그대로 떠 있던 것(로컬 검사 v344 작은 것 5, 12-04)
+  if (window.Guide && document.getElementById('guide-card')) window.Guide.close();
   if (window.UI && UI.isMobile && UI.isMobile() && document.body.classList.contains('drawer-open') && UI.closeDrawer) UI.closeDrawer();
   if (typeof StationDetail !== 'undefined' && StationDetail.show) {
     StationDetail.show(feature);
@@ -2950,15 +2952,42 @@ function openStationPopup(feature) {
     });
     return (inside ? 10 : 0) + n + (hitsCtrl(cb) ? 0 : 1) + (btnOK ? 4 : 0);
   };
-  let best = { anchor: undefined, n: seen() };
-  if (best.n < 19) {
+  // 역 이름 가운데가 보이나 — 점수가 같을 때만 가르는 덤(기준선 10·19 는 그대로). 폰 '새 버전' 띠가 이름만 덮던 것(로컬 검사 v344 작은 것 2, 12-04)
+  const nameOK = () => {
+    const nm = pe.querySelector('.st-name'); if (!nm) return true;
+    const r = nm.getBoundingClientRect(); if (!r.width) return true;
+    const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && pe.contains(t);
+  };
+  let best = { anchor: undefined, n: seen(), name: nameOK() };
+  if (best.n < 19 || !best.name) {
     for (const anchor of ['bottom', 'top', 'left', 'right', 'bottom-left', 'bottom-right', 'top-left', 'top-right']) {
       pop.options.anchor = anchor; pop.setLngLat(ll);
-      const n = seen();
-      if (n > best.n) best = { anchor, n };
-      if (n === 19) break;
+      const n = seen(), name = nameOK();
+      if (n > best.n || (n === best.n && name && !best.name)) best = { anchor, n, name };
+      if (n === 19 && name) break;
     }
     pop.options.anchor = best.anchor; pop.setLngLat(ll);
+  }
+  // 폰에서 역이 화면 맨 위(검색줄·새 버전 띠 밑)라 어느 방향도 이름이 가리면: 지도를 내려 역을 띠 아래로, 말풍선은 아래로 (v345 혜화)
+  if (!best.name && window.UI && UI.isMobile && UI.isMobile()) {
+    const ut = document.getElementById('update-toast');
+    const utr = ut && getComputedStyle(ut).visibility !== 'hidden' && ut.getClientRects().length ? ut.getBoundingClientRect() : null;   // 띠는 position:fixed 라 offsetParent 가 늘 null
+    const topSafe = Math.max(mobileTopBarHeight(), utr ? Math.ceil(utr.bottom) : 0) + 8;
+    const pt = map.project(ll);
+    if (pt.y < topSafe + 40) {
+      const before = best, dy = pt.y - (topSafe + 40);
+      map.panBy([0, dy], { animate: false });
+      let got = null;
+      for (const anchor of ['top', 'top-left', 'top-right', 'left', 'right', 'bottom', 'bottom-left', 'bottom-right']) {
+        pop.options.anchor = anchor; pop.setLngLat(ll);
+        const n = seen(), name = nameOK();
+        if (name && (!got || n > got.n)) got = { anchor, n, name };
+        if (got && got.n === 19) break;
+      }
+      if (got && got.n >= Math.min(before.n, 10)) best = got;
+      else { map.panBy([0, -dy], { animate: false }); best = before; }
+      pop.options.anchor = best.anchor; pop.setLngLat(ll);
+    }
   }
   // 폰에서 길찾기 시트가 올라와 어느 방향도 단추가 다 안 눌리면: 지도를 밀어 역을 시트 위 빈 곳 아래쪽에 두고 말풍선은 위로 (12-03 R-96 360px)
   let vLock = false; // 위아래 방향이 이미 정해졌나 — 시트 때문에 'bottom'으로 정했으면 옆으로 밀 때도 뒤집지 않는다 (v339)

@@ -1719,6 +1719,8 @@ body.map-ready #map-skeleton .sk { animation: none; }
 #update-toast button { min-width: 44px; min-height: 44px; border: 0; border-radius: 999px; padding: 6px 14px; background: #fff; color: #111827; font: inherit; font-weight: 700; cursor: pointer; }
 /* 폰·태블릿: 아래쪽은 역 정보 [여기서 출발]·[여기로 도착]·탭바와 겹침 → 검색줄 바로 아래로 (로컬 검사 v343 작은 것 4, 12-04) */
 @media (max-width: 980px) { #update-toast { bottom: auto; top: calc(66px + env(safe-area-inset-top)); } }
+/* ☰ 메뉴를 연 동안은 띠를 숨김 — 메뉴 머리 글자를 덮던 것(로컬 검사 v344 작은 것 3, 12-04). 닫으면 다시 보임 */
+body.drawer-open #update-toast { visibility: hidden; }
 
 /* ---------- 노선 상태 범례 (J4, 2026-11-14) — 지도 오른쪽 아래, 확대 버튼 위 ----------
    글자 + 선 모양(실선·긴 점선·짧은 점선·점)으로 상태를 나눈다. 줄을 누르면 그 상태 노선을 켜고 끈다. */

@@ -1,0 +1,499 @@
+/* 아파트 계보(서울 국평) 화면 제어 (ladder.html)
+ *
+ * - 처음 1번만 data/ladder-index.json 을 받는다.
+ * - data/ladder-series-seoul.json 은 [다른 위 단지 고르기]를 눌렀을 때만 지연 로딩한다.
+ * - 계산·문구·금지어 규칙은 모두 js/ladder-core.js (LadderCore) 에 위임한다.
+ */
+(function () {
+  'use strict';
+
+  var LC = window.LadderCore;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var tr = function (name, data) {
+    try { if (window.KRTrack) window.KRTrack(name, data); } catch (e) { /* 무시 */ }
+  };
+
+  var indexDoc = null;
+  var byId = {};
+  var seriesDoc = null;
+  var seriesPromise = null;
+  var selected = null;
+  var customUp = null;
+  var listOpen = false;
+  var upPickerOpen = false;
+
+  function asofLabel() {
+    if (!indexDoc || !indexDoc.basis) return '';
+    return LC.fmtYm(indexDoc.basis.to);
+  }
+
+  function syncUrl(id) {
+    try {
+      var u = new URL(location.href);
+      if (id) u.searchParams.set('apt', id);
+      else u.searchParams.delete('apt');
+      history.replaceState(null, '', u.pathname + (u.search === '?' ? '' : u.search) + u.hash);
+    } catch (e) { /* 무시 */ }
+  }
+
+  function renderHeaderMeta() {
+    var base = indexDoc.base || {};
+    var baseTxt = LC.baseLabel(base) + ' = 100%';
+    $('base-text').innerHTML = '기준 = <strong>' + esc(baseTxt) + '</strong>';
+    var cur = Array.isArray(base.current) ? base.current : [];
+    var sumEl = $('leader50-summary');
+    var listEl = $('leader50-list');
+    if (sumEl && listEl) {
+      var curYear = indexDoc.basis && indexDoc.basis.to ? String(indexDoc.basis.to).slice(0, 4) : '';
+      sumEl.textContent = (curYear ? curYear + '년 ' : '지금 ') + '명단 ' + cur.length + '곳 보기';
+      listEl.innerHTML = cur.map(function (it, idx) {
+        return '<li><span class="l-name">' + (idx + 1) + '. ' + esc(it.display_name || '') +
+          '</span><span class="l-sgg">' + esc(it.sgg || '') + '</span></li>';
+      }).join('');
+    }
+    var toLbl = asofLabel();
+    var cnt = indexDoc.count != null ? indexDoc.count.toLocaleString('ko-KR') + '단지 등재' : '';
+    $('asof-text').textContent = [toLbl ? toLbl + ' 마감' : '', cnt].filter(Boolean).join(' · ');
+  }
+
+  function renderRangeBar(c) {
+    var wrap = $('r-range-wrap');
+    var pos = LC.rangeBarPos(c);
+    if (!pos) {
+      wrap.innerHTML = '<p class="range-short">' + esc(LC.shortRangeMsg(c.range)) + '</p>';
+      return;
+    }
+    var posTxt = c.ratio_now != null
+      ? LC.positionText(c)
+      : (LC.periodLabel(c.range.span_years) + ' 관측 범위 (최근 거래 적음)');
+    var dotHtml = pos.nowPct != null
+      ? '<span class="range-dot" style="left:' + pos.nowPct + '%" title="지금 ' + esc(LC.fmtPct1(c.ratio_now)) + '%"></span>'
+      : '';
+    wrap.innerHTML =
+      '<p class="range-pos">' + esc(posTxt) + '</p>' +
+      '<div class="range-track" role="img" aria-label="' + esc('최저 ' + LC.fmtPct1(pos.min) + '%, 중앙 ' + LC.fmtPct1(pos.med) + '%, 최고 ' + LC.fmtPct1(pos.max) + '%' + (c.ratio_now != null ? ', 지금 ' + LC.fmtPct1(c.ratio_now) + '%' : '')) + '">' +
+        '<span class="range-med" style="left:' + pos.medPct + '%" title="중앙 ' + esc(LC.fmtPct1(pos.med)) + '%"></span>' +
+        dotHtml +
+      '</div>' +
+      '<div class="range-ticks">' +
+        '<span class="t-min">최저 (' + esc(pos.minQ) + ')<b>' + esc(LC.fmtPct1(pos.min)) + '%</b></span>' +
+        '<span class="t-med">중앙<b>' + esc(LC.fmtPct1(pos.med)) + '%</b></span>' +
+        '<span class="t-max">최고 (' + esc(pos.maxQ) + ')<b>' + esc(LC.fmtPct1(pos.max)) + '%</b></span>' +
+      '</div>';
+  }
+
+  function renderRankCard(c) {
+    $('card-rank').hidden = false;
+    $('r-name').innerHTML = esc(c.display_name || c.name || '') +
+      (c.leader50 ? '<span class="leader-badge">시총 50</span>' : '');
+    var metaParts = [
+      [c.sgg, c.dong].filter(Boolean).join(' '),
+      c.buildYear ? c.buildYear + '년' : '',
+      c.h ? Number(c.h).toLocaleString('ko-KR') + '세대' : ''
+    ].filter(Boolean);
+    $('r-meta').textContent = metaParts.join(' · ');
+
+    if (c.now != null && c.ratio_now != null && c.now_window !== 'few') {
+      $('r-ratio').textContent = LC.fmtPct1(c.ratio_now) + '%';
+      var winTxt = LC.windowLabel(c.now_window);
+      var baseName = (indexDoc.base && indexDoc.base.label) || '서울 시총 50';
+      $('r-ratio-sub').textContent = baseName + ' 대비 · 국평 중위 ' + LC.won(c.now) +
+        (winTxt ? ' (' + winTxt + ', ' + c.now_n + '건)' : '');
+    } else {
+      $('r-ratio').textContent = '최근 거래 적음';
+      $('r-ratio-sub').textContent = '순위 없음 (최근 12개월 ' + (c.now_n || 0) + '건)';
+    }
+
+    $('r-summary').textContent = LC.summaryLine(c, indexDoc.base, indexDoc);
+    renderRangeBar(c);
+
+    if (c.rank != null) {
+      $('r-rank-line').innerHTML =
+        '현재값 있는 서울 <strong>' + Number(indexDoc.ranked_count || 0).toLocaleString('ko-KR') + '단지 중 ' +
+        Number(c.rank).toLocaleString('ko-KR') + '위</strong> (최근 거래 적은 ' +
+        Number(indexDoc.few_count || 0).toLocaleString('ko-KR') + '곳 제외)';
+    } else {
+      $('r-rank-line').textContent = LC.rankLine(c, indexDoc);
+    }
+    $('btn-card').hidden = c.rank == null;   // 최근 거래 적은 단지는 카드 없음(비율·순위가 없어서)
+    $('share-msg').textContent = '';
+  }
+
+  function renderUpCard(c) {
+    $('card-up').hidden = false;
+    var u = customUp || c.up;
+    var isCustom = !!customUp;
+    $('up-title').textContent = isCustom ? '비교 중인 위 단지' : '사다리 한 칸 위';
+    $('btn-up-reset').hidden = !isCustom;
+
+    var hasCandidates = c.now != null && LC.upperCandidates(c, indexDoc.complexes).length > 0;
+    $('btn-pick-up').hidden = !hasCandidates;
+    if (!hasCandidates) closeUpPicker();
+
+    var body = $('up-body');
+    if (!u || u.status === 'no_now' || c.now == null) {
+      body.innerHTML = '<p class="up-empty">최근 거래 적음 — 한 칸 위 비교 없음</p>';
+      return;
+    }
+    if (u.status === 'no_upper') {
+      var stepPp = indexDoc.step_pp != null ? indexDoc.step_pp : LC.DEFAULT_STEP_PP;
+      body.innerHTML = '<p class="up-empty">' + esc('서울 등재 단지 중 +' + stepPp + '%p 이상 높은 단지 없음') + '</p>';
+      return;
+    }
+    if (u.status !== 'found') {
+      body.innerHTML = '<p class="up-empty">비교할 위 단지를 고르세요.</p>';
+      return;
+    }
+
+    var upCx = u.id ? byId[u.id] : null;
+    var leaderBadge = (upCx && upCx.leader50) ? '<span class="leader-badge">시총 50</span>' : '';
+    var scopeBadge = (!isCustom && u.scope === 'seoul')
+      ? '<span class="up-scope">(같은 구에 없어 서울 전체에서)</span>'
+      : '';
+    var loc = [u.sgg, u.dong].filter(Boolean).join(' ');
+    var upPrice = u.now != null ? LC.won(u.now) + ' (' + LC.fmtPct1(u.ratio_now) + '%)' : '';
+    var wNote = LC.windowDiffNote(c.now_window, u.now_window);
+    var narrowTxt = LC.narrowText(u);
+
+    body.innerHTML =
+      '<p class="up-target">' + esc(u.display_name || '') + leaderBadge + scopeBadge + '</p>' +
+      '<p class="up-loc">' + esc([loc, upPrice].filter(Boolean).join(' · ')) + '</p>' +
+      '<div class="up-grid">' +
+        '<div class="up-stat">' +
+          '<span class="k">지금 차이 금액</span>' +
+          '<span class="v">' + esc(LC.won(u.gap_man)) + '</span>' +
+          '<span class="s">' + esc(LC.GAP_CAVEAT + wNote) + '</span>' +
+        '</div>' +
+        '<div class="up-stat">' +
+          '<span class="k">두 단지 값 비율</span>' +
+          '<span class="v">' + esc(Number(u.g_now).toFixed(2) + '배') + '</span>' +
+          '<span class="s">' + esc(narrowTxt) + '</span>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function selectComplex(c, opts) {
+    if (!c) return;
+    selected = c;
+    customUp = null;
+    closeUpPicker();
+    closeAptList();
+    $('apt-q').value = '';
+    if (!opts || opts.syncUrl !== false) syncUrl(c.id);
+    renderRankCard(c);
+    renderUpCard(c);
+  }
+
+  function renderAptList(query) {
+    if (!indexDoc) return;
+    var items = LC.searchComplexes(indexDoc.complexes, query, 40);
+    var ul = $('apt-pick');
+    if (!items.length) {
+      ul.innerHTML = '<li class="pick-empty">일치하는 등재 단지가 없습니다.</li>';
+      return;
+    }
+    ul.innerHTML = items.map(function (c) {
+      var isSel = selected && selected.id === c.id;
+      var valMain = c.ratio_now != null ? LC.fmtPct1(c.ratio_now) + '%' : '거래 적음';
+      var valSub = c.rank != null ? c.rank + '위' : '순위 없음';
+      var lBadge = c.leader50 ? '<span class="leader-badge">시총 50</span>' : '';
+      return '<li><button type="button" class="pick-item" role="option" aria-selected="' + isSel + '" data-apt-id="' + esc(c.id) + '">' +
+        '<span><span class="pick-name">' + esc(c.display_name) + '</span>' + lBadge +
+        '<span class="pick-loc">' + esc([c.sgg, c.dong].filter(Boolean).join(' ')) + '</span></span>' +
+        '<span class="pick-val">' + esc(valMain) + '<small>' + esc(valSub) + '</small></span>' +
+        '</button></li>';
+    }).join('');
+  }
+
+  function openAptList(query) {
+    listOpen = true;
+    $('apt-pick').hidden = false;
+    $('apt-list-btn').setAttribute('aria-expanded', 'true');
+    renderAptList(query != null ? query : $('apt-q').value);
+  }
+
+  function closeAptList() {
+    listOpen = false;
+    $('apt-pick').hidden = true;
+    $('apt-list-btn').setAttribute('aria-expanded', 'false');
+  }
+
+  function ensureSeries() {
+    if (seriesDoc) return Promise.resolve(seriesDoc);
+    if (seriesPromise) return seriesPromise;
+    seriesPromise = fetch('data/ladder-series-seoul.json')
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (d) {
+        seriesDoc = d;
+        return d;
+      })
+      .catch(function (err) {
+        seriesPromise = null;
+        throw err;
+      });
+    return seriesPromise;
+  }
+
+  function renderUpCandidates(query) {
+    if (!indexDoc || !selected) return;
+    var pool = LC.upperCandidates(selected, indexDoc.complexes);
+    var items = LC.searchComplexes(pool, query, 40);
+    var ul = $('up-pick');
+    if (!items.length) {
+      ul.innerHTML = '<li class="pick-empty">조건에 맞는 위 단지가 없습니다.</li>';
+      return;
+    }
+    ul.innerHTML = items.map(function (c) {
+      var gap = c.now - selected.now;
+      var lBadge = c.leader50 ? '<span class="leader-badge">시총 50</span>' : '';
+      return '<li><button type="button" class="pick-item" role="option" data-up-id="' + esc(c.id) + '">' +
+        '<span><span class="pick-name">' + esc(c.display_name) + '</span>' + lBadge +
+        '<span class="pick-loc">' + esc([c.sgg, c.dong].filter(Boolean).join(' ')) + '</span></span>' +
+        '<span class="pick-val">+' + esc(LC.won(gap)) + '<small>' + esc(LC.fmtPct1(c.ratio_now) + '%') + '</small></span>' +
+        '</button></li>';
+    }).join('');
+  }
+
+  function openUpPicker() {
+    upPickerOpen = true;
+    $('up-picker').hidden = false;
+    $('btn-pick-up').setAttribute('aria-expanded', 'true');
+    var msg = $('up-series-msg');
+    var inner = $('up-picker-inner');
+    if (seriesDoc) {
+      msg.className = 'status-msg';
+      msg.textContent = '';
+      inner.hidden = false;
+      renderUpCandidates($('up-q').value);
+      return;
+    }
+    inner.hidden = true;
+    msg.className = 'status-msg';
+    msg.textContent = '시계열 자료를 불러오는 중...';
+    ensureSeries().then(function () {
+      if (!upPickerOpen) return;
+      msg.textContent = '';
+      inner.hidden = false;
+      $('up-q').value = '';
+      renderUpCandidates('');
+    }).catch(function () {
+      if (!upPickerOpen) return;
+      inner.hidden = true;
+      msg.className = 'status-msg err';
+      msg.textContent = '시계열 자료를 불러오지 못했습니다';
+    });
+  }
+
+  function closeUpPicker() {
+    upPickerOpen = false;
+    $('up-picker').hidden = true;
+    $('btn-pick-up').setAttribute('aria-expanded', 'false');
+  }
+
+  function buildCardInfo() {
+    if (!selected || !indexDoc) return null;
+    var base = indexDoc.base || {};
+    return {
+      id: selected.id,
+      display_name: selected.display_name || selected.name,
+      sgg: selected.sgg,
+      dong: selected.dong,
+      now: selected.now,
+      now_window: selected.now_window,
+      ratio_now: selected.ratio_now,
+      range: selected.range,
+      rank: selected.rank,
+      ranked_count: indexDoc.ranked_count,
+      few_count: indexDoc.few_count,
+      base_label: base.label || '서울 시총 50',
+      leader50: !!selected.leader50,
+      asof: asofLabel()
+    };
+  }
+
+  function onSaveCard() {
+    if (!selected || !window.StationShareImage || typeof StationShareImage.saveLadder !== 'function') return;
+    var info = buildCardInfo();
+    var msg = $('share-msg');
+    msg.textContent = '카드를 만드는 중...';
+    StationShareImage.saveLadder(info).then(function (txt) {
+      msg.textContent = txt || '';
+    }).catch(function () {
+      msg.textContent = '카드를 저장하지 못했습니다.';
+    });
+  }
+
+  function onShareLink() {
+    if (!selected) return;
+    var u = new URL(location.href);
+    u.searchParams.set('apt', selected.id);
+    u.searchParams.delete('ref');
+    var url = u.toString();
+    var msg = $('share-msg');
+    var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (touch && navigator.share) {
+      navigator.share({
+        title: (selected.display_name || '') + ' 아파트 계보(서울 국평)',
+        text: LC.summaryLine(selected, indexDoc.base, indexDoc),
+        url: url
+      }).then(function () {
+        tr('share_result', { 종류: 'link-ladder', 결과: '공유함' });
+        msg.textContent = '공유했어요.';
+      }).catch(function (e) {
+        if (e && e.name === 'AbortError') return;
+        copyText(url, msg);
+      });
+      return;
+    }
+    copyText(url, msg);
+  }
+
+  function copyText(url, msg) {
+    var done = function (ok) {
+      msg.textContent = ok ? '링크를 복사했어요.' : '복사하지 못했어요: ' + url;
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { done(true); }, function () { fallbackCopy(url, done); });
+    } else {
+      fallbackCopy(url, done);
+    }
+  }
+
+  function fallbackCopy(url, done) {
+    var ta = document.createElement('textarea');
+    ta.value = url;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    done(ok);
+  }
+
+  // 이벤트 바인딩
+  $('base-help-btn').addEventListener('click', function () {
+    var box = $('base-help');
+    var open = box.hidden;
+    box.hidden = !open;
+    $('base-help-btn').setAttribute('aria-expanded', String(open));
+  });
+
+  $('apt-list-btn').addEventListener('click', function () {
+    if (listOpen) closeAptList();
+    else openAptList($('apt-q').value);
+  });
+
+  var qTimer = null;
+  $('apt-q').addEventListener('input', function (e) {
+    clearTimeout(qTimer);
+    var v = e.target.value;
+    qTimer = setTimeout(function () {
+      if (v.trim() || listOpen) openAptList(v);
+    }, 100);
+  });
+  $('apt-q').addEventListener('focus', function () {
+    if ($('apt-q').value.trim()) openAptList($('apt-q').value);
+  });
+  $('apt-q').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && indexDoc) {
+      var hits = LC.searchComplexes(indexDoc.complexes, $('apt-q').value, 1);
+      if (hits.length) {
+        e.preventDefault();
+        selectComplex(hits[0]);
+      }
+    }
+  });
+
+  $('apt-pick').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-apt-id]');
+    if (!btn) return;
+    var c = byId[btn.getAttribute('data-apt-id')];
+    if (c) selectComplex(c);
+  });
+
+  $('btn-card').addEventListener('click', onSaveCard);
+  $('btn-share-link').addEventListener('click', onShareLink);
+
+  $('btn-pick-up').addEventListener('click', function () {
+    if (upPickerOpen) closeUpPicker();
+    else openUpPicker();
+  });
+
+  $('btn-up-reset').addEventListener('click', function () {
+    customUp = null;
+    if (selected) renderUpCard(selected);
+  });
+
+  var upTimer = null;
+  $('up-q').addEventListener('input', function (e) {
+    clearTimeout(upTimer);
+    var v = e.target.value;
+    upTimer = setTimeout(function () { renderUpCandidates(v); }, 100);
+  });
+
+  $('up-pick').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-up-id]');
+    if (!btn || !selected || !seriesDoc) return;
+    var target = byId[btn.getAttribute('data-up-id')];
+    if (!target) return;
+    customUp = LC.pickOther(selected, target, seriesDoc);
+    closeUpPicker();
+    renderUpCard(selected);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (listOpen) { closeAptList(); e.preventDefault(); return; }
+    if (upPickerOpen) { closeUpPicker(); e.preventDefault(); return; }
+    if (!$('base-help').hidden) {
+      $('base-help').hidden = true;
+      $('base-help-btn').setAttribute('aria-expanded', 'false');
+      e.preventDefault();
+    }
+  });
+
+  // 초기 1회 index.json 로딩
+  $('load-msg').textContent = '서울 아파트 계보 자료를 불러오는 중...';
+  fetch('data/ladder-index.json')
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(function (d) {
+      indexDoc = d;
+      byId = {};
+      (d.complexes || []).forEach(function (c) { byId[c.id] = c; });
+      renderHeaderMeta();
+      var qs = new URLSearchParams(location.search);
+      var reqId = qs.get('apt');
+      var initial = reqId && byId[reqId] ? byId[reqId] : LC.pickDefault(d.complexes);
+      if (reqId && !byId[reqId]) {
+        $('load-msg').className = 'status-msg';
+        $('load-msg').textContent = '요청한 단지를 찾지 못해 기본 단지를 보여 드립니다.';
+      } else {
+        $('load-msg').textContent = '';
+      }
+      if (initial) {
+        selectComplex(initial, { syncUrl: !!reqId && !!byId[reqId] });
+      } else {
+        $('load-msg').className = 'status-msg err';
+        $('load-msg').textContent = '표시할 등재 단지가 없습니다.';
+      }
+      document.body.dataset.ready = '1';
+    })
+    .catch(function () {
+      $('load-msg').className = 'status-msg err';
+      $('load-msg').textContent = '계보 자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.';
+    });
+})();

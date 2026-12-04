@@ -85,13 +85,14 @@
       return d.length ? '노선 단계 ' + d[d.length - 1] + ' 확인' : '';
     } catch (e) { return ''; }
   }
-  // 아래 띠 — note: 계산 방식 한 줄, asof: 자료 기준일
-  function cardFooter(k, note, asof) {
-    var g = k.g, y = k.H - 150;
-    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(72, y, k.W - 144, 2);
+  // 아래 띠 — note: 계산 방식·출처 한 줄, asof: 자료 기준일, disclaimer: 고지 문구(생략 시 기본값 유지)
+  function cardFooter(k, note, asof, disclaimer) {
+    var g = k.g, y = k.H - 150, maxW = k.W - 144;
+    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(72, y, maxW, 2);
     g.fillStyle = '#9fb3d1'; g.font = '500 24px ' + FONT;
-    g.fillText(note, 72, y + 44);
-    g.fillText('교통 접근성 추정 · 집값·투자수익 예측 아님' + (asof ? ' · 자료 기준 ' + asof : ''), 72, y + 80);
+    g.fillText(fitText(g, note, maxW), 72, y + 44);
+    var disc = disclaimer || '교통 접근성 추정 · 집값·투자수익 예측 아님';
+    g.fillText(fitText(g, disc + (asof ? ' · 자료 기준 ' + asof : ''), maxW), 72, y + 80);
     g.fillStyle = '#ffffff'; g.font = '800 30px ' + FONT; g.fillText(BRAND, 72, y + 126);
     var bw = g.measureText(BRAND).width;
     g.fillStyle = '#c8d3e6'; g.font = '600 26px ' + FONT; g.fillText(SITE, 72 + bw + 18, y + 126);
@@ -516,6 +517,132 @@
       stLabel + ' 1년 ' + s.days + '일을 지하철에서', 'card-minute', info.q);
   }
 
+  // 서울 아파트 계보(국평) 순위표 카드 — 1080×1350 PNG
+  function drawLadder(info, o) {
+    o = o || {};
+    var k = cardBase(1350), g = k.g, F = FONT, W = k.W, maxW = W - 144;
+    var LC = (typeof LadderCore !== 'undefined') ? LadderCore : global.LadderCore;
+    var name = String((info && (info.display_name || info.name)) || '단지').trim();
+    var asof = (info && info.asof) || (o && o.asof) || '';
+    var baseLabel = (info && info.base_label) || '서울 시총 50';
+    var baseText = '기준: ' + baseLabel + '(시가총액 상위 50단지) = 100%';
+    var fitLine = function (weight, text, limitW, startPx, minPx) {
+      var px = startPx;
+      g.font = weight + ' ' + px + 'px ' + F;
+      while (g.measureText(text).width > limitW && px > minPx) {
+        px -= 2;
+        g.font = weight + ' ' + px + 'px ' + F;
+      }
+      return fitText(g, text, limitW);
+    };
+    g.fillStyle = '#9fb3d1'; g.font = '700 32px ' + F;
+    g.fillText('아파트 계보 · 서울 국평(80~86㎡)', 72, 146);
+    g.fillStyle = '#ffffff';
+    g.fillText(fitLine('800', name, maxW, 74, 42), 72, 240);
+    var loc = [info && info.sgg, info && info.dong].filter(Boolean).join(' ');
+    var subMeta = [info && info.leader50 ? '시총 50' : '', loc, asof ? asof + ' 마감' : ''].filter(Boolean).join(' · ');
+    if (subMeta) {
+      g.fillStyle = '#9fb3d1';
+      g.fillText(fitLine('600', subMeta, maxW, 28, 22), 72, 294);
+    }
+    g.fillStyle = '#c8d3e6';
+    g.fillText(fitLine('600', baseText, maxW, 25, 20), 72, 344);
+
+    // 큰 비율 숫자
+    var hasNow = info && info.now != null && info.ratio_now != null;
+    if (hasNow) {
+      var ratioStr = Number(info.ratio_now).toFixed(1) + '%';
+      g.fillStyle = '#ffffff'; g.font = '800 148px ' + F;
+      g.fillText(ratioStr, 72, 526);
+      var rw = g.measureText(ratioStr).width;
+      g.fillStyle = '#9fb3d1'; g.font = '600 30px ' + F;
+      var wonStr = LC ? LC.won(info.now) : (Math.round(info.now).toLocaleString('ko-KR') + '만원');
+      g.fillText(fitText(g, baseLabel + ' 대비', maxW - rw - 24), 72 + rw + 24, 470);   // 두 줄 — 한 줄이면 금액이 잘림
+      g.fillStyle = '#ffffff'; g.font = '700 32px ' + F;
+      g.fillText(fitText(g, '국평 중위 ' + wonStr, maxW - rw - 24), 72 + rw + 24, 516);
+    } else {
+      g.fillStyle = '#ffd166'; g.font = '800 76px ' + F;
+      g.fillText('최근 거래 적음', 72, 496);
+      g.fillStyle = '#c8d3e6'; g.font = '600 30px ' + F;
+      g.fillText('최근 거래가 적어 현재 비율과 순위를 내지 않습니다', 72, 550);
+    }
+
+    // 범위 바 상자
+    var bx = 72, by = 602, bw = maxW, bh = 248;
+    roundRect(g, bx, by, bw, bh, 24);
+    g.fillStyle = 'rgba(255,255,255,.07)'; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 1.5; g.stroke();
+    var rng = info && info.range;
+    var pos = LC ? LC.rangeBarPos(info) : null;
+    if (rng && rng.ok && pos) {
+      var pLbl = LC ? LC.periodLabel(rng.span_years) : '10년';
+      var posTxt = hasNow && LC ? LC.positionText(info) : (pLbl + ' 관측 범위');
+      g.fillStyle = '#ffd166';
+      g.fillText(fitLine('700', posTxt, bw - 72, 30, 22), bx + 36, by + 56);
+      var tx = bx + 36, ty = by + 114, tw = bw - 72, th = 18;
+      roundRect(g, tx, ty, tw, th, 9);
+      g.fillStyle = 'rgba(200,211,230,.28)'; g.fill();
+      // 중앙값 눈금
+      var medX = tx + (pos.medPct / 100) * tw;
+      g.fillStyle = 'rgba(255,255,255,.75)';
+      g.fillRect(medX - 2, ty - 10, 4, th + 20);
+      // 지금 점 (0~100% 클램프)
+      if (pos.nowPct != null) {
+        var nowX = tx + (pos.nowPct / 100) * tw;
+        g.beginPath(); g.arc(nowX, ty + th / 2, 16, 0, Math.PI * 2);
+        g.fillStyle = '#0b1d3a'; g.fill();
+        g.beginPath(); g.arc(nowX, ty + th / 2, 11, 0, Math.PI * 2);
+        g.fillStyle = '#5fe39a'; g.fill();
+      }
+      g.fillStyle = '#c8d3e6'; g.font = '600 24px ' + F;
+      var minTxt = '최저 ' + Number(rng.min).toFixed(1) + '% (' + rng.minQ + ')';
+      var medTxt = '중앙 ' + Number(rng.med).toFixed(1) + '%';
+      var maxTxt = '최고 ' + Number(rng.max).toFixed(1) + '% (' + rng.maxQ + ')';
+      g.fillText(minTxt, tx, by + 196);
+      var mw = g.measureText(medTxt).width;
+      g.fillText(medTxt, tx + (tw - mw) / 2, by + 196);
+      var xw = g.measureText(maxTxt).width;
+      g.fillText(maxTxt, tx + tw - xw, by + 196);
+    } else {
+      var noRng = LC ? LC.shortRangeMsg(rng) : '관측 기록 부족 — 범위 안 보여 줌';
+      g.fillStyle = '#c8d3e6';
+      g.fillText(fitLine('600', noRng, bw - 72, 30, 22), bx + 36, by + 136);
+    }
+
+    // 순위 상자
+    var ry = 886, rh = 148;
+    roundRect(g, bx, ry, bw, rh, 24);
+    g.fillStyle = 'rgba(255,255,255,.07)'; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 1.5; g.stroke();
+    if (info && info.rank != null) {
+      var rkNum = Number(info.rank).toLocaleString('ko-KR') + '위';
+      g.fillStyle = '#ffffff'; g.font = '800 56px ' + F;
+      g.fillText(rkNum, bx + 36, ry + 78);
+      var rkw = g.measureText(rkNum).width;
+      g.fillStyle = '#c8d3e6'; g.font = '600 30px ' + F;
+      var totalStr = '현재값 있는 서울 ' + Number(info.ranked_count || 0).toLocaleString('ko-KR') + '단지 중';
+      g.fillText(fitText(g, totalStr, bw - 96 - rkw), bx + 36 + rkw + 24, ry + 74);
+      g.fillStyle = '#9fb3d1'; g.font = '500 24px ' + F;
+      g.fillText('최근 거래 적은 ' + Number(info.few_count || 0).toLocaleString('ko-KR') + '곳 제외', bx + 36, ry + 122);
+    } else {
+      g.fillStyle = '#c8d3e6'; g.font = '700 34px ' + F;
+      g.fillText('최근 거래 적음 — 순위 없음', bx + 36, ry + 86);
+    }
+
+    // 하단 보조 + 공통 푸터
+    g.fillStyle = '#9fb3d1';
+
+    cardFooter(k, '출처: 국토교통부 실거래가 상세 · K-apt (공공데이터포털 이용허락 제한 없음)', asof, '과거 실거래 관측 기록 · 투자 권유·가격 예측 아님');
+    return k.c;
+  }
+  function saveLadder(info, o) {
+    if (!info) return Promise.resolve('');
+    var name = String(info.display_name || info.name || '단지').trim();
+    var q = info.id ? 'apt=' + encodeURIComponent(info.id) : '';
+    return saveCanvas(drawLadder(info, o), '계보_' + name + '.png',
+      name + ' 아파트 계보(서울 국평)', 'card-ladder', q);
+  }
+
   // tag: 어떤 카드가 퍼졌는지 세려고 공유 주소에 ?ref= 이름표 (6차 공유 피드백 — 측정 없는 바이럴은 구멍)
   // 결과도 따로 센다(2026-11-15): 누름(share_card) → 결과(share_result: 공유함·저장함·취소·공유 실패→저장·만들기 실패) → 받은 사람 도착(js/track.js '공유로 도착')
   // q: 받은 사람이 카드 내용을 바로 보게 하는 주소 조건(예: 'rocket=1&st=…') — 카드를 만든 곳이 채운다 (11-15)
@@ -545,5 +672,5 @@
     });
   }
 
-  global.StationShareImage = { draw: draw, save: save, fileName: fileName, drawTop10: drawTop10, saveTop10: saveTop10, top10Layout: top10Layout, scenario: scenario, planLabel: planLabel, CARD_TIER: CARD_TIER, changeText: changeText, drawLife: drawLife, saveLife: saveLife, lifeSummary: lifeSummary, drawCommute: drawCommute, saveCommute: saveCommute, commuteSummary: commuteSummary, drawReach: drawReach, saveReach: saveReach, drawTwo: drawTwo, saveTwo: saveTwo, twoBest: twoBest, reachSummary: reachSummary, minuteSummary: minuteSummary, drawMinute: drawMinute, saveMinute: saveMinute, BRAND: BRAND, FONT: FONT, cardBase: cardBase, cardFooter: cardFooter, saveCanvas: saveCanvas };
+  global.StationShareImage = { draw: draw, save: save, fileName: fileName, drawTop10: drawTop10, saveTop10: saveTop10, top10Layout: top10Layout, scenario: scenario, planLabel: planLabel, CARD_TIER: CARD_TIER, changeText: changeText, drawLife: drawLife, saveLife: saveLife, lifeSummary: lifeSummary, drawCommute: drawCommute, saveCommute: saveCommute, commuteSummary: commuteSummary, drawReach: drawReach, saveReach: saveReach, drawTwo: drawTwo, saveTwo: saveTwo, twoBest: twoBest, reachSummary: reachSummary, minuteSummary: minuteSummary, drawMinute: drawMinute, saveMinute: saveMinute, drawLadder: drawLadder, saveLadder: saveLadder, BRAND: BRAND, FONT: FONT, cardBase: cardBase, cardFooter: cardFooter, saveCanvas: saveCanvas };
 })(typeof window !== 'undefined' ? window : globalThis);

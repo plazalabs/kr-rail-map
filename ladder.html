@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cloud.umami.is https://api-gateway.umami.dev https://gateway.umami.is; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아파트 계보(서울 국평) | 한국철도맵</title>
+<meta name="description" content="서울 350세대 이상 아파트 국평(전용 80~86㎡) 실거래 관측 기록으로 내 단지 위치와 사다리 한 칸 위 단지를 비교합니다. 과거 실거래 관측 기록 · 투자 권유·가격 예측 아님.">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="canonical" href="https://plazalabs.github.io/kr-rail-map/ladder.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="한국철도맵">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="아파트 계보(서울 국평) | 한국철도맵">
+<meta property="og:description" content="서울 국평 실거래 관측 기록으로 내 단지 순위표와 사다리 한 칸 위 단지를 확인합니다. 과거 실거래 관측 기록 · 투자 권유·가격 예측 아님.">
+<meta property="og:url" content="https://plazalabs.github.io/kr-rail-map/ladder.html">
+<meta property="og:image" content="https://plazalabs.github.io/kr-rail-map/image/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b64da">
+<link rel="stylesheet" href="vendor/pretendard/pretendard.css">
+<style>
+:root{
+  --fs-xs:12px;--fs-sm:13px;--fs-md:15px;--fs-lg:17px;--fs-xl:20px;--fs-2xl:26px;--fs-3xl:34px;
+  --bg:#fff;--surface:#f6f7f9;--card:#fff;--text:#16191d;--text2:#4a5158;--muted:#5b6470;--border:#e3e6ea;
+  --accent:#1b64da;--accentbg:#e8f0fe;--accent-text:#fff;
+  --bar-now:#c9ced4;--bar-aft:#1b64da;
+  --r-card:18px;--r-chip:999px;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06);
+  --shadow-lg:0 12px 32px rgba(16,24,40,.14);
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#14171a;--surface:#1c2024;--card:#191d21;--text:#e8eaed;--text2:#b3bac1;--muted:#8b939b;
+  --border:#2c3238;--accent:#8ab0ff;--accentbg:#1b2840;--accent-text:#08111f;
+  --bar-now:#3a4148;--bar-aft:#8ab0ff;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.32);
+  --shadow-lg:0 16px 40px rgba(0,0,0,.5);
+}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:var(--fs-md);color:var(--text);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased;word-break:keep-all}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 48px}
+header.top{background:var(--surface);box-shadow:var(--shadow)}
+header.top .wrap{padding:2px 16px;display:flex;align-items:center;flex-wrap:wrap;column-gap:10px;row-gap:0}
+.logo{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:var(--fs-lg);text-decoration:none;color:var(--text);letter-spacing:-.02em;white-space:nowrap}
+.logo i{display:inline-block;width:4px;height:15px;border-radius:2px;margin-right:7px;vertical-align:-2px;background:linear-gradient(180deg,#0052a4 0 33%,#00a84d 33% 66%,#ef7c1c 66% 100%)}
+header.top nav{margin-left:auto;display:flex;gap:2px;font-size:var(--fs-sm)}
+header.top nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 7px;text-decoration:none;color:var(--text2);white-space:nowrap}
+@media(max-width:520px){header.top nav{margin-left:-7px;width:calc(100% + 14px);justify-content:space-between}}
+
+h1{font-size:var(--fs-2xl);line-height:1.3;letter-spacing:-.035em;margin:24px 0 8px}
+.base-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);border-radius:14px;padding:6px 6px 6px 14px;margin:0 0 8px;font-size:var(--fs-sm);color:var(--text2)}
+.base-bar .base-txt{flex:1;min-width:0}
+.base-bar strong{color:var(--text)}
+.help-btn{flex:none;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:var(--r-chip);background:var(--card);color:var(--accent);font-size:var(--fs-sm);font-weight:700;cursor:pointer}
+.help-btn[aria-expanded="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.help-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:var(--fs-sm);color:var(--text2)}
+.help-box p{margin:0 0 6px}
+.help-box p:last-child{margin-bottom:0}
+.leader-details{margin-top:8px;border-top:1px solid var(--border);padding-top:6px}
+.leader-summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:var(--fs-sm);font-weight:700;color:var(--accent)}
+.leader-list{margin:4px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;max-height:260px;overflow-y:auto;font-size:var(--fs-xs);color:var(--text2);font-variant-numeric:tabular-nums}
+.leader-list li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--border)}
+.leader-list .l-name{color:var(--text);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.leader-list .l-sgg{flex:none;color:var(--muted)}
+.leader-badge{display:inline-block;font-size:var(--fs-xs);font-weight:700;color:var(--accent);background:var(--accentbg);border-radius:var(--r-chip);padding:2px 8px;margin-left:6px;vertical-align:2px}
+.meta-line{font-size:var(--fs-xs);color:var(--muted);margin:0 0 18px}
+
+.picker{margin:0 0 18px}
+.picker-lbl{display:block;font-size:var(--fs-xs);font-weight:700;color:var(--muted);margin:0 0 6px}
+.search-row{display:flex;gap:8px;align-items:center}
+.search-in{flex:1;min-width:0;min-height:44px;font:inherit;font-size:var(--fs-md);padding:8px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text)}
+.btn-sub{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:var(--fs-sm);font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn-sub:hover{background:var(--accentbg);color:var(--accent);border-color:var(--accent)}
+.pick-list{list-style:none;margin:8px 0 0;padding:0;max-height:300px;overflow-y:auto;border:1px solid var(--border);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
+.pick-list li{border-bottom:1px solid var(--border)}
+.pick-list li:last-child{border-bottom:0}
+.pick-item{width:100%;min-height:44px;padding:10px 14px;border:0;background:transparent;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pick-item:hover,.pick-item[aria-selected="true"]{background:var(--accentbg)}
+.pick-name{font-size:var(--fs-md);font-weight:700;color:var(--text)}
+.pick-loc{display:block;font-size:var(--fs-xs);color:var(--muted)}
+.pick-val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:var(--fs-sm);color:var(--text2);font-weight:700}
+.pick-val small{display:block;font-size:var(--fs-xs);font-weight:400;color:var(--muted)}
+.pick-empty{padding:16px 14px;font-size:var(--fs-sm);color:var(--muted);text-align:center}
+
+.status-msg{font-size:var(--fs-sm);color:var(--text2);margin:10px 0}
+.status-msg.err{color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);box-shadow:var(--shadow);padding:20px 18px;margin:0 0 16px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.sec-kicker{font-size:var(--fs-sm);font-weight:800;color:var(--accent);margin:0;letter-spacing:-.01em}
+.apt-title{font-size:var(--fs-xl);font-weight:800;letter-spacing:-.03em;margin:0 0 4px}
+.apt-meta{font-size:var(--fs-sm);color:var(--muted);margin:0 0 14px;font-variant-numeric:tabular-nums}
+.big-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 10px;font-variant-numeric:tabular-nums}
+.big-num{font-size:var(--fs-3xl);font-weight:800;letter-spacing:-.035em;line-height:1.15}
+.big-sub{font-size:var(--fs-sm);color:var(--text2)}
+.summary-txt{font-size:var(--fs-md);color:var(--text);margin:0 0 16px;padding:12px 14px;background:var(--surface);border-radius:12px}
+
+.range-box{margin:0 0 16px;padding:14px;background:var(--surface);border-radius:14px}
+.range-pos{font-size:var(--fs-sm);font-weight:700;color:var(--accent);margin:0 0 12px}
+.range-track{position:relative;height:10px;border-radius:999px;background:var(--bar-now);margin:8px 0 14px}
+.range-med{position:absolute;top:-5px;width:3px;height:20px;border-radius:2px;background:var(--text2);transform:translateX(-50%)}
+.range-dot{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--bar-aft);border:3px solid var(--card);box-shadow:var(--shadow);transform:translate(-50%,-50%)}
+.range-ticks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:var(--fs-xs);color:var(--muted);font-variant-numeric:tabular-nums}
+.range-ticks .t-min{text-align:left}
+.range-ticks .t-med{text-align:center}
+.range-ticks .t-max{text-align:right}
+.range-ticks b{display:block;font-size:var(--fs-sm);color:var(--text)}
+.range-short{font-size:var(--fs-sm);color:var(--text2);margin:0}
+
+.rank-line{font-size:var(--fs-sm);color:var(--text2);margin:0 0 16px;font-variant-numeric:tabular-nums}
+.rank-line strong{color:var(--text)}
+
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn-primary{min-height:44px;padding:0 16px;border:0;border-radius:var(--r-chip);background:var(--accent);color:var(--accent-text);font-size:var(--fs-sm);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-ghost{min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:var(--r-chip);background:var(--card);color:var(--text);font-size:var(--fs-sm);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-ghost:hover{background:var(--surface)}
+.share-msg{font-size:var(--fs-xs);color:var(--muted);min-height:18px}
+
+.up-target{font-size:var(--fs-xl);font-weight:800;letter-spacing:-.025em;margin:0 0 4px}
+.up-scope{display:inline-block;font-size:var(--fs-xs);font-weight:700;color:var(--accent);background:var(--accentbg);border-radius:var(--r-chip);padding:2px 9px;margin-left:6px;vertical-align:2px}
+.up-loc{font-size:var(--fs-sm);color:var(--muted);margin:0 0 14px}
+.up-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.up-stat{background:var(--surface);border-radius:14px;padding:12px 14px}
+.up-stat .k{display:block;font-size:var(--fs-xs);color:var(--muted);margin:0 0 4px}
+.up-stat .v{display:block;font-size:var(--fs-xl);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.up-stat .s{display:block;font-size:var(--fs-xs);color:var(--text2);margin-top:4px}
+.up-note{font-size:var(--fs-sm);color:var(--text2);margin:0 0 14px}
+.up-empty{font-size:var(--fs-md);color:var(--text2);margin:0 0 14px;padding:12px 14px;background:var(--surface);border-radius:12px}
+.up-picker{margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.up-picker .search-in{width:100%}
+
+footer.foot{margin:24px 0 0;padding:16px 18px;background:var(--surface);border-radius:var(--r-card);font-size:var(--fs-xs);color:var(--muted)}
+footer.foot p{margin:0 0 6px}
+footer.foot p:last-child{margin-bottom:0}
+footer.foot strong{color:var(--text2)}
+
+@media(max-width:600px){
+  h1{font-size:var(--fs-xl)}
+  .big-num{font-size:var(--fs-2xl)}
+  .up-grid{grid-template-columns:1fr}
+  .leader-list{grid-template-columns:1fr}
+}
+</style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="plazalabs.github.io" data-exclude-hash="true" data-exclude-search="true"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"아파트 계보(서울 국평)","url":"https://plazalabs.github.io/kr-rail-map/ladder.html","inLanguage":"ko","description":"서울 350세대 이상 아파트 국평(80~86㎡) 실거래 관측 기록으로 내 단지 순위표와 사다리 한 칸 위 단지를 비교합니다. 과거 실거래 관측 기록 · 투자 권유·가격 예측 아님.","isPartOf":{"@type":"WebSite","name":"한국철도맵","url":"https://plazalabs.github.io/kr-rail-map/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"한국철도맵","item":"https://plazalabs.github.io/kr-rail-map/"},{"@type":"ListItem","position":2,"name":"아파트 계보(서울 국평)"}]}]}
+</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="./"><i></i>한국철도맵</a>
+<nav><a href="./">지도</a><a href="gtx.html?ref=entry-nav">몇분컷</a><a href="rank.html">축지법 랭킹</a><a href="board.html">게시판</a><a href="data.html">자료</a></nav></div></header>
+
+<main class="wrap">
+<h1>아파트 계보(서울 국평)</h1>
+
+<div class="base-bar">
+  <span class="base-txt" id="base-text">기준 = <strong>서울 시총 50(시가총액 상위 50단지) = 100%</strong></span>
+  <button type="button" class="help-btn" id="base-help-btn" aria-expanded="false" aria-controls="base-help" aria-label="서울 시총 50 선정 규칙 설명">?</button>
+</div>
+<div class="help-box" id="base-help" hidden>
+  <p>서울 350세대 이상 아파트 중 시가총액(세대수 × 최근 2년 국평 실거래 중위값)이 큰 50곳. 해마다 다시 뽑습니다. 100%는 그 50곳의 지금 시세(각 단지 최근 6개월 국평 실거래 중위값, 다른 단지와 같은 방법)의 중간값입니다. KB 선도아파트 50과 같은 방식을 국토부 실거래로 계산 — KB 자료 아님</p>
+  <p><strong>왜 50곳?</strong> 2016년부터 실거래로 20·30·50·100곳을 모두 계산해 봤습니다. 20·30곳은 강남·서초·송파 단지가 77~85%라 서울 전체를 보여 주지 못하고, 100곳은 거래가 적은 분기에 기준값이 3번 비었습니다. 50곳은 12개 구를 담으면서 빈 분기가 1번(2022년 1분기 거래 절벽)뿐이었습니다.</p>
+  <details class="leader-details" id="leader50-details">
+    <summary class="leader-summary" id="leader50-summary">지금 명단 50곳 보기</summary>
+    <ol class="leader-list" id="leader50-list"></ol>
+  </details>
+</div>
+<p class="meta-line"><span id="asof-text">자료 불러오는 중</span> · 과거 실거래 관측 기록 · 투자 권유·가격 예측 아님</p>
+
+<div class="picker" role="search" aria-label="단지 검색">
+  <label class="picker-lbl" for="apt-q">단지 고르기 (단지명 · 구 · 동 일부 글자)</label>
+  <div class="search-row">
+    <input class="search-in" type="search" id="apt-q" placeholder="단지 이름, 구, 동 찾기 (예: 종로구, 홍파동, 반포)" autocomplete="off" aria-controls="apt-pick">
+    <button type="button" class="btn-sub" id="apt-list-btn" aria-expanded="false" aria-controls="apt-pick">목록</button>
+  </div>
+  <ul class="pick-list" id="apt-pick" hidden role="listbox" aria-label="단지 목록"></ul>
+</div>
+
+<p class="status-msg" id="load-msg" role="status"></p>
+
+<section class="card" id="card-rank" hidden aria-labelledby="rank-title">
+  <div class="card-head">
+    <h2 class="sec-kicker" id="rank-title">내 단지 순위표</h2>
+  </div>
+  <p class="apt-title" id="r-name"></p>
+  <p class="apt-meta" id="r-meta"></p>
+  <div class="big-row">
+    <span class="big-num" id="r-ratio"></span>
+    <span class="big-sub" id="r-ratio-sub"></span>
+  </div>
+  <p class="summary-txt" id="r-summary"></p>
+  <div class="range-box" id="r-range-wrap"></div>
+  <p class="rank-line" id="r-rank-line"></p>
+  <div class="actions">
+    <button type="button" class="btn-primary" id="btn-card"><i data-ic="camera"></i> 카드 저장</button>
+    <button type="button" class="btn-ghost" id="btn-share-link"><i data-ic="link"></i> 공유</button>
+    <span class="share-msg" id="share-msg" role="status"></span>
+  </div>
+</section>
+
+<section class="card" id="card-up" hidden aria-labelledby="up-title">
+  <div class="card-head">
+    <h2 class="sec-kicker" id="up-title">사다리 한 칸 위</h2>
+    <button type="button" class="btn-sub" id="btn-up-reset" hidden>기본 한 칸 위로</button>
+  </div>
+  <div id="up-body"></div>
+  <div class="actions">
+    <button type="button" class="btn-ghost" id="btn-pick-up" aria-expanded="false" aria-controls="up-picker" hidden>다른 위 단지 고르기</button>
+  </div>
+  <div class="up-picker" id="up-picker" hidden>
+    <p class="status-msg" id="up-series-msg" role="status"></p>
+    <div id="up-picker-inner" hidden>
+      <label class="picker-lbl" for="up-q">비교할 위 단지 찾기 (현재값 높은 단지)</label>
+      <input class="search-in" type="search" id="up-q" placeholder="위 단지 이름, 구, 동 찾기" autocomplete="off" aria-controls="up-pick">
+      <ul class="pick-list" id="up-pick" role="listbox" aria-label="위 단지 후보 목록"></ul>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <p><strong>자료 출처</strong> 국토교통부 실거래가 상세 · K-apt 공동주택관리정보 (공공데이터포털 이용허락 제한 없음) · <a href="data.html">자료 페이지</a></p>
+  <p><strong>안내</strong> 과거 실거래 관측 기록 · 투자 권유·가격 예측 아님</p>
+</footer>
+</main>
+
+<script src="js/icons.js"></script>
+<script src="js/page-keys.js"></script>
+<script src="js/track.js"></script>
+<script src="js/price.js"></script>
+<script src="js/station-share.js"></script>
+<script src="js/ladder-core.js"></script>
+<script src="js/ladder-page.js"></script>
+</body>
+</html>

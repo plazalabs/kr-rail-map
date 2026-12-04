@@ -1,6 +1,6 @@
 {
   "schema": "kr-rail-map/sources/1",
-  "updated": "2026-11-10",
+  "updated": "2026-12-04",
   "generated_by": "data/build_sources.py",
   "note": "이 사이트가 쓰는 모든 원천과 그 이용 조건. 사람이 읽는 표는 data.html 이고, 이 파일이 원본이다. 표는 이 파일에서 자동으로 만들어진다 — 둘이 어긋나면 테스트가 실패한다.",
   "licences": {
@@ -258,6 +258,27 @@
       "caveat": "법정동 단위까지만 정확하다. 수도권만 있다."
     },
     {
+      "id": "molit-rtms-apt-trade-dev",
+      "title": "아파트 계보 · 아파트 매매 상세",
+      "provider": "국토교통부 — 아파트 매매 실거래가 상세 자료 (RTMSDataSvcAptTradeDev)",
+      "attribution": "국토교통부 아파트 매매 실거래가 상세 자료",
+      "url": "https://www.data.go.kr/",
+      "licence": "data-go-kr-open",
+      "obtained": "국토교통부 아파트 매매 실거래가 상세 자료 (RTMSDataSvcAptTradeDev)",
+      "snapshot": "2016-01 ~ 2026-09",
+      "used_for": "서울 아파트 계보 (단지별 국평 분기 시계열·순위·한 칸 위)",
+      "feeds": [
+        "data/ladder-index.json",
+        "data/ladder-series-seoul.json"
+      ],
+      "affects": [],
+      "intermediate": [
+        "data/_rtms_dev/"
+      ],
+      "commercial": "allowed",
+      "caveat": "서울 25구 350세대 이상 국평(80~86㎡) 실거래 관측 기록이다."
+    },
+    {
       "id": "molit-rtms-apt-rent",
       "title": "실거래 7종 · 아파트 전월세",
       "provider": "국토교통부 — 아파트 전월세 실거래가",
@@ -409,7 +430,9 @@
       "snapshot": "2026-10",
       "used_for": "단지 세대수·면적·평형 구성",
       "feeds": [
-        "data/station-complex.json"
+        "data/station-complex.json",
+        "data/ladder-index.json",
+        "data/ladder-series-seoul.json"
       ],
       "affects": [],
       "intermediate": [

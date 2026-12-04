@@ -245,7 +245,11 @@
   function renderUpCandidates(query) {
     if (!indexDoc || !selected) return;
     var pool = LC.upperCandidates(selected, indexDoc.complexes);
-    var items = LC.searchComplexes(pool, query, 40);
+    // 검색어 없으면 내 단지 바로 위부터 가까운 순(현재값 오름) — 비싼 순 40곳만 보이면 한 칸 위 근처가 빠짐 (로컬 검사 v343 작은 것 1)
+    var noQuery = !String(query || '').trim();
+    var items = noQuery
+      ? pool.slice().sort(function (a, b) { return (a.now - b.now) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); }).slice(0, 40)
+      : LC.searchComplexes(pool, query, 40);
     var ul = $('up-pick');
     if (!items.length) {
       ul.innerHTML = '<li class="pick-empty">조건에 맞는 위 단지가 없습니다.</li>';
@@ -259,7 +263,9 @@
         '<span class="pick-loc">' + esc([c.sgg, c.dong].filter(Boolean).join(' ')) + '</span></span>' +
         '<span class="pick-val">+' + esc(LC.won(gap)) + '<small>' + esc(LC.fmtPct1(c.ratio_now) + '%') + '</small></span>' +
         '</button></li>';
-    }).join('');
+    }).join('') + (noQuery && pool.length > items.length
+      ? '<li class="pick-empty">가까운 순 ' + items.length + '곳 · 위 단지 전체 ' + pool.length + '곳 — 위 칸에서 이름·구로 찾기</li>'
+      : '');
   }
 
   function openUpPicker() {
@@ -477,10 +483,18 @@
       renderHeaderMeta();
       var qs = new URLSearchParams(location.search);
       var reqId = qs.get('apt');
-      var initial = reqId && byId[reqId] ? byId[reqId] : LC.pickDefault(d.complexes);
+      var reqGu = qs.get('gu'), reqDong = qs.get('dong');
+      var area = !reqId && reqGu ? LC.pickInArea(d.complexes, reqGu, reqDong) : null;
+      var initial = reqId && byId[reqId] ? byId[reqId] : (area ? area.c : LC.pickDefault(d.complexes));
+      $('load-msg').className = 'status-msg';
       if (reqId && !byId[reqId]) {
-        $('load-msg').className = 'status-msg';
         $('load-msg').textContent = '요청한 단지를 찾지 못해 기본 단지를 보여 드립니다.';
+      } else if (reqGu && !reqId) {
+        // 역 상세에서 온 사람: 그 동네 등재 단지 중 세대수 최대
+        var place = [reqGu, reqDong].filter(Boolean).join(' ');
+        $('load-msg').textContent = !area ? place + '에 등재 단지가 없어 기본 단지를 보여 드립니다.'
+          : area.level === 'dong' ? place + ' 등재 단지 중 세대수가 가장 많은 단지입니다. 다른 단지는 아래에서 고르세요.'
+          : (reqDong ? reqDong + '에 등재 단지가 없어 ' + reqGu + '에서 세대수가 가장 많은 단지를 보여 드립니다.' : reqGu + ' 등재 단지 중 세대수가 가장 많은 단지입니다.');
       } else {
         $('load-msg').textContent = '';
       }

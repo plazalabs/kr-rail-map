@@ -437,6 +437,13 @@
   //
   // 패널 맨 위에 놓는다. 이 앱을 부동산 판단에 쓰기 때문에, 출구 12개와
   // 인접역을 지나 스크롤해야 시세가 나오면 순서가 거꾸로다.
+  // 서울 역: 그 동네 국평 단지 계보(ladder.html)로 — 회장 결정 12-04. 구 이름은 인천에도 '중구'가 있어 지역 코드(11=서울)로 가른다
+  function ladderLink(price) {
+    if (!price || !/^11/.test(String(price.lawd || '')) || !price.sgg) return '';
+    return '<a class="sd-gtx sd-ladder" href="./ladder.html?gu=' + encodeURIComponent(price.sgg) +
+      (price.dong ? '&dong=' + encodeURIComponent(price.dong) : '') + '">이 동네 국평 단지 계보 보기 →</a>';
+  }
+
   function priceSection(sid, opts) {
     // 역 ID 로 찾는다 (IMPL12 — 이름으로 찾으면 부산 시청에 서울 시청 시세가 떴다)
     var price = (typeof StationPrice !== 'undefined' && StationPrice.isReady())
@@ -462,7 +469,7 @@
       return '<div class="sd-sec sd-price-sec sd-price-few"><h3>법정동 실거래 · ' + esc(price.dong) +
         ' <span class="sd-price-sub">' + (where ? '· ' + esc(where) : '') + '</span></h3>' +
         '<span class="mk-few">거래 적음 (' + price.deals + '건)</span> <span class="mk-where">최근 6개월 거래가 ' +
-        (pm.minDeals || 5) + '건 미만이라 대표값을 내지 않습니다</span></div>';
+        (pm.minDeals || 5) + '건 미만이라 대표값을 내지 않습니다</span>' + ladderLink(price) + '</div>';
     }
     var h = '<div class="sd-sec sd-price-sec"><h3>법정동 실거래 · ' + esc(price.dong) +
       ' <span class="sd-price-sub">' + (where ? '· ' + esc(where) + ' · ' : '') +
@@ -484,6 +491,7 @@
       if (nm.length) h += '<div class="sd-note sd-samedong">같은 법정동(' + esc(price.dong) + ')에 있는 <b>' + esc(nm.slice(0, 6).join('·')) + (nm.length > 6 ? ' 외 ' + (nm.length - 6) + '곳' : '') +
         '</b>역도 이 숫자를 똑같이 씁니다 — 역마다 따로 잰 시세가 아닙니다.</div>';
     }
+    h += ladderLink(price);
     if (!opts || opts.complex !== false) h += complexBlock(sid);
     return h + '</div>';
   }

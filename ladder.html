@@ -175,7 +175,7 @@ footer.foot strong{color:var(--text2)}
 <div class="picker" role="search" aria-label="단지 검색">
   <label class="picker-lbl" for="apt-q">단지 고르기 (단지명 · 구 · 동 일부 글자)</label>
   <div class="search-row">
-    <input class="search-in" type="search" id="apt-q" placeholder="단지 이름, 구, 동 찾기 (예: 종로구, 홍파동, 반포)" autocomplete="off" aria-controls="apt-pick">
+    <input class="search-in" type="search" id="apt-q" placeholder="단지·구·동 (예: 반포, 종로구)" autocomplete="off" aria-controls="apt-pick">
     <button type="button" class="btn-sub" id="apt-list-btn" aria-expanded="false" aria-controls="apt-pick">목록</button>
   </div>
   <ul class="pick-list" id="apt-pick" hidden role="listbox" aria-label="단지 목록"></ul>
@@ -215,7 +215,7 @@ footer.foot strong{color:var(--text2)}
   <div class="up-picker" id="up-picker" hidden>
     <p class="status-msg" id="up-series-msg" role="status"></p>
     <div id="up-picker-inner" hidden>
-      <label class="picker-lbl" for="up-q">비교할 위 단지 찾기 (현재값 높은 단지)</label>
+      <label class="picker-lbl" for="up-q">비교할 위 단지 찾기 (현재값 높은 단지 · 가까운 순)</label>
       <input class="search-in" type="search" id="up-q" placeholder="위 단지 이름, 구, 동 찾기" autocomplete="off" aria-controls="up-pick">
       <ul class="pick-list" id="up-pick" role="listbox" aria-label="위 단지 후보 목록"></ul>
     </div>

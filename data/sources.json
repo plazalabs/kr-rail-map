@@ -260,7 +260,7 @@
     {
       "id": "molit-rtms-apt-trade-dev",
       "title": "아파트 계보 · 아파트 매매 상세",
-      "provider": "국토교통부 — 아파트 매매 실거래가 상세 자료 (RTMSDataSvcAptTradeDev)",
+      "provider": "국토교통부 — 아파트 매매 실거래가 상세 자료",
       "attribution": "국토교통부 아파트 매매 실거래가 상세 자료",
       "url": "https://www.data.go.kr/",
       "licence": "data-go-kr-open",

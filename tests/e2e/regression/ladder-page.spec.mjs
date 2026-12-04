@@ -64,6 +64,18 @@ test('[R-L3] 다른 위 단지 고르기 = 내 now 보다 비싼 곳만 · 고�
   if (bb) expect(bb.height).toBeGreaterThanOrEqual(44);
 });
 
+test('[R-L3b] 검색어 없을 때 위 단지 목록 = 내 바로 위부터 가까운 순 · 기본 한 칸 위 포함 · 더 있으면 안내', async ({ page }) => {
+  await open(page, 390); // 기본 = 종로구 세대수 최대
+  await page.locator('#btn-pick-up').click();
+  await expect(page.locator('#up-pick [data-up-id]').first()).toBeVisible({ timeout: 20_000 });
+  const ids = await page.locator('#up-pick [data-up-id]').evaluateAll(els => els.map(e => e.getAttribute('data-up-id')));
+  const nows = ids.map(id => byId[id].now);
+  for (let i = 1; i < nows.length; i++) expect(nows[i], '가까운 순(현재값 오름)').toBeGreaterThanOrEqual(nows[i - 1]);
+  expect(nows[0], '첫 줄 = 내 바로 위').toBe(Math.min(...IDX.complexes.filter(c => c.now != null && c.now > jongno.now).map(c => c.now)));
+  if (jongno.up.status === 'found') expect(ids, '기본 한 칸 위가 목록에').toContain(jongno.up.id);
+  if (ids.length >= 40) await expect(page.locator('#up-pick .pick-empty')).toContainText('이름·구로 찾기');
+});
+
 test('[R-L4] 1280 카드 = 바로 저장 계보_{이름}.png', async ({ page }) => {
   await open(page, 1280);
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 20_000 }), page.locator('#btn-card').click()]);

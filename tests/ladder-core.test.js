@@ -373,5 +373,28 @@ console.log('\n[화면·서비스워커·카드 저장 연결]');
     /'\.\/ladder\.html'/.test(sw) && /'\.\/js\/ladder-core\.js'/.test(sw) && /'\.\/js\/ladder-page\.js'/.test(sw));
 }
 
+console.log('\n[역 상세 링크 ?gu=&dong= → pickInArea]');
+{
+  const T = [
+    { id: 'a', sgg: '종로구', dong: '홍파동', h: 500 }, { id: 'b', sgg: '종로구', dong: '홍파동', h: 900 },
+    { id: 'c', sgg: '종로구', dong: '무악동', h: 2000 }, { id: 'd', sgg: '중구', dong: '신당동', h: 700 },
+    { id: 'e', sgg: '종로구', dong: '홍파동', h: 900 },
+  ];
+  const r1 = LC.pickInArea(T, '종로구', '홍파동');
+  check('같은 동 세대수 최대 · 동점이면 id 앞', r1 && r1.c.id === 'b' && r1.level === 'dong', r1);
+  const r2 = LC.pickInArea(T, '종로구', '없는동');
+  check('동에 없으면 같은 구 세대수 최대', r2 && r2.c.id === 'c' && r2.level === 'gu', r2);
+  check('구에도 없으면 null', LC.pickInArea(T, '강서구', '화곡동') === null);
+  check('gu 없으면 null', LC.pickInArea(T, '', '') === null);
+  const gus = [...new Set(complexes.map(c => c.sgg))];
+  let ok = true;
+  for (const g of gus) {
+    const r = LC.pickInArea(complexes, g, null);
+    const mx = Math.max(...complexes.filter(c => c.sgg === g).map(c => c.h || 0));
+    if (!r || r.c.sgg !== g || (r.c.h || 0) !== mx) { ok = false; break; }
+  }
+  check(`실데이터 ${gus.length}개 구 전부 = 그 구 세대수 최대`, ok);
+}
+
 console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);

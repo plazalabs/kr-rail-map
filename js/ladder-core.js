@@ -420,6 +420,27 @@
     return best;
   }
 
+  // 역 상세 링크(?gu=&dong=)로 왔을 때: 같은 구·동 → 없으면 같은 구에서 세대수 최대(기본 단지와 같은 규칙, 특정 단지 앞세우지 않음)
+  // 돌려줌: { c, level: 'dong' | 'gu' } 또는 null
+  function pickInArea(complexes, gu, dong) {
+    if (!Array.isArray(complexes) || !gu) return null;
+    function biggest(pool) {
+      var best = null;
+      for (var i = 0; i < pool.length; i++) {
+        var c = pool[i], bh = best ? (best.h || 0) : -1, ch = c.h || 0;
+        if (!best || ch > bh || (ch === bh && String(c.id || '') < String(best.id || ''))) best = c;
+      }
+      return best;
+    }
+    var inGu = complexes.filter(function (c) { return c && c.sgg === gu; });
+    if (!inGu.length) return null;
+    if (dong) {
+      var inDong = inGu.filter(function (c) { return c.dong === dong; });
+      if (inDong.length) return { c: biggest(inDong), level: 'dong' };
+    }
+    return { c: biggest(inGu), level: 'gu' };
+  }
+
   function normQuery(q) {
     return String(q || '').trim().toLowerCase().replace(/\s+/g, '');
   }
@@ -638,6 +659,7 @@
     pickOther: pickOther,
     upperCandidates: upperCandidates,
     pickDefault: pickDefault,
+    pickInArea: pickInArea,
     searchComplexes: searchComplexes,
     periodLabel: periodLabel,
     shortRangeMsg: shortRangeMsg,

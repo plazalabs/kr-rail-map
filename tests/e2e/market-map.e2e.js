@@ -108,7 +108,9 @@ async function until(b, expr, n = 40) {
   await sleep(1600);
   const p1 = await b.evaluate(`({ playing: MarketMap.playing(), y: MarketMap.state().y, badge: (document.querySelector('#mm-panel .mm-yb') || {}).textContent || '', kept: !!document.querySelector('#mm-panel .mm-tile[data-keep="1"]') })`);
   R.check('▶ 재생: 연도가 넘어가고 큰 연도 글씨, 타일은 다시 그리지 않음(색만 바뀜)', p1.playing && p1.y !== 'all' && /년까지 개통하면/.test(p1.badge) && p1.kept, p1);
-  await sleep(8000);
+  // 재생은 연도마다 1.3초 + 마지막 '전체' — 연도 수가 늘면(v349: 2026·2032 추가) 기다림도 늘린다
+  const nYears = (JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../data/rank.json'), 'utf8')).years || []).length;
+  await sleep(Math.max(8000, (nYears + 1) * 1300 - 1600 + 1500));
   const p2 = await b.evaluate(`({ playing: MarketMap.playing(), y: MarketMap.state().y })`);
   R.check('재생이 끝나면 멈추고 마지막은 전체', !p2.playing && p2.y === 'all', p2);
   // H2 묶음 확대 (2026-11-14): 묶음 이름 누르면 그 묶음만 → 다른 보기로 바꿔도 유지 → 링크에 &f= → '전체 보기'로 복귀

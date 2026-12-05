@@ -13,8 +13,11 @@ const R = recorder('sw-update');
 const SW = fs.readFileSync(path.join(REPO, 'sw.js'), 'utf8');
 const m = SW.match(/const APP_CACHE = '([^']+)'/);
 const NEXT = m[1] + '-next';
-let next = false;
-const override = p => (next && p === '/sw.js') ? SW.replace(m[0], `const APP_CACHE = '${NEXT}'`) : null;
+const OLD = m[1] + '-old';
+let next = false, old = false;
+const override = p => p !== '/sw.js' ? null
+  : next ? SW.replace(m[0], `const APP_CACHE = '${NEXT}'`)
+  : old ? SW.replace(m[0], `const APP_CACHE = '${OLD}'`) : null;
 
 async function ready(b) {
   for (let i = 0; i < 120; i++) { await sleep(250); if (await b.evaluate(`typeof dataReady !== 'undefined' && dataReady`).catch(() => false)) break; }
@@ -62,6 +65,35 @@ async function ready(b) {
     await sleep(800);
     const qs = await b.evaluate(`caches.open('${NEXT}').then(c => c.keys()).then(ks => ks.map(r => r.url).filter(u => u.includes('?')))`).catch(e => 'ERR ' + e.message);
     R.check(`${tag} ?x= 주소마다 캐시에 문서가 쌓이지 않음`, Array.isArray(qs) && qs.length === 0, qs);
+    b.close(); srv.close(); if (srv.closeAllConnections) srv.closeAllConnections(); await sleep(800);
+  }
+
+  // v348 (로컬 검사 v347 작은 것 3): 캐시만 지운 뒤 — 옛 워커가 인터넷에서 '새 화면'을 받아 주고, 곧이어 새 워커가 넘겨받는다.
+  // 화면이 이미 새 판이므로 띠가 뜨면 안 된다 (고치기 전엔 떴다).
+  {
+    next = false; old = true;
+    const srv = await start(8230, { override });
+    const BASE = 'http://127.0.0.1:8230/';
+    const b = await launch({ port: 9798, w: 390, h: 844, mobile: true });
+    await b.goto(BASE + 'index.html#normal', 1000); await ready(b);
+    let ctl = false;
+    for (let i = 0; i < 60 && !ctl; i++) { await sleep(250); ctl = await b.evaluate(`!!navigator.serviceWorker.controller`).catch(() => false); }
+    await sleep(1000);
+    const v0 = await b.evaluate(`caches.keys()`).catch(() => []);
+    R.check(`캐시 지움 시나리오: 옛 판 워커(${OLD})가 맡음`, ctl && v0.includes(OLD), { ctl, v0 });
+    await b.evaluate(`caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))`);   // 캐시만 지움(워커는 남김)
+    old = false;   // 서버는 이제 진짜 sw.js(${m[1]})
+    await b.send('Page.reload', {}); await sleep(800); await ready(b);
+    let v1 = null;
+    for (let i = 0; i < 60; i++) {
+      await sleep(250);
+      v1 = await b.evaluate(`new Promise(r => { const w = navigator.serviceWorker.controller; if (!w) return r(null); const c = new MessageChannel(); c.port1.onmessage = e => r(e.data); w.postMessage('app-version?', [c.port2]); setTimeout(() => r(null), 800); })`).catch(() => null);
+      if (v1 === m[1]) break;
+    }
+    R.check(`캐시 지움 시나리오: 새 판 워커(${m[1]})가 넘겨받음`, v1 === m[1], v1);
+    await sleep(2500);
+    const t = await b.evaluate(`!!document.getElementById('update-toast')`).catch(() => null);
+    R.check('캐시 지움 시나리오: 화면이 이미 새 판이면 "새 버전" 띠 없음', t === false, t);
     b.close(); srv.close(); if (srv.closeAllConnections) srv.closeAllConnections(); await sleep(800);
   }
   R.finish();

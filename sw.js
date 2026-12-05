@@ -4,11 +4,11 @@
  *  - GeoJSON 데이터: Cache First (최초 로드 후 캐시)
  *  - 지도 타일: Network First (오프라인이면 캐시된 타일만, 최대 200개)
  */
-const APP_CACHE = 'kr-rail-map-app-v347';
+const APP_CACHE = 'kr-rail-map-app-v348';
 // 실거래 자료 달 — 매달 자동 갱신(.github/workflows/data-refresh.yml)이 바꾼다. 데이터는 캐시 우선이라
 // 이름이 바뀌어야 다시 찾은 사람도 새 시세를 받는다.
 const DATA_REV = '202609';
-const DATA_CACHE = 'kr-rail-map-data-v347-r' + DATA_REV;
+const DATA_CACHE = 'kr-rail-map-data-v348-r' + DATA_REV;
 const TILE_CACHE = 'kr-rail-map-tiles-v1';
 const MAX_TILE_ENTRIES = 200;
 
@@ -101,6 +101,11 @@ self.addEventListener('activate', (event) => {
       ))
       .then(() => self.clients.claim())
   );
+});
+
+// 화면이 '이 워커의 판'을 물으면 답한다 — 판이 같으면 '새 버전' 띠를 안 띄우려고 (v348)
+self.addEventListener('message', (event) => {
+  if (event.data === 'app-version?' && event.ports && event.ports[0]) event.ports[0].postMessage(APP_CACHE);
 });
 
 function isTileRequest(url) {

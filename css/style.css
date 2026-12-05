@@ -1961,8 +1961,9 @@ body.drawer-open #update-toast { visibility: hidden; }
     bottom: calc(114px + env(safe-area-inset-bottom));
     max-height: 35vh;
   }
-  #line-focus-card .lfc-close {
-    min-width: 36px;
-    min-height: 36px;
+  #line-focus-card .lfc-close {   /* v348: 손가락 권장 크기 44 (글 자리는 그대로 — 바깥 여백을 음수로) */
+    min-width: 44px;
+    min-height: 44px;
+    margin: -10px -10px -10px auto;
   }
 }

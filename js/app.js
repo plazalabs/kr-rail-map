@@ -945,9 +945,20 @@ function focusLine(lid, opts) {
   parts.forEach(part => part.forEach(c => b.extend(c)));
   const linePad = (window.UI && UI.isMobile && UI.isMobile())
     ? { top: mobileTopBarHeight() + 24, bottom: mobileTabBarHeight() + 24, left: 36, right: 56 }
-    : 60;
-  map.fitBounds(b, { padding: linePad, duration: opts && opts.duration != null ? opts.duration : 600 });
+    : { top: 60, bottom: 60, left: 60, right: 60 };
+  // 설명 카드를 먼저 띄우고, 카드가 덮는 아래쪽 높이만큼 맞춤 여백을 늘린다 (v348 — 카드가 선을 덮던 것)
   showLineFocusCard(f);
+  const card = document.getElementById('line-focus-card');
+  if (card && !card.hidden) {
+    const cr = card.getBoundingClientRect(), mr = map.getContainer().getBoundingClientRect();
+    if (cr.height > 0) linePad.bottom = Math.max(linePad.bottom, Math.round(mr.bottom - cr.top + 16));
+  }
+  const dur = opts && opts.duration != null ? opts.duration : 600;
+  // 화면이 너무 작아 여백이 안 들어가면(maplibre 는 이때 조용히 안 움직인다) 원래 여백으로
+  let fits = true;
+  try { fits = !!map.cameraForBounds(b, { padding: linePad }); } catch (e) { fits = false; }
+  if (!fits) linePad.bottom = (window.UI && UI.isMobile && UI.isMobile()) ? mobileTabBarHeight() + 24 : 60;
+  map.fitBounds(b, { padding: linePad, duration: dur });
   setStatus(`${LineStatus.name(lid, f.properties.name_ko)} 노선만 표시 중 · 범위 버튼으로 전체 보기`);
   return true;
 }
@@ -1925,6 +1936,17 @@ function refitLastRoute() { if (lastRouteFit) { try { map.fitBounds(lastRouteFit
     let h = 0;
     if (mq.matches) for (const p of [rp, dp]) if (p && !p.hidden) h = Math.max(h, p.getBoundingClientRect().height);
     const ctrls = document.querySelectorAll('.maplibregl-ctrl-bottom-right > :not(.maplibregl-ctrl-attrib)');
+    // 노선 설명 카드(v348): 카드가 범례·지도 단추의 아래쪽을 덮지 않게, 덮는 만큼(+8) 올린다
+    const lc = document.getElementById('line-focus-card');
+    if (mq.matches && lc && !lc.hidden && ctrls.length) {
+      const cr = lc.getBoundingClientRect();
+      let botNatural = 0;
+      for (const g of ctrls) {
+        const r = g.getBoundingClientRect();
+        if (r.height > 0) botNatural = Math.max(botNatural, r.bottom + (g.__lift || 0));
+      }
+      if (cr.height > 0 && botNatural > cr.top - 8) h = Math.max(h, botNatural - cr.top + 8);
+    }
     let lift = Math.round(h);
     if (lift > 0 && ctrls.length) {
       // 시트가 크게 펼쳐졌을 때 범례·지도 단추가 맨 위 [몇분컷] 단추와 겹치지 않도록 상한을 둔다
@@ -1951,6 +1973,8 @@ function refitLastRoute() { if (lastRouteFit) { try { map.fitBounds(lastRouteFit
   if (br) ro.observe(br);
   const sl = document.getElementById('status-legend');
   if (sl) ro.observe(sl);
+  const lfc = document.getElementById('line-focus-card');
+  if (lfc) { ro.observe(lfc); new MutationObserver(sync).observe(lfc, { attributes: true, attributeFilter: ['hidden'] }); }
   window.addEventListener('resize', sync);
   if (mq.addEventListener) mq.addEventListener('change', sync);
   sync();

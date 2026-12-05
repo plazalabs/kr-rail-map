@@ -25,11 +25,13 @@ const PLAN = {
   'gtx-b': { year: 2031, stage: '공사 중', basis: '민자 구간 착공 보고(2025-03), 공사 72개월 — 2031년 운행 목표 (보도)', url: 'https://news.mtn.co.kr/news-detail/2025080716382129857' },
   'gtx-c': { year: 2031, stage: '공사 중', basis: '국토교통부: 2026-09-15 민간투자 본공사 착수, 공사 60개월 (2031년 목표)', url: 'https://www.sidae.com/article/2026091509243569574' },
   'gtx-c-sangnoksu': { year: 2031, stage: '공사 중', basis: 'GTX-C 본선과 같이 2026-09-15 본공사 착수 (2031년 목표)', url: 'https://www.sidae.com/article/2026091509243569574' },
-  'gtx-d': { year: 2035, stage: '정부 계획(구상)', basis: '정부 2기 GTX 구상(2024-01-25 민생토론회) — D·E·F 1단계 2035년 개통 목표(국토교통부 민생토론회(교통) 원문: "1단계 구간은 ’35년 개통 목표" — 목표이며 확정 아님), 제5차 국가철도망 구축계획 반영 전, 노선·역 확정 전', url: 'https://www.molit.go.kr/2024plan_traffic/total/total_01.jsp' },
-  'gtx-e': { year: 2035, stage: '정부 계획(구상)', basis: '정부 2기 GTX 구상(2024-01-25 민생토론회) — 2035년 개통 목표, 노선·역 확정 전', url: 'https://www.korea.kr/news/policyNewsView.do?newsId=148925218' },
-  'gtx-f': { year: 2035, stage: '정부 계획(구상)', basis: '정부 2기 GTX 구상(2024-01-25 민생토론회) — 1단계(교산~왕숙2) 2035년 목표, 노선·역 확정 전', url: 'https://www.korea.kr/news/policyNewsView.do?newsId=148925218' },
-  'gtx-g': { year: null, stage: '지자체 제안', basis: '경기도 GTX 플러스 노선안(2024-04-01) — 정부 계획 반영 전', url: 'https://newsseoul.co.kr/news/view/1065568225789045' },
-  'gtx-h': { year: null, stage: '지자체 제안', basis: '경기도 GTX 플러스 노선안(2024-04-01) — 정부 계획 반영 전', url: 'https://newsseoul.co.kr/news/view/1065568225789045' },
+  // 제5차 국가철도망 구축계획 '안'(2026-12-04 공청회, 연내 확정 고시 목표 — 국토교통부 2026-12-02 보도자료). 사업 목록 = 한국교통연구원 발표 화면(철도경제 보도). 확정 고시 전이라 '안'
+  'gtx-d': { year: 2035, stage: '정부 계획(구상)', checked: '2026-12-05', basis: '제5차 국가철도망 계획 안(2026-12-04 공청회) 신규 사업에 GTX-D 포함 — 확정 고시 전. 1단계 2035년 개통 목표는 정부 2기 GTX 구상(2024-01-25 민생토론회, 국토교통부 원문 "1단계 구간은 ’35년 개통 목표" — 목표이며 확정 아님), 노선·역 확정 전', url: 'https://www.redaily.co.kr/news/articleView.html?idxno=18411' },
+  'gtx-e': { year: 2035, stage: '정부 계획(구상)', checked: '2026-12-05', basis: '제5차 국가철도망 계획 안(2026-12-04 공청회) 신규 사업에 GTX-E 포함 — 확정 고시 전. 2035년 개통 목표는 정부 2기 GTX 구상(2024-01-25 민생토론회), 노선·역 확정 전', url: 'https://www.redaily.co.kr/news/articleView.html?idxno=18411' },
+  'gtx-f': { year: 2035, stage: '정부 계획(구상)', checked: '2026-12-05', basis: '제5차 국가철도망 계획 안(2026-12-04 공청회) 신규 사업에 GTX-F 포함 — 확정 고시 전. 1단계(교산~왕숙2) 2035년 목표는 정부 2기 GTX 구상(2024-01-25 민생토론회), 노선·역 확정 전', url: 'https://www.redaily.co.kr/news/articleView.html?idxno=18411' },
+  // G·H: 5차 안 '추가 검토' 표에 경기도 안과 양 끝이 같은 사업이 다른 이름으로 들어 있음 (G = 숭의~송우, H = 위례~문산). 추가 검토 = 계획 반영이 아님
+  'gtx-g': { year: null, stage: '지자체 제안', checked: '2026-12-05', basis: '경기도 GTX 플러스 노선안(2024-04-01). 제5차 국가철도망 계획 안(2026-12-04 공청회)에서는 같은 양 끝(숭의~송우)의 「숭의송우선」이 \'추가 검토\' 사업 — 계획 반영 아님', url: 'https://www.redaily.co.kr/news/articleView.html?idxno=18411' },
+  'gtx-h': { year: null, stage: '지자체 제안', checked: '2026-12-05', basis: '경기도 GTX 플러스 노선안(2024-04-01). 제5차 국가철도망 계획 안(2026-12-04 공청회)에서는 같은 양 끝(위례~문산)의 「위례문산선」이 \'추가 검토\' 사업 — 계획 반영 아님', url: 'https://www.redaily.co.kr/news/articleView.html?idxno=18411' },
   'dongbuk-line': { year: 2027, stage: '공사 중', basis: '서울시: 2027년 11월 개통 목표, 공정률 76.4% (2026-09 시의회 현장 방문)', url: 'https://m.go.seoul.co.kr/news/2026/09/07/20260907500208' },
   'dongbu-line': { year: null, stage: '검토 중', basis: '서울시 제3차 도시철도망 구축계획(2026-06)에 안 들어감 — 사업 타당성 검토 뒤 계획 변경으로 추진 예정', url: 'https://www.nocutnews.co.kr/news/6531171' },
   // 수도권 공사 중 노선 (2026-12-04 추가 — 국가철도공단 착공·개통일 표·사업 현황(26.9 공정률), 서울시·경기도·인천시 발표 대조)

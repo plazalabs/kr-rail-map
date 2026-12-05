@@ -62,7 +62,7 @@ check('설명 글에서 연도 읽는 함수가 없음 (개통 연도는 rank.js
   // 2026-11-13: 수도권에 역이 있는 노선만 연도 단계 — 2028(광주2·대전2)·2026(양산선)은 수도권 순위를 안 바꾸는 빈 단추였다
   // 2026-11-15: 2028 = GTX-A 삼성역 정차(2027 개통 땐 무정차 통과 — 국토부 11-03). 수도권 순위를 실제로 바꾸는 단계라 단추가 생긴다
   // 2026-12-04: 수도권 공사 중 노선 10개 추가 — 2029 단계(신분당 광교~호매실)가 생기고, 2028 에 신안산·9호선 4단계·월판·인덕원동탄, 2031 에 대장홍대선
-  check('연도 단계 2027·2028·2029·2030·2031·2035 (GTX-D 1단계 2035 — K13, 삼성 정차 2028, 신분당 호매실 2029)', JSON.stringify(doc.years) === '[2027,2028,2029,2030,2031,2035]', JSON.stringify(doc.years));
+  check('연도 단계 2026·2027·2028·2029·2030·2031·2032·2035 (GTX-D 1단계 2035 — K13, 삼성 정차 2028, 신분당 호매실 2029, v349 인천발 KTX 2026·우이신설 방학 연장 2032)', JSON.stringify(doc.years) === '[2026,2027,2028,2029,2030,2031,2032,2035]', JSON.stringify(doc.years));
   check('2028 단계 = GTX-A 삼성역 정차 (이름 칩 있음) + 공사 중 노선 4개', ((doc.year_stages || {})['2028'] || []).join() === 'gtx-a-samseong-stop' && (doc.year_lines['2028'] || []).slice().sort().join() === 'indeogwon-dongtan-line,seoul-subway-line-9-phase4,sinansan-line,wolgot-pangyo-line' && /삼성역 정차/.test((doc.lines['gtx-a-samseong-stop'] || {}).n || ''), JSON.stringify(doc.year_stages) + ' ' + JSON.stringify(doc.year_lines['2028']));
   check('2031년 개통 노선 = GTX-B·C·C 상록수 갈래·대장홍대선', (doc.year_lines['2031'] || []).sort().join() === 'daejang-hongdae-line,gtx-b,gtx-c,gtx-c-sangnoksu', JSON.stringify(doc.year_lines['2031']));
   check('시기 미정 노선은 연도 단계에 없음 (평택 연장·동부선·GTX-G·H)', ['gtx-a-pyeongtaek', 'dongbu-line', 'gtx-g', 'gtx-h'].every(x => doc.undated_lines.includes(x)));

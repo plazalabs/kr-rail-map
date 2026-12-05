@@ -165,8 +165,8 @@ const RouteCompare = (() => {
         ktxKm += (l.distKm || 0);
         const off = officialKtxFare(l.lineId, l.from, l.to);
         ktxParts.push(off !== null
-          ? { kind: 'ktx', from: l.from, to: l.to, fare: off, basis: 'official' }
-          : { kind: 'ktx', from: l.from, to: l.to, fare: estimatedKtxFare(l.distKm || 0), basis: 'estimate' });
+          ? { kind: 'ktx', lineId: l.lineId, from: l.from, to: l.to, fare: off, basis: 'official' }
+          : { kind: 'ktx', lineId: l.lineId, from: l.from, to: l.to, fare: estimatedKtxFare(l.distKm || 0), basis: 'estimate' });
       } else if (cat === 'conventional') convKm += (l.distKm || 0);
     });
     // 전철 거리는 실제로 탄 전철 구간(legs)만 더한다. 예전에는 '전체 거리 − KTX − 일반철도' 의 나머지로 셌는데,
@@ -725,7 +725,9 @@ const RouteCompare = (() => {
     const rows = fd.parts.map(p => {
       const won = p.fare.toLocaleString() + '원';
       if (p.kind === 'ktx') {
-        const seg = `KTX ${escapeHtml(sname(p.from))}→${escapeHtml(sname(p.to))}`;
+        // v350: SRT 로 탄 구간은 'SRT' 로 (예전엔 경로는 SRT 인데 요금 줄만 'KTX' 라 어긋나 보였다 — v349 로컬 검사)
+        const train = /^srt-/.test(p.lineId || '') ? 'SRT' : 'KTX';
+        const seg = `${train} ${escapeHtml(sname(p.from))}→${escapeHtml(sname(p.to))}`;
         return p.basis === 'official'
           ? `<li>${seg} <b>${won}</b> <span class="rc-src">공식 운임표${eff ? ' (' + eff + ' 기준)' : ''}</span></li>`
           : `<li>${seg} 약 ${won} <span class="rc-est">추정 — 공식 운임표에 없는 구간이라 통합 전 요금에 인하율 10%를 적용</span></li>`;

@@ -64,7 +64,7 @@
   "sources": [
     {
       "id": "osm-rails",
-      "title": "노선 선형 (93개 노선)",
+      "title": "노선 선형 (97개 노선)",
       "provider": "OpenStreetMap contributors",
       "attribution": "© OpenStreetMap contributors",
       "url": "https://www.openstreetmap.org/copyright",
@@ -81,7 +81,7 @@
     },
     {
       "id": "own-sketch",
-      "title": "계획 노선 개략선 (6개 노선)",
+      "title": "계획 노선 개략선 (7개 노선)",
       "provider": "자체 작성 (플라자랩스)",
       "attribution": "",
       "url": "",

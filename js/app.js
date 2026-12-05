@@ -861,6 +861,8 @@ function showLineFocusCard(f) {
   if (!card || !f || !f.properties) return;
   const p = f.properties;
   focusedLineId = p.id;
+  // v350: 첫 방문 안내 창이 떠 있으면 닫는다 — 노선을 고르면 안내 창이 노선 카드를 가렸다(v349 로컬 검사)
+  if (window.Guide && document.getElementById('guide-card')) { try { Guide.close(); } catch (e) { /* 무시 */ } }
   if (!card.__built) {
     card.__built = true;
     const head = document.createElement('div');
@@ -949,15 +951,23 @@ function focusLine(lid, opts) {
   // 설명 카드를 먼저 띄우고, 카드가 덮는 아래쪽 높이만큼 맞춤 여백을 늘린다 (v348 — 카드가 선을 덮던 것)
   showLineFocusCard(f);
   const card = document.getElementById('line-focus-card');
+  const mr = map.getContainer().getBoundingClientRect();
   if (card && !card.hidden) {
-    const cr = card.getBoundingClientRect(), mr = map.getContainer().getBoundingClientRect();
+    const cr = card.getBoundingClientRect();
     if (cr.height > 0) linePad.bottom = Math.max(linePad.bottom, Math.round(mr.bottom - cr.top + 16));
+  }
+  // v350: PC 오른쪽 아래 범례 자리만큼 오른쪽 여백 — 인천발 KTX 어천 끝·연결선이 범례 밑에 숨었다(v349 로컬 검사)
+  const lg = document.getElementById('status-legend');
+  const padRight0 = linePad.right;
+  if (lg && !(window.UI && UI.isMobile && UI.isMobile())) {
+    const lr = lg.getBoundingClientRect();
+    if (lr.width > 0 && lr.height > 0 && lr.left > mr.left + mr.width / 2) linePad.right = Math.max(linePad.right, Math.round(mr.right - lr.left + 16));
   }
   const dur = opts && opts.duration != null ? opts.duration : 600;
   // 화면이 너무 작아 여백이 안 들어가면(maplibre 는 이때 조용히 안 움직인다) 원래 여백으로
   let fits = true;
   try { fits = !!map.cameraForBounds(b, { padding: linePad }); } catch (e) { fits = false; }
-  if (!fits) linePad.bottom = (window.UI && UI.isMobile && UI.isMobile()) ? mobileTabBarHeight() + 24 : 60;
+  if (!fits) { linePad.bottom = (window.UI && UI.isMobile && UI.isMobile()) ? mobileTabBarHeight() + 24 : 60; linePad.right = padRight0; }
   map.fitBounds(b, { padding: linePad, duration: dur });
   setStatus(`${LineStatus.name(lid, f.properties.name_ko)} 노선만 표시 중 · 범위 버튼으로 전체 보기`);
   return true;

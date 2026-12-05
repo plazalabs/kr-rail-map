@@ -753,7 +753,17 @@ const RouteFinder = (() => {
         const a = idOn(f.lid, f.a), b = idOn(f.lid, f.b), v = idCap(f.via);
         if (!a || !b || !v) return;
         const old = (adj.get(a) || []).find(e => !e.walk && e.lineId === f.lid && e.to === b);
-        if (!old) return;
+        if (!old) {
+          // v348 부터 역 자료가 via 를 이 노선 역으로 이어서 a–via–b 가 이미 있다 → 공식 시각표 시간만 붙인다
+          // (안 그러면 거리 어림으로 능곡→원종 15분 — 공식 390+270초 ≈ 12분, v350 에서 찾음)
+          let hit = 0;
+          [[a, v, f.secA], [v, b, f.secB]].forEach(([x, y, sec]) => [[x, y], [y, x]].forEach(([p, q]) => (adj.get(p) || []).forEach(e => {
+            if (e.walk || e.lineId !== f.lid || e.to !== q) return;
+            e.officialMin = sec / 60 + DWELL_MIN; e.official = 'kric'; hit++;
+          })));
+          if (hit) stopOrderFixed++;
+          return;
+        }
         [[a, b], [b, a]].forEach(([x, y]) => adj.set(x, (adj.get(x) || []).filter(e => e.walk || e.lineId !== f.lid || e.to !== y)));
         geomAdjacent.delete(f.lid + ':' + pairKey(a, b));
         const ll = id => stationsById.get(id).geometry.coordinates, d = (p, q) => Math.hypot((p[0] - q[0]) * 88.2, (p[1] - q[1]) * 111);

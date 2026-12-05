@@ -165,6 +165,9 @@ def main():
                          '<br>근거: ' + esc(p.get("plan_basis") or "") +
                          (' · <a href="' + esc(p["plan_url"]) + '" rel="noopener" target="_blank">출처</a>' if p.get("plan_url") else "") +
                          '<br><span>마지막 확인 ' + esc(p.get("plan_checked") or "") + ' · 계획은 바뀔 수 있습니다. 앱의 연도별 순위는 &lsquo;그해까지 개통한다고 가정&rsquo;한 값입니다.</span></div>')
+        # v350: 운행 중 노선은 개통일이 있으면 적는다 (v349 로컬 검사 — SRT 페이지에 개통 글 없음)
+        if p.get("status") == "open" and p.get("opened"):
+            plan_html = '<p class="opened"><b>운행 중</b> · 개통: ' + esc(re.sub(r"\s*개통$", "", p["opened"])) + '</p>'
         title = f"{p['name_ko']} 노선도 · 역 {len(seq)}곳 · {km:.1f}km | 한국철도맵"
         desc = (f"{p['name_ko']}은 {first}부터 {last}까지 이어지는 {cat} 노선입니다. "
                 f"정차역 {len(seq)}곳, 노선 연장 {km:.1f}km, {status}. "

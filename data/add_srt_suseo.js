@@ -106,7 +106,7 @@ lines.features.push({
     category: 'ktx',
     status: 'open',
     variants: 1,
-    opened: '2016-12-09 개통',
+    opened: '2016-12-09 (수서~평택지제)',
     operator: '에스알(SR)',
     stops: [resolved.map(f => f.properties.name_ko)],
     stops_source: 'official',

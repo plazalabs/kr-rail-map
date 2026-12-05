@@ -1,0 +1,541 @@
+{
+ "meta": {
+  "title": "운행 중 노선 개통일",
+  "checked": "2026-12-06",
+  "how": "반중력 조사(job 20261206-002830, 공식 기관·언론 확인) → 클로드가 한 줄씩 대조해 확신하는 것만. 빠진 노선은 skipped 에 이유",
+  "source_note": "source_url 은 확인한 기관·언론의 대표 주소(검색 도구가 원문 주소를 주지 않음)"
+ },
+ "lines": [
+  {
+   "id": "great-train-express-line-a",
+   "first_open": "2024-03-30",
+   "first_section": "수서~동탄",
+   "last_extension": "2024-12-28",
+   "last_section": "운정중앙~서울",
+   "source_url": "https://www.kr.or.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "gangneung-line-ktx",
+   "first_open": "2017-12-22",
+   "first_section": "서울·청량리~강릉",
+   "last_extension": "2020-03-02",
+   "last_section": "강릉~동해(동해 연장 운행)",
+   "source_url": "https://www.kr.or.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "gyeongbu-line-ktx",
+   "first_open": "2004-04-01",
+   "first_section": "서울~부산(고속선 1단계 서울~동대구 및 기존선 직결)",
+   "last_extension": "2010-11-01",
+   "last_section": "동대구~부산(경부고속철도 2단계 고속선)",
+   "source_url": "https://info.korail.com",
+   "confidence": "high"
+  },
+  {
+   "id": "ktx",
+   "first_open": "2011-10-05",
+   "first_section": "용산~여수엑스포",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://info.korail.com",
+   "confidence": "high"
+  },
+  {
+   "id": "ktx-jungbunaeryuk-line",
+   "first_open": "2021-12-31",
+   "first_section": "부발~충주",
+   "last_extension": "2024-11-30",
+   "last_section": "충주~문경",
+   "source_url": "https://info.korail.com",
+   "confidence": "high"
+  },
+  {
+   "id": "honam-line-ktx",
+   "first_open": "2004-04-01",
+   "first_section": "용산~목포(경부고속선·호남기존선 직결)",
+   "last_extension": "2015-04-02",
+   "last_section": "오송~광주송정(호남고속철도 1단계)",
+   "source_url": "https://info.korail.com",
+   "confidence": "high"
+  },
+  {
+   "id": "seoul-metropolitan-subway-gyeonggang-line",
+   "first_open": "2016-09-24",
+   "first_section": "판교~여주",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://www.korea.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "gyeongbu-line",
+   "first_open": "1905-01-01",
+   "first_section": "서울~부산(영등포~초량 전 구간 영업 개시)",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://www.kr.or.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "gyeongui-jungang-line",
+   "first_open": "2014-12-27",
+   "first_section": "문산~용문(공덕~용산 연결 및 경의선·중앙선 직결)",
+   "last_extension": "2020-03-28",
+   "last_section": "문산~임진강",
+   "source_url": "https://info.korail.com",
+   "confidence": "mid"
+  },
+  {
+   "id": "seoul-metropolitan-subway-gyeongchun-line",
+   "first_open": "2010-12-21",
+   "first_section": "상봉~춘천",
+   "last_extension": "2016-09-26",
+   "last_section": "상봉~청량리(연장 운행)",
+   "source_url": "https://www.korea.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "gwangju-metro-line-1-pyeongdong-nokdong",
+   "first_open": "2004-04-28",
+   "first_section": "녹동~상무",
+   "last_extension": "2008-04-11",
+   "last_section": "상무~평동",
+   "source_url": "https://www.grtc.co.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "gimpo-goldline",
+   "first_open": "2019-09-28",
+   "first_section": "양촌~김포공항",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://www.gimpo.go.kr",
+   "confidence": "mid"
+  },
+  {
+   "id": "daegyeong-line",
+   "first_open": "2024-12-14",
+   "first_section": "구미~경산",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://www.korea.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "daegu-metro-line-1",
+   "first_open": "1997-11-26",
+   "first_section": "진천~중앙로",
+   "last_extension": "2024-12-21",
+   "last_section": "안심~하양",
+   "source_url": "https://encykorea.aks.ac.kr",
+   "confidence": "mid"
+  },
+  {
+   "id": "daegu-metro-line-2",
+   "first_open": "2005-10-18",
+   "first_section": "문양~사월",
+   "last_extension": "2012-09-19",
+   "last_section": "사월~영남대",
+   "source_url": "https://encykorea.aks.ac.kr",
+   "confidence": "mid"
+  },
+  {
+   "id": "daegu-metro-line-3",
+   "first_open": "2015-04-23",
+   "first_section": "칠곡경대병원~용지",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://encykorea.aks.ac.kr",
+   "confidence": "mid"
+  },
+  {
+   "id": "daejeon-metro-line-1",
+   "first_open": "2006-03-16",
+   "first_section": "판암~정부청사",
+   "last_extension": "2007-04-17",
+   "last_section": "정부청사~반석",
+   "source_url": "https://www.daejeon.go.kr",
+   "confidence": "mid"
+  },
+  {
+   "id": "busan-metro-line-1",
+   "first_open": "1985-07-19",
+   "first_section": "범어사~범내골",
+   "last_extension": "2017-04-20",
+   "last_section": "신평~다대포해수욕장(다대선)",
+   "source_url": "https://www.humetro.busan.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "busan-metro-line-2-green-line",
+   "first_open": "1999-06-30",
+   "first_section": "호포~서면",
+   "last_extension": "2008-01-10",
+   "last_section": "호포~양산",
+   "source_url": "https://www.humetro.busan.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "busan-metro-line-3-brown-line",
+   "first_open": "2005-11-28",
+   "first_section": "수영~대저",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://www.humetro.busan.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "busan-metro-line-4-blue-line",
+   "first_open": "2011-03-30",
+   "first_section": "미남~안평",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://www.humetro.busan.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "busan-gimhae-light-rail-transit",
+   "first_open": "2011-09-17",
+   "first_section": "사상~가야대",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://www.joongang.co.kr",
+   "confidence": "mid"
+  },
+  {
+   "id": "seoul-subway-line-2",
+   "first_open": "1980-10-31",
+   "first_section": "신설동~종합운동장",
+   "last_extension": "1996-03-20",
+   "last_section": "신정네거리~까치산(신정지선)",
+   "source_url": "https://www.seoulmetro.co.kr",
+   "confidence": "mid"
+  },
+  {
+   "id": "seoul-subway-line-5",
+   "first_open": "1995-11-15",
+   "first_section": "왕십리~상일동",
+   "last_extension": "2021-03-27",
+   "last_section": "하남풍산~하남검단산(하남선 전 구간)",
+   "source_url": "https://www.molit.go.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "seoul-subway-line-6",
+   "first_open": "2000-08-07",
+   "first_section": "상월곡~봉화산",
+   "last_extension": "2019-12-21",
+   "last_section": "봉화산~신내",
+   "source_url": "https://news.seoul.go.kr",
+   "confidence": "mid"
+  },
+  {
+   "id": "seoul-subway-line-7",
+   "first_open": "1996-10-11",
+   "first_section": "장암~건대입구",
+   "last_extension": "2021-05-22",
+   "last_section": "부평구청~석남",
+   "source_url": "https://www.korea.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "seoul-subway-line-8",
+   "first_open": "1996-11-23",
+   "first_section": "잠실~모란",
+   "last_extension": "2024-08-10",
+   "last_section": "암사~별내(별내선)",
+   "source_url": "https://www.molit.go.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "seoul-subway-line-9",
+   "first_open": "2009-07-24",
+   "first_section": "개화~신논현",
+   "last_extension": "2018-12-01",
+   "last_section": "종합운동장~중앙보훈병원",
+   "source_url": "https://news.seoul.go.kr",
+   "confidence": "mid"
+  },
+  {
+   "id": "seoul-metropolitan-subway-seohae-line",
+   "first_open": "2018-06-16",
+   "first_section": "소사~원시",
+   "last_extension": "2023-08-26",
+   "last_section": "대곡~일산(연장 운행)",
+   "source_url": "https://www.korea.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "seoul-metropolitan-subway-line-1",
+   "first_open": "1974-08-15",
+   "first_section": "서울~청량리(경부·경인·경원선 직결 포함)",
+   "last_extension": "2023-12-16",
+   "last_section": "소요산~연천(경원선 동두천~연천 전철화)",
+   "source_url": "https://www.korea.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "seoul-metro-line-3",
+   "first_open": "1985-07-12",
+   "first_section": "구파발~독립문",
+   "last_extension": "2010-02-18",
+   "last_section": "수서~오금",
+   "source_url": "https://www.seoulmetro.co.kr",
+   "confidence": "mid"
+  },
+  {
+   "id": "seoul-metropolitan-subway-line-4",
+   "first_open": "1985-04-20",
+   "first_section": "상계~한성대입구",
+   "last_extension": "2022-03-19",
+   "last_section": "당고개(불암산)~진접(진접선)",
+   "source_url": "https://www.molit.go.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "suin-bundang-line",
+   "first_open": "1994-09-01",
+   "first_section": "수서~오리(분당선 최초 개통)",
+   "last_extension": "2020-09-12",
+   "last_section": "수원~한대앞(수인·분당선 직결 완성)",
+   "source_url": "https://www.korea.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "sillim-line",
+   "first_open": "2022-05-28",
+   "first_section": "샛강~관악산(서울대)",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://news.seoul.go.kr",
+   "confidence": "mid"
+  },
+  {
+   "id": "seoul-metropolitan-subway-shinbundang-line",
+   "first_open": "2011-10-28",
+   "first_section": "강남~정자",
+   "last_extension": "2022-05-28",
+   "last_section": "신사~강남",
+   "source_url": "https://www.shinbundang.co.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "yongin-light-rail-transit",
+   "first_open": "2013-04-26",
+   "first_section": "기흥~전대·에버랜드",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://www.gg.go.kr",
+   "confidence": "mid"
+  },
+  {
+   "id": "ui-sinseol-line",
+   "first_open": "2017-09-02",
+   "first_section": "북한산우이~신설동",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://news.seoul.go.kr",
+   "confidence": "mid"
+  },
+  {
+   "id": "wolmi-sea-train",
+   "first_open": "2019-10-08",
+   "first_section": "월미바다~월미공원 순환",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://www.incheon.go.kr",
+   "confidence": "mid"
+  },
+  {
+   "id": "uijeongbu-lrt",
+   "first_open": "2012-07-01",
+   "first_section": "발곡~탑석",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://www.newsis.com",
+   "confidence": "mid"
+  },
+  {
+   "id": "incheon-subway-line-1",
+   "first_open": "1999-10-06",
+   "first_section": "박촌~동막",
+   "last_extension": "2025-06-28",
+   "last_section": "계양~검단호수공원(검단연장선)",
+   "source_url": "https://www.ictr.or.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "incheon-subway-line-2",
+   "first_open": "2016-07-30",
+   "first_section": "검단오류~운연",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://www.incheon.go.kr",
+   "confidence": "mid"
+  },
+  {
+   "id": "incheon-airport-maglev-line-eastbound",
+   "first_open": "2016-02-03",
+   "first_section": "인천공항1터미널~용유",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://www.ktdb.go.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "incheon-international-airport-shuttle-train",
+   "first_open": "2008-06-20",
+   "first_section": "제1여객터미널~탑승동",
+   "last_extension": "2018-01-18",
+   "last_section": "탑승동~제2여객터미널",
+   "source_url": "https://www.korea.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "arex",
+   "first_open": "2007-03-23",
+   "first_section": "김포공항~인천국제공항(1터미널)",
+   "last_extension": "2018-01-13",
+   "last_section": "인천공항1터미널~인천공항2터미널",
+   "source_url": "https://www.arex.or.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "itx-saemaeul-honam-line",
+   "first_open": "1914-01-11",
+   "first_section": "대전~목포(전 구간 개통)",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://www.kr.or.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "gyeongwon-line",
+   "first_open": "1911-10-15",
+   "first_section": "용산~의정부",
+   "last_extension": "2012-11-20",
+   "last_section": "신탄리~백마고지(복원 개통)",
+   "source_url": "https://encykorea.aks.ac.kr",
+   "confidence": "mid"
+  },
+  {
+   "id": "jungang-line",
+   "first_open": "1942-04-01",
+   "first_section": "청량리~경주(전 구간 개통)",
+   "last_extension": "2024-12-20",
+   "last_section": "도담~영천(복선전철 전 구간 완공)",
+   "source_url": "https://www.kr.or.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "gyeonggang-line-ktx",
+   "first_open": "2017-12-22",
+   "first_section": "원주(만종)~강릉",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://www.kr.or.kr",
+   "confidence": "high"
+  },
+  {
+   "id": "seohae-line-conv",
+   "first_open": "2024-11-02",
+   "first_section": "홍성~서화성",
+   "last_extension": "",
+   "last_section": "",
+   "source_url": "https://www.hscity.go.kr",
+   "confidence": "mid"
+  }
+ ],
+ "skipped": [
+  {
+   "id": "gyeongbuk-line",
+   "why": "지방 옛 노선"
+  },
+  {
+   "id": "gyeongui-line-seoul",
+   "why": "서울역~가좌 지선 첫 개통일이 2009-07-01(DMC~문산)과 다를 수 있음"
+  },
+  {
+   "id": "gyeongjeon-line",
+   "why": "지방 옛 노선"
+  },
+  {
+   "id": "gyooe-line-mugunghwa-train",
+   "why": "첫 개통 구간 대조 못 함"
+  },
+  {
+   "id": "gunsan-cargo-line",
+   "why": "화물선"
+  },
+  {
+   "id": "seoul-metro-line-4-nowon-chang-dong-line",
+   "why": "공식 개통일 자료 없음(반중력 low)"
+  },
+  {
+   "id": "daegu-line",
+   "why": "지방 옛 노선"
+  },
+  {
+   "id": "donghae-line",
+   "why": "지방 옛 노선"
+  },
+  {
+   "id": "yeongdong-line",
+   "why": "지방 옛 노선"
+  },
+  {
+   "id": "okseo-triangular-junction",
+   "why": "공식 개통일 자료 없음(반중력 low)"
+  },
+  {
+   "id": "saemaeul-ho-janghang-line",
+   "why": "지방 옛 노선"
+  },
+  {
+   "id": "janghang-cargo-line",
+   "why": "공식 개통일 자료 없음(반중력 low)"
+  },
+  {
+   "id": "mugunghwa-ho-jeolla-line",
+   "why": "지방 옛 노선"
+  },
+  {
+   "id": "jichuk-depot-line",
+   "why": "공식 개통일 자료 없음(반중력 low)"
+  },
+  {
+   "id": "seoul-metro-line-4-chang-dong-depot-line",
+   "why": "공식 개통일 자료 없음(반중력 low)"
+  },
+  {
+   "id": "taebaek-line",
+   "why": "지방 옛 노선"
+  },
+  {
+   "id": "pyeongtaek-line",
+   "why": "날짜 대조 못 함"
+  },
+  {
+   "id": "posco-pohang-jecheol-line",
+   "why": "공식 개통일 자료 없음(반중력 low)"
+  },
+  {
+   "id": "jeongseon-line",
+   "why": "지방 옛 노선"
+  },
+  {
+   "id": "chungbuk-line",
+   "why": "월까지만"
+  },
+  {
+   "id": "mokpo-boseong-line",
+   "why": "날짜 대조 못 함"
+  },
+  {
+   "id": "samcheok-line",
+   "why": "지방 옛 노선"
+  }
+ ]
+}

@@ -148,6 +148,25 @@ LINES = {
         "mode": "named", "names": ["위례선", "위례선 지선"], "name_railway": ("tram", "construction"), "km": 5.4,
         "split_far": True,
     },
+    # 수도권 공사 중 남은 4노선 (data/add_capital_construction.js)
+    # 우이신설선 방학 연장: OSM 에 공사 중 선로 없음 → 회장 결정(12-05 A안) 개략선, 실제 선로 아님 표기
+    "ui-sinseol-bangak": {
+        "mode": "sketch", "parts": [["솔밭공원", "방학"]],
+    },
+    # 인천발·수원발 KTX 직결: 운행 선로(track) + 공사 중 연결선(extra_named) 두 조각 (2026-12-05)
+    "incheon-ktx-link": {
+        "mode": "track", "allow": RAIL, "parts": [["송도", "초지", "어천"]],
+        "extra_named": {"names": ["화성고속연결선"], "name_railway": BUILDING, "km": 3.19, "split_far": True},
+    },
+    "suwon-ktx-link": {
+        "mode": "track", "allow": RAIL, "borrow": True, "parts": [["수원", "서정리"]],
+        # 수원시 사업 연장 L=9.99km 는 상·하행 갈래를 합친 값으로 보임 — OSM 조각 합 8.7km, 서정리 0.35km~평택지제 0.16km 를 한 줄로 이으면 4.3km
+        "extra_named": {"names": ["평택고속연결선"], "name_railway": BUILDING, "km": 4.3, "split_far": True},
+    },
+    "yeoju-wonju-line": {
+        "mode": "named", "names": ["경강선"], "name_railway": BUILDING, "km": 22.2, "split_far": True,
+        "bbox": [127.55, 37.22, 127.90, 37.40], "attach": ["여주", "서원주"],
+    },
     "daegusaneop-line": {
         "mode": "named", "names": ["대구산업선"], "name_railway": BUILDING, "km": 36.4,
         "note": "서대구~대구국가산단 36.4km (공사 중)",

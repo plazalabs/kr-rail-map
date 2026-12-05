@@ -4,12 +4,12 @@
  "note": "노선·역 목록이 어디서 확인되는지의 증빙. 배포 데이터가 아니다. 확인 원천은 공공데이터포털 역위치 CSV(이용허락 제한 없음), OSM 노선 relation 정차점, OSM 역 노드의 선형 근접도(ODbL) 셋이다.",
  "near_km": 0.3,
  "summary": {
-  "lines": 94,
-  "open_lines": 67,
-  "open_pairs": 1464,
-  "open_confirmed": 1455,
+  "lines": 99,
+  "open_lines": 68,
+  "open_pairs": 1471,
+  "open_confirmed": 1462,
   "open_confirmed_pct": 99.4,
-  "open_lines_all_confirmed": 63
+  "open_lines_all_confirmed": 65
  },
  "lines": {
   "arex": {
@@ -685,8 +685,8 @@
   "gyooe-line-mugunghwa-train": {
    "name": "교외선",
    "status": "open",
-   "stations": 5,
-   "confirmed": 5,
+   "stations": 6,
+   "confirmed": 6,
    "sources": [
     "osm-geometry",
     "osm-relation"
@@ -851,8 +851,8 @@
   "ktx-jungbunaeryuk-line": {
    "name": "KTX 중부내륙선",
    "status": "open",
-   "stations": 9,
-   "confirmed": 9,
+   "stations": 10,
+   "confirmed": 10,
    "sources": [
     "osm-geometry",
     "osm-relation"
@@ -938,8 +938,8 @@
   "seohae-line-conv": {
    "name": "서해선",
    "status": "open",
-   "stations": 6,
-   "confirmed": 6,
+   "stations": 7,
+   "confirmed": 7,
    "sources": [
     "osm-geometry"
    ],
@@ -1031,8 +1031,8 @@
   "seoul-metropolitan-subway-seohae-line": {
    "name": "서해선",
    "status": "open",
-   "stations": 20,
-   "confirmed": 20,
+   "stations": 21,
+   "confirmed": 21,
    "sources": [
     "osm-geometry",
     "osm-relation"
@@ -1386,6 +1386,71 @@
    "provisional": true,
    "partial": false,
    "gap_reason": ""
+  },
+  "incheon-ktx-link": {
+   "name": "인천발 KTX 직결",
+   "status": "construction",
+   "stations": 3,
+   "confirmed": 3,
+   "sources": [
+    "osm-geometry"
+   ],
+   "unconfirmed": [],
+   "provisional": true,
+   "partial": false,
+   "gap_reason": ""
+  },
+  "suwon-ktx-link": {
+   "name": "수원발 KTX 직결",
+   "status": "construction",
+   "stations": 2,
+   "confirmed": 2,
+   "sources": [
+    "osm-geometry"
+   ],
+   "unconfirmed": [],
+   "provisional": true,
+   "partial": false,
+   "gap_reason": ""
+  },
+  "yeoju-wonju-line": {
+   "name": "여주~원주선",
+   "status": "construction",
+   "stations": 2,
+   "confirmed": 2,
+   "sources": [
+    "osm-geometry"
+   ],
+   "unconfirmed": [],
+   "provisional": true,
+   "partial": false,
+   "gap_reason": ""
+  },
+  "srt-suseo-pyeongtaek": {
+   "name": "SRT(수서고속선)",
+   "status": "open",
+   "stations": 3,
+   "confirmed": 3,
+   "sources": [
+    "osm-geometry"
+   ],
+   "unconfirmed": [],
+   "provisional": false,
+   "partial": false,
+   "gap_reason": ""
+  },
+  "ui-sinseol-bangak": {
+   "name": "우이신설선 방학 연장",
+   "status": "construction",
+   "stations": 2,
+   "confirmed": 2,
+   "sources": [
+    "osm-geometry"
+   ],
+   "unconfirmed": [],
+   "provisional": true,
+   "partial": false,
+   "gap_reason": "공사 중 — 정거장 위치 공식 확인 중: 방학 연장 신설역 2곳(가칭)"
   }
  }
 }

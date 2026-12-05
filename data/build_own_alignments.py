@@ -399,6 +399,17 @@ def build_line(lid, cfg, ways, st, graphs, verbose=True):
         if cur:
             chains.append(cur)
     chains = [simplify(c) for c in chains if len(c) >= 2]
+    ex = cfg.get("extra_named")
+    if ex:
+        # 운행 선로 + 공사 중 연결선(이름 선로)을 한 노선의 조각으로 함께 그린다 (인천발·수원발 KTX, 2026-12-05)
+        xc = [simplify(c) for c in named_chains(ways, ex["names"], ex.get("name_railway"), ex.get("bbox"),
+                                                ex.get("split_far", False))]
+        xkm = sum(path_km(c) for c in xc)
+        xok = bool(xc) and (ex.get("km") is None or abs(xkm - ex["km"]) <= ex["km"] * 0.15)
+        report.append(f"연결선 {'/'.join(ex['names'])} {xkm:.1f}km (기대 {ex.get('km')}) 조각 {len(xc)}")
+        ok = ok and xok
+        stats["track_km"] += xkm
+        chains += xc
     devs = sorted(d for d, _ in stats["dev"])
     med = devs[len(devs) // 2] if devs else 0.0
     far = sorted(((d, n) for d, n in stats["dev"] if d > 0.3), reverse=True)

@@ -22,6 +22,7 @@ const colorOf = id => lines.features.find(f => f.properties.id === id).propertie
 
 // 역 표기: 'st-…' = 앱에 이미 있는 역 / '@이름' = 이 스크립트에서 앞서 만든 새 역 / [이름, 경도, 위도, 영문, OSM 점 id] = 새 역
 const L7 = colorOf('seoul-subway-line-7');
+const KTX = colorOf('gyeongbu-line-ktx');
 const DEF = [
   {
     id: 'sinansan-line', name_ko: '신안산선', name_en: 'Sinansan Line', color: '#0A8F8F', category: 'metro',
@@ -110,6 +111,37 @@ const DEF = [
     branch: ['@위례트램스퀘어', ['위례스마트시티', 127.13477, 37.46896, 'Wirye Smart City', 7992560080], 'st-6094326926'],
     missing: [], note: '마천~복정 본선 + 위례트램스퀘어~남위례 지선, 5.4km 노면전차',
   },
+  {
+    // OSM 에 공사 중 선로 없음 → 회장 결정 12-05 A안: GTX-D 처럼 역과 역을 이은 개략선(own_align_config sketch)
+    id: 'ui-sinseol-bangak', name_ko: '우이신설선 방학 연장', name_en: 'Ui–Sinseol Line Banghak Extension',
+    color: colorOf('ui-sinseol-line'), category: 'metro', operator: '서울시',
+    stops: ['st-9459739626', 'st-355172784'],
+    missing: ['방학 연장 신설역 2곳(가칭)'],
+    note: '솔밭공원~방학 3.94km · 정거장 3곳(방학 포함, 1호선 환승)',
+  },
+  {
+    id: 'incheon-ktx-link', name_ko: '인천발 KTX 직결', name_en: 'Incheon KTX Direct Connection',
+    color: KTX, category: 'ktx', operator: '국가철도공단(건설)',
+    stops: ['st-5910775653', 'st-5921531579', 'st-5511790790'],
+    segmentedStops: true,
+    missing: [],
+    note: '송도~초지~어천(수인선 선로) + 어천~경부고속선 연결선 3.19km(화성고속연결선) · 연결선 지나 경부고속선 KTX 로 이어짐(지방 구간은 기존 KTX 노선)',
+  },
+  {
+    id: 'suwon-ktx-link', name_ko: '수원발 KTX 직결', name_en: 'Suwon KTX Direct Connection',
+    color: KTX, category: 'ktx', operator: '국가철도공단(건설)',
+    stops: ['st-4860959660', 'st-3406450397'],
+    segmentedStops: true,
+    missing: [],
+    note: '수원~서정리(경부선 선로, 서정리는 서지 않음) + 서정리~평택지제 연결선(평택고속연결선, 수원시 사업 연장 9.99km) · 평택지제 지나 고속선 KTX 로 이어짐(지방 구간은 기존 KTX 노선)',
+  },
+  {
+    id: 'yeoju-wonju-line', name_ko: '여주~원주선', name_en: 'Yeoju–Wonju Line',
+    color: colorOf('seoul-metropolitan-subway-gyeonggang-line'), category: 'metro', operator: '국가철도공단(건설)',
+    stops: ['st-5930629972', 'st-4826452445'],
+    missing: [],
+    note: '여주~서원주 약 22km(경강선 복선전철) · 개통 뒤 경강선과 이어 운행 예정',
+  },
 ];
 
 const planSrc = fs.readFileSync(path.join(__dirname, 'plan_status.js'), 'utf8');
@@ -172,7 +204,7 @@ for (const d of DEF) {
   lines.features.push({ type: 'Feature',
     properties: { id: d.id, name_ko: d.name_ko, name_en: d.name_en, color: d.color, category: d.category,
       status: 'construction', variants: parts.length, note: d.note + miss, opened: planOpened(d.id), operator: d.operator,
-      stops: br.length >= 2 ? [main.map(f => f.properties.name_ko), br.map(f => f.properties.name_ko)] : main.map(f => f.properties.name_ko), stops_source: '공식 발표(가칭) · 좌표 OpenStreetMap(ODbL)',
+      stops: br.length >= 2 ? [main.map(f => f.properties.name_ko), br.map(f => f.properties.name_ko)] : (d.segmentedStops ? [main.map(f => f.properties.name_ko)] : main.map(f => f.properties.name_ko)), stops_source: '공식 발표(가칭) · 좌표 OpenStreetMap(ODbL)',
       provisional: true, plan_source: '국가·지자체 계획 발표', coord_source: 'osm', coord_method: 'own-align' },
     geometry: parts.length === 1 ? { type: 'LineString', coordinates: parts[0] } : { type: 'MultiLineString', coordinates: parts } });
   const cnt = new Set([...main, ...br].map(f => f.properties.id)).size;

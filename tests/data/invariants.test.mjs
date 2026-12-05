@@ -133,7 +133,10 @@ test('[D-14] 구간이 나뉜 노선(variants>1)은 stops 를 구간별로 나�
 });
 
 test('[D-15] 20km 넘는 노선이 역 3개 이하이면 허용 목록에 이유와 함께 있어야 한다', () => {
-  const allow = { 'gunsan-cargo-line': '화물선', 'daegusaneop-line': '계획상 역 수 적음(확인 필요)', 'gtx-a-pyeongtaek': '연장 구간' };
+  const allow = { 'gunsan-cargo-line': '화물선', 'daegusaneop-line': '계획상 역 수 적음(확인 필요)', 'gtx-a-pyeongtaek': '연장 구간',
+    // 2026-12-05 v349: 기존 선로에 새로 서는 열차·수도권 구간만 넣은 노선 — 역이 원래 적다
+    'incheon-ktx-link': 'KTX 직결(수인선 기존 3역)', 'suwon-ktx-link': 'KTX 직결(수원·평택지제만 정차)',
+    'yeoju-wonju-line': '여주~서원주 중간역 없음', 'srt-suseo-pyeongtaek': 'SRT 수도권 구간(수서·동탄·평택지제)' };
   const cnt = {};
   for (const s of ST) for (const l of (s.properties.lines || [s.properties.line_id])) cnt[l] = (cnt[l] || 0) + 1;
   const bad = LN.map(f => [f, lineLengthKm(f), cnt[f.properties.id] || 0])

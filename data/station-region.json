@@ -1,27 +1,36 @@
 {
- "updated": "2026-11-11",
+ "updated": "2026-12-04",
  "source": "korail-addr — 국가철도공단 역 주소데이터 (data/_station_dong.json 경유) · 빈 곳은 osm — OpenStreetMap 행정경계 역지오코딩 (data/_region_osm.json)",
  "basis": "이름이 겹치는 역에 한해, 1) 이름+노선 표기로 그 역 하나에만 맞는 주소 행의 시도·시군구, 2) 없으면 역 좌표가 속한 OSM 행정구역. 둘 다 없으면 넣지 않는다. 1)로 붙인 역은 2)와 대조해 summary.check_vs_osm 에 남긴다.",
  "summary": {
-  "dup_names": 38,
-  "dup_stations": 79,
-  "labeled": 79,
+  "dup_names": 40,
+  "dup_stations": 83,
+  "labeled": 83,
   "unlabeled": 0,
   "unlabeled_by_reason": {},
   "rows": {
-   "한 역에 맞음": 76,
-   "두 역 이상에 맞음(모호)": 6
+   "한 역에 맞음": 77,
+   "두 역 이상에 맞음(모호)": 6,
+   "맞는 역 없음": 2
   },
   "unknown_line_codes": [],
-  "from_osm": 37,
+  "from_osm": 42,
   "check_vs_osm": {
    "agree": 39,
    "disagree": [
+    "신촌(st-l2-sinchon): 주소데이터 서울특별시 마포구 / OSM 서울특별시 서대문구 — 주소데이터를 쓴다",
     "신흥(st-6094326922): 주소데이터 경기도 수정구 / OSM 경기도 성남시 중원구 — 주소데이터를 쓴다"
    ]
   }
  },
  "stations": {
+  "st-10165830852": {
+   "name": "서천",
+   "sido": "충청남도",
+   "sgg": "서천군",
+   "label": "충남 서천군",
+   "src": "osm"
+  },
   "st-10694582728": {
    "name": "상동",
    "sido": "경상남도",
@@ -41,6 +50,13 @@
    "sido": "경기도",
    "sgg": "김포시",
    "label": "경기 김포시",
+   "src": "osm"
+  },
+  "st-12237826793": {
+   "name": "매화",
+   "sido": "경상북도",
+   "sgg": "울진군",
+   "label": "경북 울진군",
    "src": "osm"
   },
   "st-13061220273": {
@@ -112,6 +128,13 @@
    "sgg": "기장군",
    "label": "부산 기장군",
    "src": "korail-addr"
+  },
+  "st-2346858838": {
+   "name": "신촌",
+   "sido": "서울특별시",
+   "sgg": "서대문구",
+   "label": "서울 서대문구",
+   "src": "osm"
   },
   "st-289245376": {
    "name": "동래",
@@ -554,29 +577,33 @@
    "label": "서울 종로구",
    "src": "osm"
   },
-  "st-2346858838": {
-   "name": "신촌",
-   "sido": "서울특별시",
-   "sgg": "서대문구",
-   "label": "서울 서대문구",
-   "src": "osm",
-   "note": "경의선 신촌역(코레일) — OSM 역 노드 위치"
+  "st-indeogwon-dongtan-line-7": {
+   "name": "서천",
+   "sido": "경기도",
+   "sgg": "용인시 기흥구",
+   "label": "경기 용인시 기흥구",
+   "src": "osm"
   },
   "st-l2-sinchon": {
    "name": "신촌",
    "sido": "서울특별시",
-   "sgg": "서대문구",
-   "label": "서울 서대문구",
-   "src": "osm",
-   "note": "2호선 신촌역 — OSM 역 노드 위치"
+   "sgg": "마포구",
+   "label": "서울 마포구",
+   "src": "korail-addr"
+  },
+  "st-wolgot-pangyo-line-2": {
+   "name": "매화",
+   "sido": "경기도",
+   "sgg": "시흥시",
+   "label": "경기 시흥시",
+   "src": "osm"
   },
   "st-ys-4": {
    "name": "신기",
    "sido": "경상남도",
    "sgg": "양산시",
    "label": "경남 양산시",
-   "src": "osm",
-   "note": "양산선 신기역(공사 중) — OSM 역 노드 위치 기준"
+   "src": "osm"
   }
  },
  "unlabeled": {}

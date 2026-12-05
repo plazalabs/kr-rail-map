@@ -32,6 +32,17 @@ const PLAN = {
   'gtx-h': { year: null, stage: '지자체 제안', basis: '경기도 GTX 플러스 노선안(2024-04-01) — 정부 계획 반영 전', url: 'https://newsseoul.co.kr/news/view/1065568225789045' },
   'dongbuk-line': { year: 2027, stage: '공사 중', basis: '서울시: 2027년 11월 개통 목표, 공정률 76.4% (2026-09 시의회 현장 방문)', url: 'https://m.go.seoul.co.kr/news/2026/09/07/20260907500208' },
   'dongbu-line': { year: null, stage: '검토 중', basis: '서울시 제3차 도시철도망 구축계획(2026-06)에 안 들어감 — 사업 타당성 검토 뒤 계획 변경으로 추진 예정', url: 'https://www.nocutnews.co.kr/news/6531171' },
+  // 수도권 공사 중 노선 (2026-12-04 추가 — 국가철도공단 착공·개통일 표·사업 현황(26.9 공정률), 서울시·경기도·인천시 발표 대조)
+  'sinansan-line': { year: 2028, stage: '공사 중', checked: '2026-12-04', basis: '국가철도공단 표: 2020-01-31 착공. 2025-04 광명 붕괴 사고 뒤 2026-09 복구 재개, 공정률 75.6% — 개통 2028 하반기~2029 전망(보도, 공식 일정 고시 전)', url: 'https://biz.sbs.co.kr/amp/article/20000275878', opened: '2028년 하반기~2029년 전망 (사고 뒤 지연, 공식 고시 전)' },
+  'seoul-subway-line-9-phase4': { year: 2028, stage: '공사 중', checked: '2026-12-04', basis: '서울시: 공사기간 2021-08 ~ 2028-07, 2028년 완공 목표', url: 'https://mediahub.seoul.go.kr/archives/2006605', opened: '2028년 목표 (서울시 공사기간 ~2028-07)' },
+  'wolgot-pangyo-line': { year: 2028, stage: '공사 중', checked: '2026-12-04', basis: '국가철도공단: 2021-04-26 착공, 사업기간 2015~2028, 공정률 20.5%(2026-09)', url: 'https://www.kr.or.kr/sub/info.do?m=05010102', opened: '2028년 (공단 사업기간 — 공정률 20%대라 늦어질 수 있음)' },
+  'indeogwon-dongtan-line': { year: 2028, stage: '공사 중', checked: '2026-12-04', basis: '국가철도공단: 2021-04-26 착공, 사업기간 2015~2028, 공정률 20.4%(2026-09)', url: 'https://www.kr.or.kr/sub/info.do?m=05010102', opened: '2028년 (공단 사업기간 — 공정률 20%대라 늦어질 수 있음)' },
+  'shinbundang-line-homaesil': { year: 2029, stage: '공사 중', checked: '2026-12-04', basis: '국가철도공단 표: 2024-04-26 착공 · 국토교통부 고시 제2024-314호 실시계획 승인, 2029년 개통 목표', url: 'https://www.korea.kr/news/policyNewsView.do?newsId=148972101', opened: '2029년 목표' },
+  'daejang-hongdae-line': { year: 2031, stage: '공사 중', checked: '2026-12-04', basis: '국토교통부 2025-12-15 착공식(공단 표 착공 2026-04-30), 공사 72개월 — 2031년 개통 목표', url: 'https://biz.sbs.co.kr/amp/article/20000278547', opened: '2031년 목표' },
+  'seoul-subway-line-7-cheongna': { year: 2027, stage: '공사 중', checked: '2026-12-04', basis: '인천시: 2022-03 착공, 2027년 개통 목표(추가역 2029 상반기) — 3~4년 지연 전망 보도(2026-06)', url: 'https://kgnews.co.kr/mobile/article.html?no=911592', opened: '2027년 목표 (인천시) — 지연 전망 보도 있음' },
+  'dobongsan-okjeong-line': { year: 2027, stage: '공사 중', checked: '2026-12-04', basis: '경기도: 계약 준공 2027-12 — 집행부 "실제 준공 2029 하반기 전망"(2026-09 도의회)', url: 'https://m.go.seoul.co.kr/news/2026/09/15/20260915500255', opened: '2027년 말 목표 — 경기도 2029 하반기 전망' },
+  'okjeong-pocheon-line': { year: 2030, stage: '공사 중', checked: '2026-12-04', basis: '경기도: 2025-03 착공, 전 구간 사업계획 승인, 2030년 개통 목표', url: 'https://gnews.gg.go.kr/briefing/brief_gongbo_view.do?BS_CODE=s017&number=66542', opened: '2030년 목표' },
+  'wirye-line': { year: 2027, stage: '공사 중', checked: '2026-12-04', basis: '서울시 2026-10-28: 공정률 97%, 교통시설안전진단 2027-03까지 → 2027 상반기 중 개통 일정 발표 (2026-12 개통 무산)', url: 'https://biz.sbs.co.kr/amp/article/20000342611', opened: '2027년 (서울시 상반기 중 일정 발표 예정)' },
   'gwangju-metro-line-2-inner-circle-line': { year: 2028, stage: '공사 중', basis: '전남광주통합특별시 발표(2026-10-02): 1단계 2028년 12월, 2단계 2035년 12월로 연기', url: 'https://news.mtn.co.kr/news-detail/2026100214544582969' },
   'daegusaneop-line': { year: 2030, stage: '공사 중', basis: '국가철도공단: 2025-11 제2공구 착공, 2030년 12월 개통 예정', url: 'https://www.hankyung.com/article/2025111200281' },
   'daejeon-metro-line-2': { year: 2030, stage: '공사 중', basis: '대전시 발표(2026-06-23): 보상 지연·시운전 연장으로 2028년 말 → 2030년 하반기', url: 'https://www.segye.com/newsView/20260623517601', opened: '2030년 하반기 (대전시 2026-06-23 발표 — 당초 2028년 말)' },
@@ -49,7 +60,7 @@ for (const f of doc.features) {
   const x = PLAN[p.id];
   if (!x) { missing.push(p.id); continue; }
   if (!('year' in x)) { missing.push(p.id + '(year)'); continue; }
-  const want = { open_year: x.year, plan_stage: x.stage, plan_basis: x.basis, plan_url: x.url, plan_checked: CHECKED };
+  const want = { open_year: x.year, plan_stage: x.stage, plan_basis: x.basis, plan_url: x.url, plan_checked: x.checked || CHECKED };
   if (x.opened) want.opened = x.opened;
   for (const [k, v] of Object.entries(want)) if (p[k] !== v) { p[k] = v; n++; }
 }

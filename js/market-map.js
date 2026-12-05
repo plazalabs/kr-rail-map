@@ -1100,11 +1100,17 @@
       var r = G.rect; if (!r || r.w < 2) return;
       g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(X + r.x, Y + r.y, r.w, r.h);
       g.fillStyle = '#ffffff'; g.font = '800 22px ' + F;
-      // 칸이 좁으면 ① 'GTX-E (구상 · 2035) · 9' → ② 'GTX-E (구상) · 9' → ③ 'GTX-E · 9'. 역 수는 자르지 않는다(그래도 넘치면 이름만 줄임)
-      var cnt = ' · ' + G.tiles.length, room = r.w - 10, gn = null;
-      [groupTitle(G.name, doc && doc.lines), groupTitle(G.name, doc && doc.lines, true), G.name].some(function (t) { if (g.measureText(t + cnt).width <= room) { gn = t + cnt; return true; } return false; });
-      if (!gn) { var nm0 = G.name; while (nm0.length > 1 && g.measureText(nm0 + cnt).width > room) nm0 = nm0.slice(0, -1); gn = nm0 + cnt; }
+      // 칸이 좁으면 ① 'GTX-E (구상 · 2035) · 9' → ② 'GTX-E (구상) · 9' → ③ 'GTX-E · 9'. 역 수·이름은 자르지 않는다.
+      // 22px 에 안 들어가면 그 칸 글자만 20→18→16px 로 줄여 ①·② 부터 다시, 그다음 ③, 끝으로 이름만(16px)
+      // (회장 결정 12-05: v346 '그 밖의 새 노선' 81역으로 GTX-G·H 칸이 좁아져 'GTX- · 6'으로 잘리던 것 — 글자만 작게)
+      var cnt = ' · ' + G.tiles.length, room = r.w - 10, gn = null, SIZES = [22, 20, 18, 16];
+      var full = groupTitle(G.name, doc && doc.lines), noYr = groupTitle(G.name, doc && doc.lines, true);
+      var fits = function (t, fs) { g.font = '800 ' + fs + 'px ' + F; return g.measureText(t).width <= room; };
+      SIZES.some(function (fs) { return [full, noYr].some(function (t) { if (fits(t + cnt, fs)) { gn = t + cnt; return true; } return false; }); }) ||
+        SIZES.some(function (fs) { if (fits(G.name + cnt, fs)) { gn = G.name + cnt; return true; } return false; }) ||
+        (gn = G.name, fits(G.name, 16));
       g.fillText(gn, X + r.x + 6, Y + r.y + 23);
+      g.font = '800 22px ' + F;
       G.tiles.forEach(function (t) {
         var q = t.rect; if (!q || q.w < 1) return;
         var x = X + q.x, y = Y + q.y;

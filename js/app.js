@@ -629,6 +629,8 @@ function annotateStations() {
   for (const s of STATIONS) s.properties.lines_key = UI.linesKey(s.properties);
 }
 
+let focusedLineId = null;
+
 function updateFilters() {
   const ids = [...visibleLines];
   // 역은 지나는 노선(lines) 중 하나라도 켜져 있으면 보인다 (환승역이 대표 노선만으로 걸러지던 결함 수정)
@@ -641,6 +643,9 @@ function updateFilters() {
   if (typeof refreshLinePresets === 'function') refreshLinePresets();
   if (map.getLayer('rail-stations')) map.setFilter('rail-stations', sf);
   if (map.getLayer('station-labels')) map.setFilter('station-labels', sf);
+  if (focusedLineId && (visibleLines.size !== 1 || !visibleLines.has(focusedLineId))) {
+    hideLineFocusCard();
+  }
   // 역세권 범위도 역 점과 같은 기준(lines)으로 거른다
   if (typeof StationArea !== 'undefined') StationArea.setLines(ids);
 }
@@ -683,10 +688,28 @@ function inMetro(c) {
 }
 function computeMetroIds() {
   const ids = new Set();
+  const hasStation = new Set();
   STATIONS.forEach(s => {
+    const ls = s.properties.lines || [];
+    ls.forEach(l => hasStation.add(l));
     if (!inMetro(s.geometry.coordinates)) return;
-    (s.properties.lines || []).forEach(l => ids.add(l));
+    ls.forEach(l => ids.add(l));
   });
+  // 역이 0개인 노선(예: 옥정~포천 연장)은 선 좌표 중 하나라도 수도권 상자 안이면 수도권 노선에 넣는다
+  if (Array.isArray(LINES)) {
+    LINES.forEach(f => {
+      const id = f && f.properties && f.properties.id;
+      // 운행 중인 역 0개 선(노원창동선·창동기지선 등 연결·기지 선로)은 전처럼 빼고, 공사 중·계획 노선만 (회장 결정 12-05)
+      if (!id || hasStation.has(id) || (f.properties.status || 'open') === 'open') return;
+      const g = f.geometry;
+      if (!g || !Array.isArray(g.coordinates)) return;
+      const parts = g.type === 'LineString' ? [g.coordinates]
+        : g.type === 'MultiLineString' ? g.coordinates : [];
+      if (parts.some(part => Array.isArray(part) && part.some(c => Array.isArray(c) && inMetro(c)))) {
+        ids.add(id);
+      }
+    });
+  }
   return ids;
 }
 function scopeLines() {
@@ -695,6 +718,7 @@ function scopeLines() {
 }
 
 function setScope(mode, opts) {
+  hideLineFocusCard();
   scope = mode;
   metroIds = computeMetroIds();
   document.querySelectorAll('.scope-btn').forEach(b =>
@@ -826,6 +850,85 @@ function restoreViewFromUrl() {
   if (v && v !== 'all' && LINE_PRESETS.some(p => p[0] === v)) applyLinePreset(v);
 }
 
+/* ---------- 노선 설명 카드 (focusLine) ---------- */
+function hideLineFocusCard() {
+  focusedLineId = null;
+  const card = document.getElementById('line-focus-card');
+  if (card) card.hidden = true;
+}
+function showLineFocusCard(f) {
+  const card = document.getElementById('line-focus-card');
+  if (!card || !f || !f.properties) return;
+  const p = f.properties;
+  focusedLineId = p.id;
+  if (!card.__built) {
+    card.__built = true;
+    const head = document.createElement('div');
+    head.className = 'lfc-head';
+    const titleWrap = document.createElement('div');
+    titleWrap.className = 'lfc-title-wrap';
+    const sw = document.createElement('span');
+    sw.className = 'lfc-swatch';
+    sw.setAttribute('aria-hidden', 'true');
+    const title = document.createElement('strong');
+    title.className = 'lfc-title';
+    const badge = document.createElement('span');
+    badge.className = 'lfc-status';
+    titleWrap.append(sw, title, badge);
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'lfc-close';
+    closeBtn.setAttribute('aria-label', '설명 닫기');
+    const ic = document.createElement('i');
+    ic.setAttribute('data-ic', 'close');
+    closeBtn.appendChild(ic);
+    if (window.Icons && Icons.hydrate) Icons.hydrate(closeBtn);
+    closeBtn.addEventListener('click', hideLineFocusCard);
+    head.append(titleWrap, closeBtn);
+
+    const body = document.createElement('div');
+    body.className = 'lfc-body';
+    const openedEl = document.createElement('div');
+    openedEl.className = 'lfc-opened';
+    const noteEl = document.createElement('p');
+    noteEl.className = 'lfc-note';
+    body.append(openedEl, noteEl);
+
+    card.append(head, body);
+    card.__els = { sw, title, badge, openedEl, noteEl, body };
+  }
+  const { sw, title, badge, openedEl, noteEl, body } = card.__els;
+  sw.style.background = p.color || '#888888';
+  title.textContent = LineStatus.name(p.id, p.name_ko);
+  const st = p.status || 'open';
+  if (st !== 'open') {
+    badge.textContent = LineStatus.word(st);
+    badge.hidden = false;
+  } else {
+    badge.textContent = '';
+    badge.hidden = true;
+  }
+  const openedTxt = p.opened ? String(p.opened).trim() : '';
+  if (openedTxt) {
+    openedEl.textContent = `개통: ${openedTxt}`;
+    openedEl.hidden = false;
+  } else {
+    openedEl.textContent = '';
+    openedEl.hidden = true;
+  }
+  const noteTxt = p.note ? String(p.note).trim() : '';
+  if (noteTxt) {
+    noteEl.textContent = noteTxt;
+    noteEl.hidden = false;
+  } else {
+    noteEl.textContent = '';
+    noteEl.hidden = true;
+  }
+  body.hidden = !openedTxt && !noteTxt;
+  body.scrollTop = 0;
+  card.hidden = false;
+}
+
 /* 특정 노선만 지도에 표시하고 화면을 맞춘다 (?line= · 검색 노선 선택 공용) */
 function focusLine(lid, opts) {
   const f = LINES.find(l => l.properties.id === lid);
@@ -844,6 +947,7 @@ function focusLine(lid, opts) {
     ? { top: mobileTopBarHeight() + 24, bottom: mobileTabBarHeight() + 24, left: 36, right: 56 }
     : 60;
   map.fitBounds(b, { padding: linePad, duration: opts && opts.duration != null ? opts.duration : 600 });
+  showLineFocusCard(f);
   setStatus(`${LineStatus.name(lid, f.properties.name_ko)} 노선만 표시 중 · 범위 버튼으로 전체 보기`);
   return true;
 }

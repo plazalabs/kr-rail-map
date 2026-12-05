@@ -118,7 +118,8 @@ test('[D-13] 노선 stops 에 적힌 역은 그 노선 소속 역으로 존재�
     const stops = f.properties.stops;
     if (!stops) continue;
     const onLine = new Set(ST.filter(s => (s.properties.lines || []).includes(f.properties.id)).map(s => s.properties.name_ko));
-    for (const s of stops) if (!onLine.has(s)) bad.push(`${f.properties.name_ko}: "${s}"`);
+    // 구간별 stops([[구간1],[구간2]], D-14)도 이름 하나씩 본다 (2026-12-04 — 전엔 배열째 비교해 GTX-A 가 늘 실패로 나왔다)
+    for (const s of stops.flat()) if (!onLine.has(s)) bad.push(`${f.properties.name_ko}: "${s}"`);
   }
   assert.equal(bad.length, 0, failList('stops 에는 있는데 그 노선 역에 없는 이름', bad));
 });

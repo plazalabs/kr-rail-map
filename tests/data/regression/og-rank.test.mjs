@@ -33,13 +33,14 @@ test('[R-87] og-rank 그림 숫자 = 지금 rank.json 으로 다시 계산한 �
   assert.equal(jpg_sha1, sha, 'image/og-rank.jpg 가 data/og-rank.json 과 같이 구운 그림이 아님');
 });
 
-test('[R-87] og-rank 그림 숫자 = rank-top.json = 홈 카드 (의정부 448→117위)', () => {
+test('[R-87] og-rank 그림 숫자 = rank-top.json = 홈 카드 (의정부 448→118위)', () => {
   const og = json('data/og-rank.json'), top = json('data/rank-top.json');
   assert.equal(og.year, String(top.year), `그림 '${og.year}' ≠ rank-top '${top.year}'`);
   assert.equal(og.total, top.total);
   const pick = r => ({ n: r.n, now: r.now, aft: r.aft, ch: r.ch });
   assert.deepEqual(og.top.slice(0, top.top.length).map(pick), top.top.map(pick));
-  assert.deepEqual(pick(og.top[0]), { n: '의정부', now: 448, aft: 117, ch: 331 });
+  // 2026-12-04: 수도권 공사 중 노선 10개 추가로 수도권 순위 대상 675→707역, 의정부 117→118위 (다른 역이 새 노선으로 오름)
+  assert.deepEqual(pick(og.top[0]), { n: '의정부', now: 448, aft: 118, ch: 330 });
   // 홈 카드는 rank-top.json 을 그대로 읽는다
   assert.match(read('js/home-cards.js'), /rank-top\.json/);
 });

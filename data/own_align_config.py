@@ -111,6 +111,43 @@ LINES = {
         "mode": "named", "names": ["동북선", "서울 경전철 동북선"], "name_railway": BUILDING, "km": 13.4,
         "note": "서울 경전철 동북선 (공사 중)",
     },
+    # 수도권 공사 중 노선 (2026-12-04, data/add_capital_construction.js). 상·하행이 양 끝에서 이어진 고리는 split_far 로 반만.
+    "sinansan-line": {
+        "mode": "named", "names": ["신안산선"], "name_railway": BUILDING, "km": 32.0, "split_far": True, "longest_only": True,
+    },
+    "seoul-subway-line-9-phase4": {
+        "mode": "named", "names": ["9호선"], "name_railway": BUILDING, "km": 4.5, "split_far": True,
+        "attach": ["중앙보훈병원"],
+    },
+    "wolgot-pangyo-line": {
+        "mode": "named", "names": ["경강선"], "name_railway": BUILDING, "km": 39.8, "split_far": True,
+        "bbox": [126.6, 37.2, 127.2, 37.5], "attach": ["판교"],
+    },
+    "indeogwon-dongtan-line": {
+        "mode": "named", "names": ["동탄인덕원선"], "name_railway": BUILDING, "km": 38.3, "split_far": True,
+    },
+    "shinbundang-line-homaesil": {
+        "mode": "named", "names": ["신분당선"], "name_railway": BUILDING, "km": 9.9, "split_far": True,
+        "attach": ["광교중앙"],
+    },
+    "daejang-hongdae-line": {
+        "mode": "named", "names": ["대장홍대선"], "name_railway": BUILDING, "km": 20.1, "split_far": True,
+    },
+    "seoul-subway-line-7-cheongna": {
+        "mode": "named", "names": ["서울 지하철 7호선"], "name_railway": BUILDING, "km": 10.8, "split_far": True,
+        "attach": ["석남"],
+    },
+    "dobongsan-okjeong-line": {
+        "mode": "named", "names": ["도봉산옥정선", "서울 지하철 7호선 도봉산옥정선"], "name_railway": BUILDING, "km": 13.0,
+        "split_far": True, "longest_only": True, "attach": ["장암"],
+    },
+    "okjeong-pocheon-line": {
+        "mode": "named", "names": ["옥정포천선"], "name_railway": BUILDING, "km": 16.9, "split_far": True,
+    },
+    "wirye-line": {
+        "mode": "named", "names": ["위례선", "위례선 지선"], "name_railway": ("tram", "construction"), "km": 5.4,
+        "split_far": True,
+    },
     "daegusaneop-line": {
         "mode": "named", "names": ["대구산업선"], "name_railway": BUILDING, "km": 36.4,
         "note": "서대구~대구국가산단 36.4km (공사 중)",

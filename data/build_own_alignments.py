@@ -234,7 +234,7 @@ def load_station_coords(lid, st):
     return on, anyname
 
 
-def named_chains(ways, names, railway=None):
+def named_chains(ways, names, railway=None, bbox=None, split_far=False):
     """OSM 선로 가운데 이름이 names 인 것만 모아 잇는다 (공사 중 노선·화물선용).
 
     OSM 은 상행·하행을 따로 그린다. 이으면 '갔다가 돌아오는' 닫힌 선이나 '두 바퀴 도는' 순환선이
@@ -247,6 +247,9 @@ def named_chains(ways, names, railway=None):
         if t.get("name") not in names or t.get("service") in ("yard", "siding", "crossover"):
             continue
         if railway and t.get("railway") not in railway:
+            continue
+        # bbox = (서경, 남위, 동경, 북위): 같은 이름의 먼 공사 구간(예: 경강선 여주~원주)을 뺀다
+        if bbox and not any(bbox[0] <= x <= bbox[2] and bbox[1] <= y <= bbox[3] for x, y in w["coords"]):
             continue
         segs.append(w["coords"])
     out = []
@@ -272,6 +275,16 @@ def named_chains(ways, names, railway=None):
                     c = c + [c[0]]
             elif out_back:
                 c = c[:idx(0.5) + 1]
+            elif split_far:
+                # 상·하행이 양 끝에서 이어진 닫힌 선인데 길이가 달라 위 검사에 안 걸린 것 (2026-12-04 공사 중 노선):
+                # 고리에서 서로 가장 먼 두 점(= 노선 양 끝)을 찾아, 한쪽 끝에서 다른 쪽 끝까지 한 바퀴의 절반만 쓴다.
+                # 고리가 노선 가운데서 시작해도 맞게 돈다. 순환선에는 켜지 말 것.
+                ring = c[:-1]
+                e1 = max(range(len(ring)), key=lambda i: hav(ring[0], ring[i]))
+                ring = ring[e1:] + ring[:e1]
+                e2 = max(range(len(ring)), key=lambda i: hav(ring[0], ring[i]))
+                half_a, half_b = ring[:e2 + 1], ring[e2:] + ring[:1]
+                c = half_a if path_km(half_a) <= path_km(half_b) else half_b[::-1]
         out.append([[q[0], q[1]] for q in c])
     out = dedupe_chains(out) if len(out) > 1 else out
     return out
@@ -281,7 +294,11 @@ def build_line(lid, cfg, ways, st, graphs, verbose=True):
     allow = tuple(cfg.get("allow") or OPEN_RAIL)
     mode = cfg.get("mode", "track")
     if mode == "named":
-        chains = [simplify(c) for c in named_chains(ways, cfg["names"], cfg.get("name_railway"))]
+        chains = [simplify(c) for c in named_chains(ways, cfg["names"], cfg.get("name_railway"),
+                                                    cfg.get("bbox"), cfg.get("split_far", False))]
+        if cfg.get("longest_only") and len(chains) > 1:
+            # 본선 옆에 짧게 남은 겹친 조각(역 앞 접속부 등)은 버리고 가장 긴 조각만 (2026-12-04)
+            chains = [max(chains, key=path_km)]
         on, _ = load_station_coords(lid, st)
         # 공사 구간 선로가 역 앞에서 끝나면(운행 선로와 맞닿는 곳) 역까지 이어 준다.
         for nm in cfg.get("attach", ()):
@@ -422,19 +439,32 @@ def main(argv):
             f["geometry"] = ({"type": "LineString", "coordinates": ch[0]} if len(ch) == 1
                              else {"type": "MultiLineString", "coordinates": ch})
             p = f["properties"]
+            align_notes = (
+                "선형: 선로가 있는 구간은 OpenStreetMap(ODbL), 없는 구간은 역을 이은 개략선(자체 작성)",
+                "선형: 역과 역을 이은 개략선(자체 작성) — 실제 선로 모양이 아님",
+                "선형: OpenStreetMap(ODbL) 선로를 따라 이음",
+            )
             if res["sketch_km"] > 0 and res["track_km"] > 0:
-                src, note = "own+osm", "선형: 선로가 있는 구간은 OpenStreetMap(ODbL), 없는 구간은 역을 이은 개략선(자체 작성)"
+                src, align_note = "own+osm", align_notes[0]
             elif res["sketch_km"] > 0:
-                src, note = "own", "선형: 역과 역을 이은 개략선(자체 작성) — 실제 선로 모양이 아님"
+                src, align_note = "own", align_notes[1]
             else:
-                src, note = "osm", "선형: OpenStreetMap(ODbL) 선로를 따라 이음"
+                src, align_note = "osm", align_notes[2]
                 if res["median_km"] > 0:
                     pass   # 내부 검증 수치(역 대조 오차)는 공개 설명에 넣지 않는다 (2026-11-12)
             p["coord_source"] = src
             p["coord_method"] = "own-align"
-            if cfg.get("note"):
-                note = cfg["note"] + " · " + note
-            p["note"] = note
+            base = (p.get("note") or "").strip()
+            for suffix in align_notes:
+                base = base.replace(" · " + suffix, "").replace(suffix + " · ", "").replace(suffix, "")
+            base = base.strip(" ·")
+            cfg_note = (cfg.get("note") or "").strip()
+            if cfg_note:
+                if not base:
+                    base = cfg_note
+                elif cfg_note not in base:
+                    base = cfg_note + " · " + base
+            p["note"] = (base + " · " + align_note) if base else align_note
             p["variants"] = len(ch)
             changed += 1
     if apply:

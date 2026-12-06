@@ -205,7 +205,8 @@ for (const d of DEF) {
     properties: { id: d.id, name_ko: d.name_ko, name_en: d.name_en, color: d.color, category: d.category,
       status: 'construction', variants: parts.length, note: d.note + miss, opened: planOpened(d.id), operator: d.operator,
       stops: br.length >= 2 ? [main.map(f => f.properties.name_ko), br.map(f => f.properties.name_ko)] : (d.segmentedStops ? [main.map(f => f.properties.name_ko)] : main.map(f => f.properties.name_ko)), stops_source: '공식 발표(가칭) · 좌표 OpenStreetMap(ODbL)',
-      provisional: true, plan_source: '국가·지자체 계획 발표', coord_source: 'osm', coord_method: 'own-align' },
+      provisional: true, plan_source: '국가·지자체 계획 발표', coord_source: 'osm', coord_method: 'own-align',
+      ...(d.km_official ? { km_official: d.km_official } : {}) },
     geometry: parts.length === 1 ? { type: 'LineString', coordinates: parts[0] } : { type: 'MultiLineString', coordinates: parts } });
   const cnt = new Set([...main, ...br].map(f => f.properties.id)).size;
   // 증빙은 지도에 찍은 역만 센다 (unconfirmed 는 그 노선에 실제 있는 역 이름만 — tests/membership.test.js).

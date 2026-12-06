@@ -7,6 +7,7 @@
  *     plan_basis   — 한 줄 근거 (누가 언제 무엇을 발표)
  *     plan_url     — 근거 링크 (보도자료 원문을 못 찾으면 그 발표를 전한 보도)
  *     plan_checked — 이 내용을 마지막으로 확인한 날
+ *     plan5        — (있을 때만) 제5차 국가철도망 계획 안에서의 자리: '5차 계획안' / '5차 추가 검토'. 노선 카드·노선 페이지 배지 (v351)
  *     open_year    — 개통 연도(숫자) 또는 null(시기 미정). 타임라인·순위·홈 카드·타일 지도가 모두 이 값 하나만 읽는다.
  *                    여러 단계면 첫 단계 연도. opened(자유 문장)는 설명용이다.
  *   을 붙인다. opened(화면 글자)도 최신 발표와 다르면 고친다.
@@ -26,12 +27,12 @@ const PLAN = {
   'gtx-c': { year: 2031, stage: '공사 중', basis: '국토교통부: 2026-09-15 민간투자 본공사 착수, 공사 60개월 (2031년 목표)', url: 'https://www.sidae.com/article/2026091509243569574' },
   'gtx-c-sangnoksu': { year: 2031, stage: '공사 중', basis: 'GTX-C 본선과 같이 2026-09-15 본공사 착수 (2031년 목표)', url: 'https://www.sidae.com/article/2026091509243569574' },
   // 제5차 국가철도망 구축계획 '안'(2026-12-04 공청회, 연내 확정 고시 목표 — 국토교통부 2026-12-02 보도자료). 사업 목록 = 한국교통연구원 발표 화면(철도경제 보도). 확정 고시 전이라 '안'
-  'gtx-d': { year: 2035, stage: '정부 계획(구상)', checked: '2026-12-05', basis: '제5차 국가철도망 계획 안(2026-12-04 공청회) 신규 사업에 GTX-D 포함 — 확정 고시 전. 1단계 2035년 개통 목표는 정부 2기 GTX 구상(2024-01-25 민생토론회, 국토교통부 원문 "1단계 구간은 ’35년 개통 목표" — 목표이며 확정 아님), 노선·역 확정 전', url: 'https://www.redaily.co.kr/news/articleView.html?idxno=18411' },
-  'gtx-e': { year: 2035, stage: '정부 계획(구상)', checked: '2026-12-05', basis: '제5차 국가철도망 계획 안(2026-12-04 공청회) 신규 사업에 GTX-E 포함 — 확정 고시 전. 2035년 개통 목표는 정부 2기 GTX 구상(2024-01-25 민생토론회), 노선·역 확정 전', url: 'https://www.redaily.co.kr/news/articleView.html?idxno=18411' },
-  'gtx-f': { year: 2035, stage: '정부 계획(구상)', checked: '2026-12-05', basis: '제5차 국가철도망 계획 안(2026-12-04 공청회) 신규 사업에 GTX-F 포함 — 확정 고시 전. 1단계(교산~왕숙2) 2035년 목표는 정부 2기 GTX 구상(2024-01-25 민생토론회), 노선·역 확정 전', url: 'https://www.redaily.co.kr/news/articleView.html?idxno=18411' },
+  'gtx-d': { year: 2035, stage: '정부 계획(구상)', plan5: '5차 계획안', checked: '2026-12-05', basis: '제5차 국가철도망 계획 안(2026-12-04 공청회) 신규 사업에 GTX-D 포함 — 확정 고시 전. 1단계 2035년 개통 목표는 정부 2기 GTX 구상(2024-01-25 민생토론회, 국토교통부 원문 "1단계 구간은 ’35년 개통 목표" — 목표이며 확정 아님), 노선·역 확정 전', url: 'https://www.redaily.co.kr/news/articleView.html?idxno=18411' },
+  'gtx-e': { year: 2035, stage: '정부 계획(구상)', plan5: '5차 계획안', checked: '2026-12-05', basis: '제5차 국가철도망 계획 안(2026-12-04 공청회) 신규 사업에 GTX-E 포함 — 확정 고시 전. 2035년 개통 목표는 정부 2기 GTX 구상(2024-01-25 민생토론회), 노선·역 확정 전', url: 'https://www.redaily.co.kr/news/articleView.html?idxno=18411' },
+  'gtx-f': { year: 2035, stage: '정부 계획(구상)', plan5: '5차 계획안', checked: '2026-12-05', basis: '제5차 국가철도망 계획 안(2026-12-04 공청회) 신규 사업에 GTX-F 포함 — 확정 고시 전. 1단계(교산~왕숙2) 2035년 목표는 정부 2기 GTX 구상(2024-01-25 민생토론회), 노선·역 확정 전', url: 'https://www.redaily.co.kr/news/articleView.html?idxno=18411' },
   // G·H: 5차 안 '추가 검토' 표에 경기도 안과 양 끝이 같은 사업이 다른 이름으로 들어 있음 (G = 숭의~송우, H = 위례~문산). 추가 검토 = 계획 반영이 아님
-  'gtx-g': { year: null, stage: '지자체 제안', checked: '2026-12-05', basis: '경기도 GTX 플러스 노선안(2024-04-01). 제5차 국가철도망 계획 안(2026-12-04 공청회)에서는 같은 양 끝(숭의~송우)의 「숭의송우선」이 \'추가 검토\' 사업 — 계획 반영 아님', url: 'https://www.redaily.co.kr/news/articleView.html?idxno=18411' },
-  'gtx-h': { year: null, stage: '지자체 제안', checked: '2026-12-05', basis: '경기도 GTX 플러스 노선안(2024-04-01). 제5차 국가철도망 계획 안(2026-12-04 공청회)에서는 같은 양 끝(위례~문산)의 「위례문산선」이 \'추가 검토\' 사업 — 계획 반영 아님', url: 'https://www.redaily.co.kr/news/articleView.html?idxno=18411' },
+  'gtx-g': { year: null, stage: '지자체 제안', plan5: '5차 추가 검토', checked: '2026-12-05', basis: '경기도 GTX 플러스 노선안(2024-04-01). 제5차 국가철도망 계획 안(2026-12-04 공청회)에서는 같은 양 끝(숭의~송우)의 「숭의송우선」이 \'추가 검토\' 사업 — 계획 반영 아님', url: 'https://www.redaily.co.kr/news/articleView.html?idxno=18411' },
+  'gtx-h': { year: null, stage: '지자체 제안', plan5: '5차 추가 검토', checked: '2026-12-05', basis: '경기도 GTX 플러스 노선안(2024-04-01). 제5차 국가철도망 계획 안(2026-12-04 공청회)에서는 같은 양 끝(위례~문산)의 「위례문산선」이 \'추가 검토\' 사업 — 계획 반영 아님', url: 'https://www.redaily.co.kr/news/articleView.html?idxno=18411' },
   'dongbuk-line': { year: 2027, stage: '공사 중', basis: '서울시: 2027년 11월 개통 목표, 공정률 76.4% (2026-09 시의회 현장 방문)', url: 'https://m.go.seoul.co.kr/news/2026/09/07/20260907500208' },
   'dongbu-line': { year: null, stage: '검토 중', basis: '서울시 제3차 도시철도망 구축계획(2026-06)에 안 들어감 — 사업 타당성 검토 뒤 계획 변경으로 추진 예정', url: 'https://www.nocutnews.co.kr/news/6531171' },
   // 수도권 공사 중 노선 (2026-12-04 추가 — 국가철도공단 착공·개통일 표·사업 현황(26.9 공정률), 서울시·경기도·인천시 발표 대조)
@@ -69,6 +70,8 @@ for (const f of doc.features) {
   if (!('year' in x)) { missing.push(p.id + '(year)'); continue; }
   const want = { open_year: x.year, plan_stage: x.stage, plan_basis: x.basis, plan_url: x.url, plan_checked: x.checked || CHECKED };
   if (x.opened) want.opened = x.opened;
+  // v351 5차 배지(회장 결정 12-05): 제5차 국가철도망 계획 '안' 안에서의 자리 — '5차 계획안' / '5차 추가 검토'. 없으면 칸을 지운다
+  if (x.plan5) want.plan5 = x.plan5; else if ('plan5' in p) { delete p.plan5; n++; }
   for (const [k, v] of Object.entries(want)) if (p[k] !== v) { p[k] = v; n++; }
 }
 if (missing.length) { console.error('근거 없는 개통 전 노선:', missing.join(', ')); process.exit(1); }

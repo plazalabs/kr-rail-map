@@ -130,7 +130,8 @@
         statusLabel: LineStatus.word(p.status),
         opening: oy,                 // {year, month} | null
         openingText: fmtYear(oy),
-        km: lineLengthKm(f),
+        // v351: 선이 개략선이면 그린 길이가 실제와 다르다 — 공식 연장(km_official)이 있으면 그것 (우이신설 방학 연장 3.0 → 3.94km)
+        km: typeof p.km_official === 'number' ? p.km_official : lineLengthKm(f),
         stations: sc,                // null이면 표시 생략
         note: p.note || ''
       };

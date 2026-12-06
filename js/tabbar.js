@@ -99,7 +99,12 @@
       setMore(false);
       if (global.UI && global.UI.openDrawer) global.UI.openDrawer();
       var inp = $('search');
-      if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }
+      if (inp) {
+        try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
+        // v351: 위 막대는 비어 보이는데 서랍 검색창엔 옛 검색어가 남아 이어 쳐졌다('방학 연장SRT', v349 로컬 검사)
+        // → 옛 글자를 전체 선택해 두어 바로 덮어 쓰게 (주소창처럼)
+        if (inp.value) { try { inp.select(); } catch (e) { /* 무시 */ } }
+      }
     });
     var gb = $('guide-btn');
     if (gb) gb.addEventListener('click', function () { if (global.Guide) global.Guide.show(true); });

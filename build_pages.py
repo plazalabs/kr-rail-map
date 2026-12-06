@@ -45,12 +45,53 @@ def length_km(geom):
     return sum(sum(hav(p[i], p[i + 1]) for i in range(len(p) - 1)) for p in parts(geom))
 
 
-def order_stations(geom, sts, lat0):
+def chain_parts(ps, kx, ky, join_km=1.5):
+    """v351: 선 조각들을 끝점끼리 이어 한 줄(들)로. 가장 긴 조각에서 시작해 양 끝에 가장 가까운 조각을 붙인다.
+    못 붙는 조각(갈래)은 뒤에 따로 둔다. 예전엔 파일 속 조각 순서대로 거리를 쌓아 순서가 꼬였다(9호선 개화 38번 등)."""
+    P = lambda c: (c[0] * kx, c[1] * ky)
+    left = [list(p) for p in ps]
+    def plen(p):
+        return sum(math.hypot(P(p[i + 1])[0] - P(p[i])[0], P(p[i + 1])[1] - P(p[i])[1]) for i in range(len(p) - 1))
+    out = []
+    while left:
+        left.sort(key=plen, reverse=True)
+        chain = left.pop(0)
+        grown = True
+        while grown and left:
+            grown = False
+            best = None
+            for i, q in enumerate(left):
+                for end in ("head", "tail"):
+                    e = P(chain[0] if end == "head" else chain[-1])
+                    for rev in (False, True):
+                        qq = q[::-1] if rev else q
+                        # tail 에는 qq[0] 이, head 에는 qq[-1] 이 닿아야 한다
+                        c = P(qq[0] if end == "tail" else qq[-1])
+                        d = math.hypot(e[0] - c[0], e[1] - c[1])
+                        if best is None or d < best[0]:
+                            best = (d, i, end, qq)
+            if best and best[0] <= join_km:
+                _, i, end, qq = best
+                left.pop(i)
+                chain = chain + qq if end == "tail" else qq + chain
+                grown = True
+        out.append(chain)
+    # 본선 = 이어 붙인 줄 중 가장 긴 줄 (갈래가 본선 '중간'에 T 자로 붙으면 첫 줄이 본선이 아닐 수 있다 — 1호선·경의중앙선)
+    out.sort(key=plen, reverse=True)
+    for i in range(1, len(out)):  # 갈래는 앞 줄들에 붙은 쪽 끝부터 (5호선 마천 갈래가 마천부터 나오던 것)
+        pts = [P(c) for ch in out[:i] for c in ch]
+        near = lambda c: min(math.hypot(P(c)[0] - q[0], P(c)[1] - q[1]) for q in pts)
+        if near(out[i][-1]) < near(out[i][0]):
+            out[i] = out[i][::-1]
+    return out
+
+
+def order_stations(geom, sts, lat0, stops=None, info=None):
     kx = 111.32 * math.cos(math.radians(lat0))
     ky = 110.57
-    # 선형을 평면으로
     segs, acc = [], 0.0
-    for part in parts(geom):
+    main_len = None
+    for part in chain_parts(parts(geom), kx, ky):
         prev = None
         for c in part:
             p = (c[0] * kx, c[1] * ky)
@@ -58,6 +99,9 @@ def order_stations(geom, sts, lat0):
                 segs.append((prev, p, acc))
                 acc += math.hypot(p[0] - prev[0], p[1] - prev[1])
             prev = p
+        if main_len is None:
+            main_len = acc
+        acc += 100000.0  # 이어지지 않는 갈래는 본선 뒤로 (줄마다 10만 km 칸 — 아래 d // 100000 이 줄 번호)
     out = []
     for s in sts:
         c = s["geometry"]["coordinates"]
@@ -73,7 +117,33 @@ def order_stations(geom, sts, lat0):
                 best = (d, base + t * math.sqrt(l2))
         out.append((best[1], s))
     out.sort(key=lambda x: x[0])
-    return [s for _, s in out]
+    res = [s for _, s in out]
+    # 소개 글 '○○부터 ○○까지' 의 끝 역은 본선 끝 (5호선이 갈래 끝 '마천까지'로 나오던 것)
+    if info is not None:
+        on_main = [s for d, s in out if main_len is not None and d <= main_len + 1e-9]
+        # 갈래 역이 많으면(25% 이상) 본선이 '주 노선'이라 하기 어렵다 → 역이 가장 많은 갈래의 끝
+        # (경의중앙선 '행신까지' → '도라산까지', 1호선이 셔틀 갈래 '광명까지'로 끝나지 않게)
+        if on_main and len(on_main) >= 0.75 * len(out):
+            info["main_last"] = on_main[-1]
+        else:
+            groups = {}
+            for d, st in out:
+                if main_len is not None and d > main_len + 1e-9:
+                    groups.setdefault(int(d // 100000), []).append(st)
+            info["main_last"] = max(groups.values(), key=len)[-1] if groups else None
+    # 정차역 순서(stops)가 있으면 그것이 정답 — 거리 순서는 stops 에 없는 역에만 쓴다
+    if stops:
+        flat = []  # 갈래가 있으면 [[본선…], [갈래…]] — 차례로 펴고 겹치는 역은 처음 것만
+        for x in stops:
+            for n in ([x] if isinstance(x, str) else x):
+                if n not in flat:
+                    flat.append(n)
+        rank = {n: i for i, n in enumerate(flat)}
+        named = [s for s in res if s["properties"]["name_ko"] in rank]
+        named.sort(key=lambda s: rank[s["properties"]["name_ko"]])
+        rest = [s for s in res if s["properties"]["name_ko"] not in rank]
+        res = named + rest
+    return res
 
 
 STYLE = """
@@ -109,7 +179,7 @@ border:1px solid var(--border);border-radius:8px;padding:7px 11px}
 .cta{display:inline-flex;align-items:center;gap:8px;margin:34px 0 0;background:var(--accent);color:#fff;
 text-decoration:none;font-weight:600;font-size:15px;padding:13px 22px;border-radius:11px}
 .cta:hover{filter:brightness(1.07)}
-.plan{margin:14px 0 0;padding:12px 14px;border:1px solid var(--border);border-left:4px solid #d97706;border-radius:10px;font-size:14px;line-height:1.6}.plan span{font-size:12px;color:var(--muted)}
+.plan{margin:14px 0 0;padding:12px 14px;border:1px solid var(--border);border-left:4px solid #d97706;border-radius:10px;font-size:14px;line-height:1.6}.plan span{font-size:12px;color:var(--muted)}.plan .p5{display:inline-block;margin-left:6px;padding:0 8px;border:1px solid var(--border);border-radius:999px;font-size:12px;font-weight:600;color:var(--text2);background:var(--surface)}
 .note{margin-top:34px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
 @media(max-width:560px){h1{font-size:23px}.stats li{padding:8px 11px}}
 """
@@ -142,7 +212,8 @@ def main():
 
         km = length_km(f["geometry"])
         lat0 = sum(s["geometry"]["coordinates"][1] for s in mine) / len(mine)
-        ordered = order_stations(f["geometry"], mine, lat0)
+        oinfo = {}
+        ordered = order_stations(f["geometry"], mine, lat0, p.get("stops"), oinfo)
         seen, seq = set(), []
         for s in ordered:
             nm = s["properties"]["name_ko"]
@@ -158,10 +229,15 @@ def main():
         status = {"open": "운행 중", "construction": "공사 중",
                   "planned": "계획 중", "proposed": "계획 중"}.get(p.get("status"), "운행 중")
         first, last = seq[0]["properties"]["name_ko"], seq[-1]["properties"]["name_ko"]
+        if not p.get("stops") and oinfo.get("main_last") is not None:
+            last = oinfo["main_last"]["properties"]["name_ko"]
         # H3 (2026-11-14): 개통 전 노선은 사업 단계·근거·출처·확인일을 숫자보다 먼저 보여 준다 (data/plan_status.js)
         plan_html = ""
         if p.get("status") != "open" and p.get("plan_stage"):
-            plan_html = ('<div class="plan"><b>' + esc(p["plan_stage"]) + '</b> · 개통: ' + esc(p.get("opened") or "미정") +
+            plan_html = ('<div class="plan"><b>' + esc(p["plan_stage"]) + '</b>' +
+                         # v351 5차 배지: 제5차 국가철도망 계획 안(2026-12-04 공청회, 확정 고시 전)에서의 자리
+                         (' <span class="p5">' + esc(p["plan5"]) + '</span>' if p.get("plan5") else '') +
+                         ' · 개통: ' + esc(p.get("opened") or "미정") +
                          '<br>근거: ' + esc(p.get("plan_basis") or "") +
                          (' · <a href="' + esc(p["plan_url"]) + '" rel="noopener" target="_blank">출처</a>' if p.get("plan_url") else "") +
                          '<br><span>마지막 확인 ' + esc(p.get("plan_checked") or "") + ' · 계획은 바뀔 수 있습니다. 앱의 연도별 순위는 &lsquo;그해까지 개통한다고 가정&rsquo;한 값입니다.</span></div>')

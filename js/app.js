@@ -876,7 +876,9 @@ function showLineFocusCard(f) {
     title.className = 'lfc-title';
     const badge = document.createElement('span');
     badge.className = 'lfc-status';
-    titleWrap.append(sw, title, badge);
+    const plan5 = document.createElement('span');   // v351: 5차 배지
+    plan5.className = 'lfc-status lfc-plan5';
+    titleWrap.append(sw, title, badge, plan5);
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'lfc-close';
@@ -897,9 +899,9 @@ function showLineFocusCard(f) {
     body.append(openedEl, noteEl);
 
     card.append(head, body);
-    card.__els = { sw, title, badge, openedEl, noteEl, body };
+    card.__els = { sw, title, badge, plan5, openedEl, noteEl, body };
   }
-  const { sw, title, badge, openedEl, noteEl, body } = card.__els;
+  const { sw, title, badge, plan5, openedEl, noteEl, body } = card.__els;
   sw.style.background = p.color || '#888888';
   title.textContent = LineStatus.name(p.id, p.name_ko);
   const st = p.status || 'open';
@@ -910,6 +912,10 @@ function showLineFocusCard(f) {
     badge.textContent = '';
     badge.hidden = true;
   }
+  // v351: 제5차 국가철도망 계획 안(2026-12-04 공청회, 확정 고시 전)에서의 자리 — data/plan_status.js plan5
+  plan5.textContent = p.plan5 || '';
+  plan5.hidden = !p.plan5;
+  plan5.title = p.plan5 ? '제5차 국가철도망 구축계획 안(2026-12-04 공청회) 기준 — 확정 고시 전' : '';
   const openedTxt = p.opened ? String(p.opened).trim() : '';
   if (openedTxt) {
     openedEl.textContent = `개통: ${openedTxt}`;

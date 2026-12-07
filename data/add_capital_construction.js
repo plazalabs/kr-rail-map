@@ -116,8 +116,9 @@ const DEF = [
     id: 'ui-sinseol-bangak', name_ko: '우이신설선 방학 연장', name_en: 'Ui–Sinseol Line Banghak Extension',
     color: colorOf('ui-sinseol-line'), category: 'metro', operator: '서울시',
     stops: ['st-9459739626', 'st-355172784'],
-    missing: ['방학 연장 신설역 2곳(가칭)'],
-    note: '솔밭공원~방학 3.94km · 정거장 3곳(방학 포함, 1호선 환승)',
+    missing: ['방학 연장 중간 신설역 2곳(가칭)'],
+    note: '솔밭공원~방학 3.94km · 신설 정거장 3곳(중간 신설 2 + 방학 1호선 환승 1, 기존 솔밭공원 포함 4역 구간) · 지도엔 기존 솔밭공원·방학 2역 표시',
+    stations_label: '신설 3곳(지도 2역)',
   },
   {
     id: 'incheon-ktx-link', name_ko: '인천발 KTX 직결', name_en: 'Incheon KTX Direct Connection',
@@ -206,7 +207,8 @@ for (const d of DEF) {
       status: 'construction', variants: parts.length, note: d.note + miss, opened: planOpened(d.id), operator: d.operator,
       stops: br.length >= 2 ? [main.map(f => f.properties.name_ko), br.map(f => f.properties.name_ko)] : (d.segmentedStops ? [main.map(f => f.properties.name_ko)] : main.map(f => f.properties.name_ko)), stops_source: '공식 발표(가칭) · 좌표 OpenStreetMap(ODbL)',
       provisional: true, plan_source: '국가·지자체 계획 발표', coord_source: 'osm', coord_method: 'own-align',
-      ...(d.km_official ? { km_official: d.km_official } : {}) },
+      ...(d.km_official ? { km_official: d.km_official } : {}),
+      ...(d.stations_label ? { stations_label: d.stations_label } : {}) },
     geometry: parts.length === 1 ? { type: 'LineString', coordinates: parts[0] } : { type: 'MultiLineString', coordinates: parts } });
   const cnt = new Set([...main, ...br].map(f => f.properties.id)).size;
   // 증빙은 지도에 찍은 역만 센다 (unconfirmed 는 그 노선에 실제 있는 역 이름만 — tests/membership.test.js).

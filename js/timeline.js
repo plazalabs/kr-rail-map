@@ -133,6 +133,7 @@
         // v351: 선이 개략선이면 그린 길이가 실제와 다르다 — 공식 연장(km_official)이 있으면 그것 (우이신설 방학 연장 3.0 → 3.94km)
         km: LineStatus.lengthKm(p, lineLengthKm(f)),
         stations: sc,                // null이면 표시 생략
+        stationsLabel: LineStatus.stationLabel ? LineStatus.stationLabel(p, sc) : (sc != null ? sc + '역' : ''),
         note: p.note || ''
       };
     });
@@ -209,7 +210,8 @@
 
   function itemHtml(e) {
     var meta = [];
-    if (e.stations != null) meta.push(e.stations + '역');
+    if (e.stationsLabel) meta.push(e.stationsLabel);
+    else if (e.stations != null) meta.push(e.stations + '역');
     meta.push(e.km.toFixed(1) + 'km');
     return '<div class="rt-item" data-line-id="' + escapeHtml(e.id) + '" title="클릭하면 지도에서 강조">' +
       '<span class="rt-dot" style="background:' + escapeHtml(e.color) + '"></span>' +

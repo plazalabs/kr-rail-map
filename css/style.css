@@ -925,6 +925,12 @@ body[data-theme="hospital"] .layer-opt .sa-approx { color: #526c6b; }
   .dg-bar button { white-space: nowrap; }
   .dg-bar select { max-width: 30vw; }
   .dg-bar .dg-hint { display: none; }
+  .dg-bar .dg-hint.dg-hint-fallback {
+    display: block; flex: 1 0 100%; order: 10; min-width: 0;
+    padding-top: 6px; border-top: 1px solid var(--border);
+    color: var(--text-2); line-height: 1.45;
+    white-space: normal; word-break: keep-all;
+  }
   .dg-bar .dg-title { font-size: var(--fs-sm); }
   .dg-bar button { padding: 6px 9px; font-size: var(--fs-xs); }
   .dg-legend { padding: 6px 10px; font-size: var(--fs-xs); }

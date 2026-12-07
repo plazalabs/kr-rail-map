@@ -650,9 +650,11 @@ const DiagramMode = (() => {
         scroll.appendChild(canvas);
         viewW = out.W; viewH = out.H;
         // 역 수는 쓰지 않는다 — 노선도의 점은 환승역을 하나로 합친 그림 점이라 역 수(역 id 개수)와 다르다
-        bar.querySelector('.dg-hint').textContent = out.fallback
+        const hintEl = bar.querySelector('.dg-hint');
+        hintEl.textContent = out.fallback
           ? '고른 노선은 개통 전이라 노선도에 없어요 — 운행 중 노선 ' + out.lineCount + '개를 그렸습니다'
           : '노선 ' + out.lineCount + '개를 그렸습니다';
+        hintEl.classList.toggle('dg-hint-fallback', !!out.fallback);
         // 만든 시간(ms)은 사용자에게 뜻이 없다 — 개발 확인용으로 콘솔에만 (정반합 8차 A15, 2026-11-15)
         try { if (/[?&]dev=1/.test(location.search)) console.log('[노선도] ' + Math.round(performance.now() - t0) + 'ms'); } catch (e) { /* 무시 */ }
         centerOnCore();
@@ -855,15 +857,26 @@ const DiagramMode = (() => {
     });
   }
 
-  /* 노선도가 상단(데스크톱)·하단(모바일) 툴바를 덮지 않게 툴바 줄을 비워 둔다.
-     툴바는 .dg-on 동안 오버레이 위로 올라간다(css) — 드롭다운 메뉴도 노선도 위에 뜬다. */
+  /* 노선도가 상단(데스크톱) 툴바·하단(모바일) 탭바를 덮지 않게 그 줄만 비워 둔다.
+     모바일(≤980px)은 '더보기' 시트(#toolbar)가 잠깐 떠 있다 닫히므로 탭바(#tabbar) 위까지 꽉 채워
+     아래 지도 카드·저작권 줄이 비치지 않게 한다. 툴바는 .dg-on 동안 오버레이 위로 올라간다(css). */
   function placeOverlay() {
     if (!overlay) return;
     const host = overlay.parentNode;
     const tb = document.getElementById('toolbar');
+    const tab = document.getElementById('tabbar');
     overlay.style.top = ''; overlay.style.bottom = '';
-    if (!host || !tb) return;
-    const hr = host.getBoundingClientRect(), tr = tb.getBoundingClientRect();
+    if (!host) return;
+    const hr = host.getBoundingClientRect();
+    if (tab) {
+      const tabr = tab.getBoundingClientRect();
+      if (tabr.width && tabr.height && tabr.top - hr.top >= hr.height / 2) {
+        overlay.style.bottom = Math.max(0, Math.floor(hr.bottom - tabr.top)) + 'px';
+        return;
+      }
+    }
+    if (!tb) return;
+    const tr = tb.getBoundingClientRect();
     if (!tr.width || !tr.height) return;
     if (tr.top - hr.top < hr.height / 2) overlay.style.top = Math.max(0, Math.round(tr.bottom - hr.top + 8)) + 'px';
     else overlay.style.bottom = Math.max(0, Math.round(hr.bottom - tr.top)) + 'px';

@@ -777,7 +777,7 @@ function renderLineList() {
         const st = lineStats(p.id);
         const info = document.createElement('span');
         info.className = 'line-meta';
-        info.textContent = `${st.km.toFixed(1)}km · ${st.stations}역`;
+        info.textContent = `${st.km.toFixed(1)}km · ${LineStatus.stationLabel ? LineStatus.stationLabel(p, st.stations) : st.stations + '역'}`;
         // B5 (11-15): km 는 지도 선로를 잰 길이 — 공식 영업거리와 다를 수 있다(예: 대전1 지도 20.7 · 자료마다 22.6~22.74, 끝 역 너머 선로·재는 방식 차이)
         info.title = '지도에 그린 선로 길이(끝 역에서 끝 역까지) — 운영사 공식 영업거리와 조금 다를 수 있어요';
         label.append(cb, sw, document.createTextNode(LineStatus.name(p.id, p.name_ko)), info);
@@ -1258,7 +1258,7 @@ function lineHitRow(item, i) {
   const st = lineStats(p.id);
   const statusTxt = p.status && p.status !== 'open' ? `(${LineStatus.word(p.status)})` : '';
   const txt = document.createElement('span');
-  txt.textContent = `노선${statusTxt}` + (st.stations ? ` · ${st.stations}개 역` : '');
+  txt.textContent = `노선${statusTxt}` + (p.stations_label ? ` · ${p.stations_label}` : (st.stations ? ` · ${st.stations}개 역` : ''));
   meta.appendChild(txt);
   row.appendChild(meta);
 

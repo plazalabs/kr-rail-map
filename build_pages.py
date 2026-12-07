@@ -102,7 +102,8 @@ def order_stations(geom, sts, lat0, stops=None, info=None):
     ky = 110.57
     segs, acc = [], 0.0
     main_len = None
-    for part in chain_parts(parts(geom), kx, ky):
+    chained = chain_parts(parts(geom), kx, ky)
+    for part in chained:
         prev = None
         for c in part:
             p = (c[0] * kx, c[1] * ky)
@@ -113,6 +114,9 @@ def order_stations(geom, sts, lat0, stops=None, info=None):
         if main_len is None:
             main_len = acc
         acc += 100000.0  # 이어지지 않는 갈래는 본선 뒤로 (줄마다 10만 km 칸 — 아래 d // 100000 이 줄 번호)
+    if info is not None and chained and len(chained[0]) >= 3 and main_len is not None and main_len > 3.0:
+        a, b = chained[0][0], chained[0][-1]
+        info["is_loop"] = math.hypot((a[0] - b[0]) * kx, (a[1] - b[1]) * ky) <= 1.5
     out = []
     for s in sts:
         c = s["geometry"]["coordinates"]
@@ -217,6 +221,43 @@ def esc(s):
     return html.escape(str(s), quote=True)
 
 
+# 순환선·일부 순환(루프) 구간 노선은 '첫 역부터 끝 역까지' 대신 순환 성격을 적는다 (v353)
+LOOP_DESCS = {
+    "seoul-subway-line-2": "시청을 기점으로 도는 순환선과 성수·신정 지선으로 이루어진",
+    "seoul-subway-line-6": "응암 순환 구간(응암·역촌·불광·독바위·연신내·구산)을 돌아 신내까지 이어지는",
+    "daejeon-metro-line-2": "서대전·대전·정부청사·유성온천 등 대전 도심을 도는 순환",
+    "wolmi-sea-train": "인천역에서 출발해 월미공원·월미문화의거리·박물관을 도는 순환",
+    "gtx-f": "교산·의정부·대곡·김포공항·수원·복정 등 수도권 외곽을 도는 순환",
+    "gwangju-metro-line-2-inner-circle-line": "광주 도심을 도는 순환",
+}
+
+
+def josa_eun(name):
+    s = re.sub(r"[\s)\]\"'”’]+$", "", str(name or ""))
+    if not s:
+        return "은"
+    ch = s[-1]
+    code = ord(ch)
+    if 0xAC00 <= code <= 0xD7A3:
+        return "은" if (code - 0xAC00) % 28 else "는"
+    if ch in "013678lmnrLMNR":
+        return "은"
+    return "는"
+
+
+def line_desc(p, seq, first, last, km, cat, status, oinfo):
+    name = p["name_ko"]
+    lead = LOOP_DESCS.get(p["id"])
+    if not lead:
+        if oinfo.get("is_loop"):
+            lead = f"{first} 등을 도는 순환"
+        else:
+            lead = f"{first}부터 {last}까지 이어지는"
+    return (f"{name}{josa_eun(name)} {lead} {cat} 노선입니다. "
+            f"정차역 {len(seq)}곳, 노선 연장 {km:.1f}km, {status}. "
+            f"지도에서 노선과 역 위치를 확인하고 최단 경로·환승을 계산해 보세요.")
+
+
 def main():
     lines = json.load(open(os.path.join(HERE, "data", "lines.geojson"), encoding="utf-8"))
     stations = json.load(open(os.path.join(HERE, "data", "stations.geojson"), encoding="utf-8"))
@@ -274,9 +315,7 @@ def main():
         if p.get("status") == "open" and p.get("opened"):
             plan_html = '<p class="opened"><b>운행 중</b> · 개통: ' + esc(re.sub(r"\s*개통$", "", p["opened"])) + '</p>'
         title = f"{p['name_ko']} 노선도 · 역 {len(seq)}곳 · {km:.1f}km | 한국철도맵"
-        desc = (f"{p['name_ko']}은 {first}부터 {last}까지 이어지는 {cat} 노선입니다. "
-                f"정차역 {len(seq)}곳, 노선 연장 {km:.1f}km, {status}. "
-                f"지도에서 노선과 역 위치를 확인하고 최단 경로·환승을 계산해 보세요.")
+        desc = line_desc(p, seq, first, last, km, cat, status, oinfo)
 
         # 환승 노선
         rel, seen_rel = [], set()

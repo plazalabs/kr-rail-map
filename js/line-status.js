@@ -108,7 +108,13 @@
   function lengthKm(props, measured) {
     return props && typeof props.km_official === "number" ? props.km_official : measured;
   }
-  var api = { WORDS: WORDS, word: word, label: label, name: name, register: register, lengthKm: lengthKm };
+  /* v353: 노선 역 수 표기 한 곳 — 신설 정거장 수와 지도에 찍힌 역 수가 다른 노선(stations_label)은
+   * 구분 문구를 그대로 보여 준다 (우이신설 방학 연장: 신설 3곳(지도 2역)) */
+  function stationLabel(props, count) {
+    if (props && props.stations_label) return props.stations_label;
+    return count != null ? count + '역' : '';
+  }
+  var api = { WORDS: WORDS, word: word, label: label, name: name, register: register, lengthKm: lengthKm, stationLabel: stationLabel };
   if (typeof globalThis !== 'undefined') globalThis.LineStatus = api;
   if (typeof window !== 'undefined') window.LineStatus = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

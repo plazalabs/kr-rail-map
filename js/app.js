@@ -777,10 +777,14 @@ function renderLineList() {
         const st = lineStats(p.id);
         const info = document.createElement('span');
         info.className = 'line-meta';
-        info.textContent = `${st.km.toFixed(1)}km · ${LineStatus.stationLabel ? LineStatus.stationLabel(p, st.stations) : st.stations + '역'}`;
+        info.textContent = [`${st.km.toFixed(1)}km`, LineStatus.stationLabel(p, st.stations, { short: true })].filter(Boolean).join(' · ');
         // B5 (11-15): km 는 지도 선로를 잰 길이 — 공식 영업거리와 다를 수 있다(예: 대전1 지도 20.7 · 자료마다 22.6~22.74, 끝 역 너머 선로·재는 방식 차이)
         info.title = '지도에 그린 선로 길이(끝 역에서 끝 역까지) — 운영사 공식 영업거리와 조금 다를 수 있어요';
-        label.append(cb, sw, document.createTextNode(LineStatus.name(p.id, p.name_ko)), info);
+        // v355: 이름을 칸(span)으로 — 낱말 단위로만 접히고, 설명이 길면 설명이 둘째 줄로 내려간다 (v354 로컬: 대전2 이름 세로 깨짐)
+        const nm = document.createElement('span');
+        nm.className = 'line-name';
+        nm.textContent = LineStatus.name(p.id, p.name_ko);
+        label.append(cb, sw, nm, info);
         if (p.note) label.title = p.note;
         if (p.status !== 'open') label.title = (label.title ? label.title + ' / ' : '') +
           LineStatus.word(p.status);
@@ -907,16 +911,18 @@ function showLineFocusCard(f) {
 
     const body = document.createElement('div');
     body.className = 'lfc-body';
+    const metaEl = document.createElement('div');
+    metaEl.className = 'lfc-meta';
     const openedEl = document.createElement('div');
     openedEl.className = 'lfc-opened';
     const noteEl = document.createElement('p');
     noteEl.className = 'lfc-note';
-    body.append(openedEl, noteEl);
+    body.append(metaEl, openedEl, noteEl);
 
     card.append(head, body);
-    card.__els = { sw, title, badge, plan5, openedEl, noteEl, body };
+    card.__els = { sw, title, badge, plan5, metaEl, openedEl, noteEl, body };
   }
-  const { sw, title, badge, plan5, openedEl, noteEl, body } = card.__els;
+  const { sw, title, badge, plan5, metaEl, openedEl, noteEl, body } = card.__els;
   sw.style.background = p.color || '#888888';
   title.textContent = LineStatus.name(p.id, p.name_ko);
   const st = p.status || 'open';
@@ -931,6 +937,16 @@ function showLineFocusCard(f) {
   plan5.textContent = p.plan5 || '';
   plan5.hidden = !p.plan5;
   plan5.title = p.plan5 ? '제5차 국가철도망 구축계획 안(2026-12-04 공청회) 기준 — 확정 고시 전' : '';
+  const lStats = lineStats(p.id);
+  const showMeta = !!(p.stations_label || (typeof p.stations_total === 'number' && p.stations_total > lStats.stations));
+  const metaTxt = showMeta ? `${lStats.km.toFixed(1)}km · ${LineStatus.stationLabel(p, lStats.stations)}` : '';
+  if (metaTxt) {
+    metaEl.textContent = metaTxt;
+    metaEl.hidden = false;
+  } else {
+    metaEl.textContent = '';
+    metaEl.hidden = true;
+  }
   const openedTxt = p.opened ? String(p.opened).trim() : '';
   if (openedTxt) {
     openedEl.textContent = `개통: ${openedTxt}`;
@@ -939,7 +955,8 @@ function showLineFocusCard(f) {
     openedEl.textContent = '';
     openedEl.hidden = true;
   }
-  const noteTxt = p.note ? String(p.note).trim() : '';
+  // v355: card_note = 카드에만 붙이는 말(우이신설 방학 '지도에는 2역 표시') — 타임라인은 note 만 쓴다
+  const noteTxt = [p.note, p.card_note].map(x => (x ? String(x).trim() : '')).filter(Boolean).join(' · ');
   if (noteTxt) {
     noteEl.textContent = noteTxt;
     noteEl.hidden = false;
@@ -947,7 +964,7 @@ function showLineFocusCard(f) {
     noteEl.textContent = '';
     noteEl.hidden = true;
   }
-  body.hidden = !openedTxt && !noteTxt;
+  body.hidden = !metaTxt && !openedTxt && !noteTxt;
   body.scrollTop = 0;
   card.hidden = false;
 }
@@ -1065,9 +1082,8 @@ function searchLines(raw) {
     if (score > 0) hits.push({ feature: f, score });
   }
   if (!hits.length) return [];
-  const exactName = hits.filter(h => h.score === 1000);
-  const exactAlias = !exactName.length ? hits.filter(h => h.score === 950) : [];
-  const pool = exactName.length ? exactName : (exactAlias.length ? exactAlias : hits);
+  const exactOrPrefix = hits.filter(h => h.score >= 850);
+  const pool = exactOrPrefix.length ? exactOrPrefix : hits;
   pool.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
     const ma = metroIds.has(a.feature.properties.id) ? 1 : 0;
@@ -1078,7 +1094,7 @@ function searchLines(raw) {
     if (ob !== oa) return ob - oa;
     return KO_NUM_COLLATOR.compare(a.feature.properties.name_ko || '', b.feature.properties.name_ko || '');
   });
-  return pool.slice(0, 3).map(h => ({ __line: true, feature: h.feature }));
+  return pool.slice(0, 5).map(h => ({ __line: true, feature: h.feature }));
 }
 
 /* 검색 팔레트 — 역뿐 아니라 기능도 찾는다 (뮤즈 TASK 1, 2026-11-13)
@@ -1258,7 +1274,8 @@ function lineHitRow(item, i) {
   const st = lineStats(p.id);
   const statusTxt = p.status && p.status !== 'open' ? `(${LineStatus.word(p.status)})` : '';
   const txt = document.createElement('span');
-  txt.textContent = `노선${statusTxt}` + (p.stations_label ? ` · ${p.stations_label}` : (st.stations ? ` · ${st.stations}개 역` : ''));
+  const special = p.stations_label || (typeof p.stations_total === 'number' && p.stations_total > st.stations);
+  txt.textContent = `노선${statusTxt}` + (special ? ` · ${LineStatus.stationLabel(p, st.stations)}` : (st.stations ? ` · ${st.stations}개 역` : (st.stations === 0 && p.status && p.status !== 'open' ? ` · ${LineStatus.NO_STATIONS}` : '')));
   meta.appendChild(txt);
   row.appendChild(meta);
 
@@ -1370,8 +1387,12 @@ function renderSearch(raw) {
     const p = h.feature.properties;
     return lineNorm(LineStatus.name(p.id, p.name_ko)) === qn || lineAliases(p).includes(qn);
   };
-  found.push(...lineHits.filter(h => !lineExact(h)));
-  found.unshift(...acts, ...lineHits.filter(lineExact));
+  if (lineHits.some(lineExact)) {
+    found.unshift(...acts, ...lineHits);
+  } else {
+    found.push(...lineHits);
+    found.unshift(...acts);
+  }
 
   if (!found.length) {
     searchHits = [];

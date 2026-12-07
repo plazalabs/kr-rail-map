@@ -108,13 +108,21 @@
   function lengthKm(props, measured) {
     return props && typeof props.km_official === "number" ? props.km_official : measured;
   }
-  /* v353: 노선 역 수 표기 한 곳 — 신설 정거장 수와 지도에 찍힌 역 수가 다른 노선(stations_label)은
-   * 구분 문구를 그대로 보여 준다 (우이신설 방학 연장: 신설 3곳(지도 2역)) */
-  function stationLabel(props, count) {
+  /* 노선 역 수 표기 한 곳 — stations_label 우선, 다음은 stations_total > 지도 역 수일 때 주요역·전체 정거장 병기 */
+  /* v355: opts.short = 사이드바 노선 줄(좁은 칸) — '정거장 45개소'만. '주요역 ○곳 표시'는 카드·노선 페이지에만 (v354 로컬: 이름이 세로로 깨짐)
+   * v355: 지도에 역을 하나도 안 찍은 공사·계획 노선은 '0역' 대신 '정거장 위치 확인 중' (7호선 옥정~포천) */
+  function stationLabel(props, count, opts) {
     if (props && props.stations_label) return props.stations_label;
+    if (props && typeof props.stations_total === 'number' && count != null && props.stations_total > count) {
+      if (opts && opts.short) return '정거장 ' + props.stations_total + '개소';
+      return '주요역 ' + count + '곳 표시 · 전체 정거장 ' + props.stations_total + '개소';
+    }
+    // 운행 중인 0역 줄(차량기지선·삼각선)은 역 수를 안 붙인다('' — 부르는 쪽이 길이만 씀)
+    if (count === 0) return (props && props.status && props.status !== 'open') ? NO_STATIONS : '';
     return count != null ? count + '역' : '';
   }
-  var api = { WORDS: WORDS, word: word, label: label, name: name, register: register, lengthKm: lengthKm, stationLabel: stationLabel };
+  var NO_STATIONS = '정거장 위치 확인 중';
+  var api = { WORDS: WORDS, word: word, label: label, name: name, register: register, lengthKm: lengthKm, stationLabel: stationLabel, NO_STATIONS: NO_STATIONS };
   if (typeof globalThis !== 'undefined') globalThis.LineStatus = api;
   if (typeof window !== 'undefined') window.LineStatus = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

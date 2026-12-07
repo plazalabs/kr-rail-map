@@ -47,52 +47,95 @@ const PLAN = {
   'okjeong-pocheon-line': { year: 2030, stage: '공사 중', checked: '2026-12-04', basis: '경기도: 2025-03 착공, 전 구간 사업계획 승인, 2030년 개통 목표', url: 'https://gnews.gg.go.kr/briefing/brief_gongbo_view.do?BS_CODE=s017&number=66542', opened: '2030년 목표' },
   'wirye-line': { year: 2027, stage: '공사 중', checked: '2026-12-04', basis: '서울시 2026-10-28: 공정률 97%, 교통시설안전진단 2027-03까지 → 2027 상반기 중 개통 일정 발표 (2026-12 개통 무산)', url: 'https://biz.sbs.co.kr/amp/article/20000342611', opened: '2027년 (서울시 상반기 중 일정 발표 예정)' },
   // 수도권 공사 중 남은 4노선 (2026-12-05 추가)
-  'ui-sinseol-bangak': { year: 2032, stage: '공사 중', checked: '2026-12-05', basis: '서울시: 솔밭공원~방학 3.94km(신설 정거장 3곳: 중간 신설 2 + 방학 1호선 환승 1) — 본공사 착공 지연으로 2032년 개통 목표', url: 'https://mediahub.seoul.go.kr/archives/2016301', opened: '2032년 목표 (본공사 착공 지연)' },
+  'ui-sinseol-bangak': {
+    year: 2032, stage: '공사 중', checked: '2026-12-08',
+    basis: '서울시: 솔밭공원~방학 3.94km · 신설 3곳(위치 확정 1곳) · 2025년 11월 기공식 · 본공사 착공 2026년 10월 목표에서 늦어짐(지하안전영향평가 협의) · 2032년 개통 목표',
+    url: 'https://mediahub.seoul.go.kr/archives/2016301',
+    urls: [
+      { label: '기공식', url: 'https://mediahub.seoul.go.kr/archives/2016301' },
+      // v355: 9월 기사는 지연 '우려' 단계 → 실제 10월→11월→연내로 미뤄진 근거(2026-11 행정사무감사)로 바꿈
+      { label: '착공 지연', url: 'https://go.seoul.co.kr/news/newsView.php?id=20261109500331' },
+    ],
+    opened: '2032년 목표 (본공사 착공 지연)',
+  },
   'incheon-ktx-link': { year: 2026, stage: '공사 중', checked: '2026-12-05', basis: '국가철도공단: 송도~초지~어천(수인선) + 어천~경부고속선 연결선 3.19km, 종합시운전 중 — 2026년 12월 말 개통 목표', url: 'https://www.sidae.com/article/2026091608541171107', opened: '2026년 12월 말 목표 (국가철도공단, 종합시운전 중)' },
   'suwon-ktx-link': { year: 2027, stage: '공사 중', checked: '2026-12-05', basis: '수원시: 서정리~평택지제 연결선 L=9.99km, 수원역·평택지제역 정차 — 공단 사업기간 2016~2027, 2027년 개통 예정', url: 'https://www.suwon.go.kr/sw-www/deptHome/dep_traffic/traffic01/traffic01_03.jsp', opened: '2027년 개통 예정 (공단 사업기간 2016~2027)' },
   'yeoju-wonju-line': { year: 2029, stage: '공사 중', checked: '2026-12-05', basis: '국가철도공단 표: 2023-12-26 착공, 사업기간 2014~2029 (여주~서원주 약 22km 복선전철)', url: 'https://www.kr.or.kr/sub/info.do?m=05010102', opened: '2029년 (공단 사업기간 2014~2029, 착공 2023-12-26)' },
   'gwangju-metro-line-2-inner-circle-line': { year: 2028, stage: '공사 중', basis: '전남광주통합특별시 발표(2026-10-02): 1단계 2028년 12월, 2단계 2035년 12월로 연기', url: 'https://news.mtn.co.kr/news-detail/2026100214544582969' },
   'daegusaneop-line': { year: 2030, stage: '공사 중', basis: '국가철도공단: 2025-11 제2공구 착공, 2030년 12월 개통 예정', url: 'https://www.hankyung.com/article/2025111200281' },
-  'daejeon-metro-line-2': { year: 2030, stage: '공사 중', basis: '대전시 발표(2026-06-23): 보상 지연·시운전 연장으로 2028년 말 → 2030년 하반기', url: 'https://www.segye.com/newsView/20260623517601', opened: '2030년 하반기 (대전시 2026-06-23 발표 — 당초 2028년 말)' },
+  'daejeon-metro-line-2': {
+    year: 2030, stage: '공사 중', checked: '2026-12-08',
+    basis: '대전시 발표(2026-06-23): 보상 지연·시운전 연장으로 2028년 말 → 2030년 하반기 · 잠정 일정(통합공정계획 세운 뒤 최종 확정)',
+    url: 'https://www.segye.com/newsView/20260623517601',
+    urls: [
+      { label: '개통 연기', url: 'https://www.segye.com/newsView/20260623517601' },
+      { label: '잠정 일정', url: 'https://news.tf.co.kr/read/ogmeta/2335461.htm' },
+    ],
+    opened: '2030년 하반기(잠정) (대전시 2026-06-23 발표 — 당초 2028년 말)',
+    stations_total: 45,
+    stations_total_src: 'https://www.heraldk.com/article/2025102616134632010',
+    stations_total_checked: '2026-12-07',
+  },
   'yangsan-line': { year: 2026, stage: '공사 중', basis: '부산시·양산시 운영 협약(2026-03-30), 종합시험운행 중 — 2026년 12월 개통 예정(보도, 확정 공고 전)', url: 'https://www.segye.com/newsView/20260828503196' },
   'busan-metro-line-2-yangsan-ext': { year: 2026, stage: '공사 중', basis: '양산선과 같이 2026년 12월 개통 예정 — 부산시 운영(2026-03-30 협약)', url: 'https://www.segye.com/newsView/20260828503196' },
 };
 
-const raw = fs.readFileSync(P, 'utf8');
-const doc = JSON.parse(raw);
-let n = 0;
-const missing = [];
-for (const f of doc.features) {
-  const p = f.properties;
-  if (p.status === 'open') continue;
-  const x = PLAN[p.id];
-  if (!x) { missing.push(p.id); continue; }
-  if (!('year' in x)) { missing.push(p.id + '(year)'); continue; }
-  const want = { open_year: x.year, plan_stage: x.stage, plan_basis: x.basis, plan_url: x.url, plan_checked: x.checked || CHECKED };
-  if (x.opened) want.opened = x.opened;
-  // v351 5차 배지(회장 결정 12-05): 제5차 국가철도망 계획 '안' 안에서의 자리 — '5차 계획안' / '5차 추가 검토'. 없으면 칸을 지운다
-  if (x.plan5) want.plan5 = x.plan5; else if ('plan5' in p) { delete p.plan5; n++; }
-  for (const [k, v] of Object.entries(want)) if (p[k] !== v) { p[k] = v; n++; }
-}
-if (missing.length) { console.error('근거 없는 개통 전 노선:', missing.join(', ')); process.exit(1); }
-if (n) fs.writeFileSync(P, JSON.stringify(doc));
+function applyPlanStatus() {
+  const raw = fs.readFileSync(P, 'utf8');
+  const doc = JSON.parse(raw);
+  let n = 0;
+  const missing = [];
+  for (const f of doc.features) {
+    const p = f.properties;
+    if (p.status === 'open') continue;
+    const x = PLAN[p.id];
+    if (!x) { missing.push(p.id); continue; }
+    if (!('year' in x)) { missing.push(p.id + '(year)'); continue; }
+    const want = { open_year: x.year, plan_stage: x.stage, plan_basis: x.basis, plan_url: x.url, plan_checked: x.checked || CHECKED };
+    if (x.opened) want.opened = x.opened;
+    if (x.plan5) want.plan5 = x.plan5; else if ('plan5' in p) { delete p.plan5; n++; }
+    if (typeof x.stations_total === 'number') {
+      want.stations_total = x.stations_total;
+      if (x.stations_total_src) want.stations_total_src = x.stations_total_src;
+      if (x.stations_total_checked) want.stations_total_checked = x.stations_total_checked;
+    } else {
+      for (const k of ['stations_total', 'stations_total_src', 'stations_total_checked']) {
+        if (k in p) { delete p[k]; n++; }
+      }
+    }
+    if (Array.isArray(x.urls) && x.urls.length) {
+      if (JSON.stringify(p.plan_urls) !== JSON.stringify(x.urls)) { p.plan_urls = x.urls; n++; }
+    } else if ('plan_urls' in p) {
+      delete p.plan_urls; n++;
+    }
+    for (const [k, v] of Object.entries(want)) if (p[k] !== v) { p[k] = v; n++; }
+  }
+  if (missing.length) { console.error('근거 없는 개통 전 노선:', missing.join(', ')); process.exit(1); }
+  if (n) fs.writeFileSync(P, JSON.stringify(doc));
 
-// data.html '미래 노선 근거' 표 (<!-- plans:start --> ~ <!-- plans:end --> 사이를 다시 쓴다)
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const DP = path.join(__dirname, '..', 'data.html');
-const page = fs.readFileSync(DP, 'utf8');
-const rows = doc.features.filter(f => f.properties.status !== 'open' && f.properties.plan_stage)
-  .sort((a, b) => a.properties.name_ko.localeCompare(b.properties.name_ko, 'ko', { numeric: true }))
-  // 노선 페이지는 역 3곳 이상인 노선만 만든다(build_pages.py) — 페이지가 없는 노선(연장·정차 1~2역)은 링크 없이 이름만 (11-15 링크 점검: 깨진 링크 4개)
-  .map(f => { const p = f.properties; const has = fs.existsSync(path.join(__dirname, '..', 'line', p.id + '.html')); return '<tr><td>' + (has ? '<a href="line/' + esc(p.id) + '.html">' + esc(p.name_ko) + '</a>' : esc(p.name_ko)) + '</td><td>' + esc(p.plan_stage) + '</td><td>' + esc(p.opened || '미정') + '</td><td>' + esc(p.plan_basis) + ' · <a href="' + esc(p.plan_url) + '" rel="noopener" target="_blank">출처</a></td><td>' + esc(p.plan_checked) + '</td></tr>'; });
-const block = '<!-- plans:start -->\n<h2 id="plans">미래 노선 근거 — 사업 단계·출처·확인일</h2>\n' +
-  '<p>축지법 순위·타일 지도의 연도 버튼은 <b>그해까지 그 노선이 개통한다고 가정</b>한 계산입니다. 개통 시기는 아래 발표 기준이며 바뀔 수 있습니다. ' +
-  '단계는 확인할 수 있는 상태(공사 중·설계 중·신설 승인·정부 계획(구상)·지자체 제안·검토 중)만 적고, 개통 확률 같은 숫자는 붙이지 않습니다. ' +
-  '보도자료 원문을 찾지 못한 경우 그 발표를 전한 보도를 링크했습니다.</p>\n' +
-  '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>노선</th><th>단계</th><th>개통(발표 기준)</th><th>근거</th><th>확인일</th></tr></thead><tbody>\n' + rows.join('\n') + '\n</tbody></table></div>\n<!-- plans:end -->';
-let next;
-if (page.includes('<!-- plans:start -->')) next = page.replace(/<!-- plans:start -->[\s\S]*?<!-- plans:end -->/, block);
-else { const at = page.indexOf('<h2>정확성의 한계</h2>'); if (at < 0) throw new Error('data.html 자리 못 찾음'); next = page.slice(0, at) + block + '\n\n' + page.slice(at); }
-if (next !== page) { fs.writeFileSync(DP, next); console.log('data.html 미래 노선 근거 표 갱신', rows.length + '줄'); }
-console.log('바꾼 값', n, '· 개통 전 노선', Object.keys(PLAN).length);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const linksHtml = p => {
+    if (Array.isArray(p.plan_urls) && p.plan_urls.length) {
+      return p.plan_urls.map(u => '<a href="' + esc(u.url) + '" rel="noopener" target="_blank">출처(' + esc(u.label) + ')</a>').join(' · ');
+    }
+    return '<a href="' + esc(p.plan_url) + '" rel="noopener" target="_blank">출처</a>';
+  };
+  const DP = path.join(__dirname, '..', 'data.html');
+  const page = fs.readFileSync(DP, 'utf8');
+  const rows = doc.features.filter(f => f.properties.status !== 'open' && f.properties.plan_stage)
+    .sort((a, b) => a.properties.name_ko.localeCompare(b.properties.name_ko, 'ko', { numeric: true }))
+    .map(f => { const p = f.properties; const has = fs.existsSync(path.join(__dirname, '..', 'line', p.id + '.html')); return '<tr><td>' + (has ? '<a href="line/' + esc(p.id) + '.html">' + esc(p.name_ko) + '</a>' : esc(p.name_ko)) + '</td><td>' + esc(p.plan_stage) + '</td><td>' + esc(p.opened || '미정') + '</td><td>' + esc(p.plan_basis) + ' · ' + linksHtml(p) + '</td><td>' + esc(p.plan_checked) + '</td></tr>'; });
+  const block = '<!-- plans:start -->\n<h2 id="plans">미래 노선 근거 — 사업 단계·출처·확인일</h2>\n' +
+    '<p>축지법 순위·타일 지도의 연도 버튼은 <b>그해까지 그 노선이 개통한다고 가정</b>한 계산입니다. 개통 시기는 아래 발표 기준이며 바뀔 수 있습니다. ' +
+    '단계는 확인할 수 있는 상태(공사 중·설계 중·신설 승인·정부 계획(구상)·지자체 제안·검토 중)만 적고, 개통 확률 같은 숫자는 붙이지 않습니다. ' +
+    '보도자료 원문을 찾지 못한 경우 그 발표를 전한 보도를 링크했습니다.</p>\n' +
+    '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>노선</th><th>단계</th><th>개통(발표 기준)</th><th>근거</th><th>확인일</th></tr></thead><tbody>\n' + rows.join('\n') + '\n</tbody></table></div>\n<!-- plans:end -->';
+  let next;
+  if (page.includes('<!-- plans:start -->')) next = page.replace(/<!-- plans:start -->[\s\S]*?<!-- plans:end -->/, block);
+  else { const at = page.indexOf('<h2>정확성의 한계</h2>'); if (at < 0) throw new Error('data.html 자리 못 찾음'); next = page.slice(0, at) + block + '\n\n' + page.slice(at); }
+  if (next !== page) { fs.writeFileSync(DP, next); console.log('data.html 미래 노선 근거 표 갱신', rows.length + '줄'); }
+  console.log('바꾼 값', n, '· 개통 전 노선', Object.keys(PLAN).length);
+}
+
+if (require.main === module) applyPlanStatus();
 module.exports = { PLAN };

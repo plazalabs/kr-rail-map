@@ -162,6 +162,19 @@
       }
       if (s > 0) hits.push({ feature: f, score: s });
     }
+    // v355: '서울역'처럼 끝에 '역'을 붙였고 그 이름의 역이 정확히 있으면 그 역만 찾는 뜻이다 →
+    // 떼고 본 '서울'에 걸린 서울숲·서울대입구·별칭(청량리=서울시립대 등) 후보는 뺀다.
+    // 친 글자 그대로('서울역…')가 이름에 들어간 역은 남긴다. '의정부'처럼 '역' 없이 치면 그대로. (v354 로컬 작음 4)
+    if (variants.length > 1) {
+      const base = variants[1];
+      const exact = hits.some(h => norm(h.feature.properties.name_ko) === base);
+      if (exact) {
+        for (let i = hits.length - 1; i >= 0; i--) {
+          const nm = norm(hits[i].feature.properties.name_ko);
+          if (nm !== base && !nm.includes(q)) hits.splice(i, 1);
+        }
+      }
+    }
     hits.sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
       // 같은 점수면 환승역이 위로 (노선 수가 많을수록 주요 역)

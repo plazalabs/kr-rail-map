@@ -26,6 +26,104 @@ METRO = (126.28, 36.88, 128.02, 38.36)  # minLng, minLat, maxLng, maxLat
 CAT_KO = {"metro": "도시철도", "urban": "광역·도시철도", "ktx": "KTX·고속철도",
           "conventional": "일반철도", "etc": "기타"}
 
+KIND_KO = {
+    # 광역급행철도(GTX)
+    "great-train-express-line-a": "광역급행철도(GTX)",
+    "gtx-a-changneung": "광역급행철도(GTX)",
+    "gtx-a-seoul-suseo": "광역급행철도(GTX)",
+    "gtx-a-pyeongtaek": "광역급행철도(GTX)",
+    "gtx-b": "광역급행철도(GTX)",
+    "gtx-c": "광역급행철도(GTX)",
+    "gtx-c-sangnoksu": "광역급행철도(GTX)",
+    "gtx-d": "광역급행철도(GTX)",
+    "gtx-e": "광역급행철도(GTX)",
+    "gtx-f": "광역급행철도(GTX)",
+    "gtx-g": "광역급행철도(GTX)",
+    "gtx-h": "광역급행철도(GTX)",
+    # 도시철도(트램)
+    "daejeon-metro-line-2": "도시철도(트램)",
+    "wirye-line": "도시철도(트램)",
+    # 도시철도(경전철)
+    "ui-sinseol-line": "도시철도(경전철)",
+    "ui-sinseol-bangak": "도시철도(경전철)",
+    "sillim-line": "도시철도(경전철)",
+    "uijeongbu-lrt": "도시철도(경전철)",
+    "yongin-light-rail-transit": "도시철도(경전철)",
+    "gimpo-goldline": "도시철도(경전철)",
+    "busan-gimhae-light-rail-transit": "도시철도(경전철)",
+    "busan-metro-line-4-blue-line": "도시철도(경전철)",
+    "daegu-metro-line-3": "도시철도(경전철)",
+    "incheon-subway-line-2": "도시철도(경전철)",
+    "dongbuk-line": "도시철도(경전철)",
+    "dongbu-line": "도시철도(경전철)",
+    "yangsan-line": "도시철도(경전철)",
+    # 궤도시설·공항 셔틀
+    "wolmi-sea-train": "궤도(관광 모노레일)",
+    "incheon-airport-maglev-line-eastbound": "자기부상열차",
+    "incheon-international-airport-shuttle-train": "공항 내 셔틀",
+    # 도시철도(지하철)
+    "seoul-subway-line-2": "도시철도(지하철)",
+    "seoul-subway-line-5": "도시철도(지하철)",
+    "seoul-subway-line-6": "도시철도(지하철)",
+    "seoul-subway-line-7": "도시철도(지하철)",
+    "seoul-subway-line-7-cheongna": "도시철도(지하철)",
+    "dobongsan-okjeong-line": "도시철도(지하철)",
+    "okjeong-pocheon-line": "도시철도(지하철)",
+    "seoul-subway-line-8": "도시철도(지하철)",
+    "seoul-subway-line-9": "도시철도(지하철)",
+    "seoul-subway-line-9-phase4": "도시철도(지하철)",
+    "busan-metro-line-1": "도시철도(지하철)",
+    "busan-metro-line-2-green-line": "도시철도(지하철)",
+    "busan-metro-line-2-yangsan-ext": "도시철도(지하철)",
+    "busan-metro-line-3-brown-line": "도시철도(지하철)",
+    "daegu-metro-line-1": "도시철도(지하철)",
+    "daegu-metro-line-2": "도시철도(지하철)",
+    "gwangju-metro-line-1-pyeongdong-nokdong": "도시철도(지하철)",
+    "gwangju-metro-line-2-inner-circle-line": "도시철도(지하철)",
+    "daejeon-metro-line-1": "도시철도(지하철)",
+    "incheon-subway-line-1": "도시철도(지하철)",
+    # 수도권 전철(도시철도·광역철도 직결)
+    "seoul-metropolitan-subway-line-1": "수도권 전철(도시철도·광역철도 직결)",
+    "seoul-metro-line-3": "수도권 전철(도시철도·광역철도 직결)",
+    "seoul-metropolitan-subway-line-4": "수도권 전철(도시철도·광역철도 직결)",
+    # 법정 광역철도
+    "seoul-metropolitan-subway-shinbundang-line": "광역철도",
+    "shinbundang-line-homaesil": "광역철도",
+    "sinansan-line": "광역철도",
+    # 비수도권 광역전철
+    "daegyeong-line": "광역전철",
+    "donghae-line": "광역전철",
+    # 수도권 전철(일반·광역 혼재 또는 공항철도)
+    "arex": "수도권 전철",
+    "gyeongui-jungang-line": "수도권 전철",
+    "gyeongui-line-seoul": "수도권 전철",
+    "seoul-metropolitan-subway-gyeongchun-line": "수도권 전철",
+    "seoul-metropolitan-subway-gyeonggang-line": "수도권 전철",
+    "wolgot-pangyo-line": "수도권 전철",
+    "yeoju-wonju-line": "수도권 전철",
+    "suin-bundang-line": "수도권 전철",
+    "seoul-metropolitan-subway-seohae-line": "수도권 전철",
+    "indeogwon-dongtan-line": "수도권 전철",
+    "daejang-hongdae-line": "수도권 전철",
+}
+
+LOOP_START = {
+    "seoul-subway-line-2": "시청",
+}
+
+
+def line_kind(p):
+    return KIND_KO.get(p.get("id")) or CAT_KO.get(p.get("category"), "철도")
+
+
+def station_label(p, n):
+    if p.get("stations_label"):
+        return p["stations_label"]
+    tot = p.get("stations_total")
+    if isinstance(tot, int) and tot > n:
+        return f"주요역 {n}곳 표시 · 전체 정거장 {tot}개소"
+    return None
+
 
 def hav(a, b):
     R = 6371.0
@@ -97,7 +195,7 @@ def chain_parts(ps, kx, ky, join_km=1.5):
     return out
 
 
-def order_stations(geom, sts, lat0, stops=None, info=None):
+def order_stations(geom, sts, lat0, stops=None, info=None, loop_start=None):
     kx = 111.32 * math.cos(math.radians(lat0))
     ky = 110.57
     segs, acc = [], 0.0
@@ -141,6 +239,12 @@ def order_stations(geom, sts, lat0, stops=None, info=None):
             best = min((x for x in near_ if x[1] // 100000 == best[1] // 100000), key=lambda x: x[0])
         out.append((best[1], s))
     out.sort(key=lambda x: x[0])
+    if loop_start and not stops and info is not None and info.get("is_loop"):
+        main_items = [(d, s) for d, s in out if int(d // 100000) == 0]
+        branch_items = [(d, s) for d, s in out if int(d // 100000) > 0]
+        idx = next((i for i, (_, s) in enumerate(main_items) if s["properties"]["name_ko"] == loop_start), None)
+        if idx is not None:
+            out = main_items[idx:] + main_items[:idx] + branch_items
     res = [s for _, s in out]
     # 소개 글 '○○부터 ○○까지' 의 끝 역은 본선 끝 (5호선이 갈래 끝 '마천까지'로 나오던 것)
     if info is not None:
@@ -245,7 +349,7 @@ def josa_eun(name):
     return "는"
 
 
-def line_desc(p, seq, first, last, km, cat, status, oinfo):
+def line_desc(p, seq, first, last, km, cat, status, oinfo, slbl=None):
     name = p["name_ko"]
     lead = LOOP_DESCS.get(p["id"])
     if not lead:
@@ -253,8 +357,15 @@ def line_desc(p, seq, first, last, km, cat, status, oinfo):
             lead = f"{first} 등을 도는 순환"
         else:
             lead = f"{first}부터 {last}까지 이어지는"
+    tot = p.get("stations_total")
+    if p.get("stations_label"):
+        st_part = slbl
+    elif slbl:
+        st_part = f"정거장 {tot}개소(지도에는 주요역 {len(seq)}곳)"
+    else:
+        st_part = f"정차역 {len(seq)}곳"
     return (f"{name}{josa_eun(name)} {lead} {cat} 노선입니다. "
-            f"정차역 {len(seq)}곳, 노선 연장 {km:.1f}km, {status}. "
+            f"{st_part}, 노선 연장 {km:.1f}km, {status}. "
             f"지도에서 노선과 역 위치를 확인하고 최단 경로·환승을 계산해 보세요.")
 
 
@@ -283,7 +394,7 @@ def main():
         km = p["km_official"] if isinstance(p.get("km_official"), (int, float)) else length_km(f["geometry"])
         lat0 = sum(s["geometry"]["coordinates"][1] for s in mine) / len(mine)
         oinfo = {}
-        ordered = order_stations(f["geometry"], mine, lat0, p.get("stops"), oinfo)
+        ordered = order_stations(f["geometry"], mine, lat0, p.get("stops"), oinfo, LOOP_START.get(lid))
         seen, seq = set(), []
         for s in ordered:
             nm = s["properties"]["name_ko"]
@@ -295,27 +406,49 @@ def main():
             continue
 
         color = p.get("color") or "#8a8f98"
-        cat = CAT_KO.get(p.get("category"), "철도")
+        cat = line_kind(p)
         status = {"open": "운행 중", "construction": "공사 중",
                   "planned": "계획 중", "proposed": "계획 중"}.get(p.get("status"), "운행 중")
+        slbl = station_label(p, len(seq))
         first, last = seq[0]["properties"]["name_ko"], seq[-1]["properties"]["name_ko"]
         if not p.get("stops") and oinfo.get("main_last") is not None:
             last = oinfo["main_last"]["properties"]["name_ko"]
-        # H3 (2026-11-14): 개통 전 노선은 사업 단계·근거·출처·확인일을 숫자보다 먼저 보여 준다 (data/plan_status.js)
         plan_html = ""
         if p.get("status") != "open" and p.get("plan_stage"):
+            p_urls = p.get("plan_urls")
+            if isinstance(p_urls, list) and p_urls:
+                src_links = " · ".join(
+                    '<a href="' + esc(u["url"]) + '" rel="noopener" target="_blank">출처(' + esc(u["label"]) + ')</a>'
+                    for u in p_urls if u.get("url")
+                )
+            elif p.get("plan_url"):
+                src_links = '<a href="' + esc(p["plan_url"]) + '" rel="noopener" target="_blank">출처</a>'
+            else:
+                src_links = ""
             plan_html = ('<div class="plan"><b>' + esc(p["plan_stage"]) + '</b>' +
-                         # v351 5차 배지: 제5차 국가철도망 계획 안(2026-12-04 공청회, 확정 고시 전)에서의 자리
                          (' <span class="p5">' + esc(p["plan5"]) + '</span>' if p.get("plan5") else '') +
                          ' · 개통: ' + esc(p.get("opened") or "미정") +
                          '<br>근거: ' + esc(p.get("plan_basis") or "") +
-                         (' · <a href="' + esc(p["plan_url"]) + '" rel="noopener" target="_blank">출처</a>' if p.get("plan_url") else "") +
+                         (' · ' + src_links if src_links else "") +
                          '<br><span>마지막 확인 ' + esc(p.get("plan_checked") or "") + ' · 계획은 바뀔 수 있습니다. 앱의 연도별 순위는 &lsquo;그해까지 개통한다고 가정&rsquo;한 값입니다.</span></div>')
-        # v350: 운행 중 노선은 개통일이 있으면 적는다 (v349 로컬 검사 — SRT 페이지에 개통 글 없음)
         if p.get("status") == "open" and p.get("opened"):
             plan_html = '<p class="opened"><b>운행 중</b> · 개통: ' + esc(re.sub(r"\s*개통$", "", p["opened"])) + '</p>'
-        title = f"{p['name_ko']} 노선도 · 역 {len(seq)}곳 · {km:.1f}km | 한국철도맵"
-        desc = line_desc(p, seq, first, last, km, cat, status, oinfo)
+        title = (f"{p['name_ko']} 노선도 · {slbl} · {km:.1f}km | 한국철도맵" if slbl
+                 else f"{p['name_ko']} 노선도 · 역 {len(seq)}곳 · {km:.1f}km | 한국철도맵")
+        if p.get("stations_label"):
+            h2_st = "정거장 " + esc(slbl)
+        elif slbl:
+            h2_st = f"주요역 {len(seq)}곳 (전체 정거장 {p.get('stations_total')}개소)"
+        else:
+            h2_st = f"정차역 {len(seq)}곳"
+        tot = p.get("stations_total")
+        if p.get("stations_label"):
+            stat_st = f'<li><b>{esc(p["stations_label"])}</b>정거장</li>'
+        elif slbl:
+            stat_st = f'<li><b>{tot}</b>전체 정거장 (주요역 {len(seq)}곳 표시)</li>'
+        else:
+            stat_st = f'<li><b>{len(seq)}</b>정차역</li>'
+        desc = line_desc(p, seq, first, last, km, cat, status, oinfo, slbl)
 
         # 환승 노선
         rel, seen_rel = [], set()
@@ -335,12 +468,15 @@ def main():
         def br_row(s):
             b = br_at.get(s["properties"]["name_ko"])
             return (f'<li class="br">갈래 · {esc(b[1])} 방면</li>\n') if b else ''
+        def clean_en(v):
+            s = str(v or "").strip()
+            return "" if re.search(r"[가-힣]", s) else s
         station_rows = "\n".join(
             br_row(s) +
             f'<li><span class="n">{i + 1}</span>'
             f'<span class="dot" style="background:{color}"></span>'
             f'<span>{esc(s["properties"]["name_ko"])}</span>'
-            f'<span class="en">{esc(s["properties"].get("name_en") or "")}</span></li>'
+            f'<span class="en">{esc(clean_en(s["properties"].get("name_en")))}</span></li>'
             for i, s in enumerate(seq))
 
         rel_html = "\n".join(
@@ -358,7 +494,7 @@ def main():
                  "url": f"{SITE}/line/{lid}.html", "name": title, "description": desc,
                  "inLanguage": "ko", "isPartOf": {"@type": "WebSite", "name": "한국철도맵", "url": SITE + "/"},
                  "about": {"@type": "Thing", "name": p["name_ko"]}},
-                {"@type": "ItemList", "name": f"{p['name_ko']} 정차역",
+                {"@type": "ItemList", "name": f"{p['name_ko']} {slbl}" if slbl else f"{p['name_ko']} 정차역",
                  "numberOfItems": len(seq),
                  "itemListElement": [
                      {"@type": "ListItem", "position": i + 1,
@@ -401,12 +537,12 @@ def main():
 <h1>{esc(p["name_ko"])} 노선도</h1>
 <p class="lede">{esc(desc)}</p>
 <ul class="stats">
-<li><b>{len(seq)}</b>정차역</li>
+{stat_st}
 <li><b>{km:.1f}km</b>노선 연장{"*" if p.get("length_note") else ""}</li>
 <li><b>{esc(cat)}</b>구분</li>
 <li><b>{esc(status)}</b>상태</li>
 </ul>
-{('<p style="font-size:13px;color:var(--muted);margin:6px 0 0">* 노선 연장은 지도에 그린 선을 잰 값입니다. ' + esc(p["length_note"]) + '</p>') if p.get("length_note") else ""}{plan_html}<h2>{esc(p["name_ko"])} 정차역 {len(seq)}곳</h2>
+{('<p style="font-size:13px;color:var(--muted);margin:6px 0 0">* 노선 연장은 지도에 그린 선을 잰 값입니다. ' + esc(p["length_note"]) + '</p>') if p.get("length_note") else ""}{plan_html}<h2>{esc(p["name_ko"])} {h2_st}</h2>
 <ol class="st">
 {station_rows}
 </ol>

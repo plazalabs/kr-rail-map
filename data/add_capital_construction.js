@@ -19,6 +19,10 @@ const lines = JSON.parse(fs.readFileSync(LP, 'utf8'));
 const stations = JSON.parse(fs.readFileSync(SP, 'utf8'));
 const byId = id => stations.features.find(f => f.properties.id === id);
 const colorOf = id => lines.features.find(f => f.properties.id === id).properties.color;
+const { PLAN } = require('./plan_status.js');
+const planOpened = id => (PLAN[id] && PLAN[id].opened) || '';
+const planBasis = id => (PLAN[id] && PLAN[id].basis) || '';
+const ALIGN_SUFFIX_RE = /\s*·\s*선형:[^\r\n]*$/;
 
 // 역 표기: 'st-…' = 앱에 이미 있는 역 / '@이름' = 이 스크립트에서 앞서 만든 새 역 / [이름, 경도, 위도, 영문, OSM 점 id] = 새 역
 const L7 = colorOf('seoul-subway-line-7');
@@ -117,8 +121,10 @@ const DEF = [
     color: colorOf('ui-sinseol-line'), category: 'metro', operator: '서울시',
     stops: ['st-9459739626', 'st-355172784'],
     missing: ['방학 연장 중간 신설역 2곳(가칭)'],
-    note: '솔밭공원~방학 3.94km · 신설 정거장 3곳(중간 신설 2 + 방학 1호선 환승 1, 기존 솔밭공원 포함 4역 구간) · 지도엔 기존 솔밭공원·방학 2역 표시',
-    stations_label: '신설 3곳(지도 2역)',
+    note: planBasis('ui-sinseol-bangak'),
+    // v355: '지도에 몇 역 찍었나'는 노선 카드에만 (타임라인 설명엔 안 씀 — v354 로컬 작음 2)
+    card_note: '지도에는 솔밭공원·방학 2역 표시',
+    stations_label: '신설 3곳(위치 확정 1곳)',
   },
   {
     id: 'incheon-ktx-link', name_ko: '인천발 KTX 직결', name_en: 'Incheon KTX Direct Connection',
@@ -145,12 +151,6 @@ const DEF = [
   },
 ];
 
-const planSrc = fs.readFileSync(path.join(__dirname, 'plan_status.js'), 'utf8');
-const planOpened = id => {
-  const esc = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const m = planSrc.match(new RegExp(`['"]${esc}['"]\\s*:\\s*\\{[^\\r\\n]*\\bopened\\s*:\\s*(['"])((?:\\\\.|(?!\\1).)*)\\1`));
-  return m ? m[2] : '';
-};
 const missOf = d => (d.missing.length ? ` · 정거장 위치 공식 확인 중(지도에 아직 안 찍음): ${d.missing.join('·')}` : '');
 
 if (process.argv.includes('--repair')) {
@@ -159,11 +159,23 @@ if (process.argv.includes('--repair')) {
   for (const d of DEF) {
     const f = byLineId.get(d.id);
     if (!f) { console.log('없음(건너뜀):', d.id); continue; }
-    const note = d.note + missOf(d);
+    const prevAlign = (f.properties.note || '').match(ALIGN_SUFFIX_RE);
+    const note = d.note + missOf(d) + (prevAlign ? prevAlign[0] : '');
     const opened = planOpened(d.id);
     let dirty = false;
     if (f.properties.note !== note) { f.properties.note = note; dirty = true; }
     if (f.properties.opened !== opened) { f.properties.opened = opened; dirty = true; }
+    if (d.stations_label) {
+      if (f.properties.stations_label !== d.stations_label) { f.properties.stations_label = d.stations_label; dirty = true; }
+    } else if ('stations_label' in f.properties) {
+      delete f.properties.stations_label; dirty = true;
+    }
+    if (d.card_note) {
+      if (f.properties.card_note !== d.card_note) { f.properties.card_note = d.card_note; dirty = true; }
+    } else if ('card_note' in f.properties) {
+      delete f.properties.card_note; dirty = true;
+    }
+    if (d.km_official && f.properties.km_official !== d.km_official) { f.properties.km_official = d.km_official; dirty = true; }
     if (dirty) repaired++;
   }
   if (repaired) fs.writeFileSync(LP, JSON.stringify(lines));
@@ -208,7 +220,8 @@ for (const d of DEF) {
       stops: br.length >= 2 ? [main.map(f => f.properties.name_ko), br.map(f => f.properties.name_ko)] : (d.segmentedStops ? [main.map(f => f.properties.name_ko)] : main.map(f => f.properties.name_ko)), stops_source: '공식 발표(가칭) · 좌표 OpenStreetMap(ODbL)',
       provisional: true, plan_source: '국가·지자체 계획 발표', coord_source: 'osm', coord_method: 'own-align',
       ...(d.km_official ? { km_official: d.km_official } : {}),
-      ...(d.stations_label ? { stations_label: d.stations_label } : {}) },
+      ...(d.stations_label ? { stations_label: d.stations_label } : {}),
+      ...(d.card_note ? { card_note: d.card_note } : {}) },
     geometry: parts.length === 1 ? { type: 'LineString', coordinates: parts[0] } : { type: 'MultiLineString', coordinates: parts } });
   const cnt = new Set([...main, ...br].map(f => f.properties.id)).size;
   // 증빙은 지도에 찍은 역만 센다 (unconfirmed 는 그 노선에 실제 있는 역 이름만 — tests/membership.test.js).

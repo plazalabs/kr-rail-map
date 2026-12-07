@@ -6,6 +6,8 @@
     "test:data": "node --test \"tests/data/*.test.mjs\" \"tests/data/regression/*.test.mjs\"",
     "test:e2e": "playwright test",
     "test:e2e:prod": "cross-env BASE_URL=https://plazalabs.github.io/kr-rail-map/ playwright test",
+    "test:smoke": "playwright test tests/e2e/smoke.spec.mjs --workers=1 --reporter=line",
+    "test:full": "sh tests/e2e/full-run.sh",
     "test:all": "npm run test:data && npm run test:e2e",
     "serve": "http-server . -p 4173 -c-1"
   },

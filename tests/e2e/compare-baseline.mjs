@@ -10,8 +10,30 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BASE_FILE = path.join(HERE, 'known-failures.json');
+const QUAR_FILE = path.join(HERE, 'quarantine.json');
 const dir = process.argv[2];
 if (!dir || !fs.existsSync(dir)) { console.error('결과 폴더를 주세요: node tests/e2e/compare-baseline.mjs scratch/e2e-full/<시각>'); process.exit(2); }
+
+function loadQuarantine() {
+  if (!fs.existsSync(QUAR_FILE)) return { map: {}, total: 0 };
+  const raw = JSON.parse(fs.readFileSync(QUAR_FILE, 'utf8'));
+  const map = {};
+  let total = 0;
+  for (const [k, v] of Object.entries(raw || {})) {
+    if (!Array.isArray(v)) continue;
+    map[k] = v;
+    total += v.length;
+  }
+  return { map, total };
+}
+function isQuarantined(failStr, entries) {
+  if (!entries || !entries.length) return false;
+  const bare = failStr.replace(/^[X?]\s+/, '');
+  return entries.some(q => {
+    const qn = typeof q === 'string' ? q : q && q.name;
+    return qn === failStr || qn === bare;
+  });
+}
 
 function cdpFails(text) {
   const out = new Set();
@@ -53,8 +75,14 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.log') && !f.endsWit
   items[name] = [...fails].sort();
 }
 
+const quar = loadQuarantine();
+
 if (process.argv.includes('--write-baseline')) {
-  const keep = Object.fromEntries(Object.entries(items).filter(([, v]) => v.length));
+  const keep = Object.fromEntries(
+    Object.entries(items)
+      .map(([k, v]) => [k, v.filter(x => !isQuarantined(x, quar.map[k]))])
+      .filter(([, v]) => v.length)
+  );
   fs.writeFileSync(BASE_FILE, JSON.stringify({ made: new Date().toISOString().slice(0, 10), from: path.basename(dir), items: keep, flaky: Object.keys(flaky) }, null, 1) + '\n');
   console.log('원래 실패 목록 씀:', BASE_FILE, Object.keys(keep).length + '개 항목');
   process.exit(0);
@@ -64,7 +92,12 @@ const base = JSON.parse(fs.readFileSync(BASE_FILE, 'utf8'));
 const NEW = [], SAME = [], FIXED = [];
 for (const [name, fails] of Object.entries(items)) {
   const known = new Set(base.items[name] || []);
-  for (const x of fails) (known.has(x) ? SAME : NEW).push(`${name}: ${x}`);
+  const qList = quar.map[name] || [];
+  for (const x of fails) {
+    if (known.has(x)) SAME.push(`${name}: ${x}`);
+    else if (isQuarantined(x, qList)) SAME.push(`${name}: ${x} (quarantine)`);
+    else NEW.push(`${name}: ${x}`);
+  }
   for (const x of known) if (!fails.includes(x)) FIXED.push(`${name}: ${x}`);
 }
 for (const name of Object.keys(base.items)) if (!(name in items)) FIXED.push(`${name}: (이번에 안 돌림 — 판단 못 함)`);
@@ -76,4 +109,5 @@ if (NEW.length) { console.log('\n■ 새 실패 (고칠 것)'); NEW.forEach(s =>
 if (FIXED.length) { console.log('\n■ 원래 실패였는데 이번엔 통과'); FIXED.forEach(s => console.log('  ' + s)); }
 if (SAME.length) { console.log('\n■ 원래 실패 그대로'); SAME.forEach(s => console.log('  ' + s)); }
 if (Object.keys(flaky).length) { console.log('\n■ 흔들림(첫 번 실패·다시 통과)'); for (const [n, v] of Object.entries(flaky)) v.forEach(x => console.log(`  ${n}: ${x}`)); }
+console.log(`quarantine ${quar.total}개`);
 process.exitCode = NEW.length ? 1 : 0;

@@ -55,19 +55,21 @@ const cur = t => `document.querySelector('#tabbar [data-tab="${t}"]').getAttribu
 
   await tap(b, '#tabbar [data-tab="price"]');
   await sleep(1500);
-  R.check('시세 탭 → 투자 모드 + 전세가율 색칠·범례', await b.evaluate(`KR_MODE.isInvest() && document.getElementById('layer-jeonse').checked && !document.getElementById('jn-legend').hidden && ${cur('price')}`));
+  // v352 기준 다시 정함(v351 로컬 검사): 시세 탭 = 평당 매매 시세 색칠(#layer-price)·범례만 켬. 투자 모드·전세가율은 켜지 않는다(tabbar.js price)
+  R.check('시세 탭 → 평당 매매 시세 색칠·범례 + 선택 표시', await b.evaluate(`document.getElementById('layer-price').checked && !document.getElementById('pr-map-legend').hidden && ${cur('price')}`));
 
   await tap(b, '#tabbar [data-tab="more"]');
   const sheet = await b.evaluate(`(() => { const t = document.getElementById('toolbar'); const r = t.getBoundingClientRect(); const bar = document.getElementById('tabbar').getBoundingClientRect();
-    return { disp: getComputedStyle(t).display, above: r.bottom <= bar.top + 1, ids: ['diagram-btn','locate-btn','mode-btn'].every(id => { const e = document.getElementById(id); return e && e.getBoundingClientRect().width > 0; }) }; })()`);
+    return { disp: getComputedStyle(t).display, above: r.bottom <= bar.top + 1, ids: ['map-menu-btn','locate-btn','mode-btn'].every(id => { const e = document.getElementById(id); return e && e.getBoundingClientRect().width > 0; }) }; })()`);
   R.check('더보기 → 툴바가 탭 바 위 시트로', sheet.disp !== 'none' && sheet.above && sheet.ids, sheet);
   R.check('더보기 시트에 사용법 버튼', await b.evaluate(`(() => { const e = document.getElementById('guide-btn'); return !!e && e.getBoundingClientRect().width > 0; })()`));
   await b.key('Escape', 'Escape', 27); await sleep(300);
   R.check('Esc → 시트 닫힘', await b.evaluate(`getComputedStyle(document.getElementById('toolbar')).display === 'none'`));
   await tap(b, '#tabbar [data-tab="more"]');
+  await tap(b, '#map-menu-btn');
   await tap(b, '#diagram-btn');
   await sleep(800);
-  R.check('시트 안 버튼(노선도) 누르면 시트 닫힘', await b.evaluate(`!document.body.classList.contains('tb-more-open')`));
+  R.check('시트 안 버튼(노선도) 누르면 시트 닫힘', await b.evaluate(`!document.body.classList.contains('tb-more-open') && !!document.getElementById('diagram-overlay')`));
 
   const exc = b.logs.filter(l => /EXC/.test(l));
   R.check('예외 0', exc.length === 0, exc.slice(0, 3));

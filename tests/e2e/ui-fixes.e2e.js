@@ -50,7 +50,7 @@ async function sidePress(sel) {
 // 페이지를 열 때마다 메뉴 이름으로 다시 센다 (ready() 끝에서 syncDrop).
 const DROP = { '도구': 0, '분석': 0, '저장': 0 };
 async function syncDrop() {
-  const m = await ev(`(() => { const o = {}; [...document.getElementById('toolbar').children].forEach((x, i) => { const d = x.classList.contains('tb-dropdown') && x.querySelector('.tb-dropbtn'); if (d) o[d.textContent.trim().replace(/\s.*$/, '')] = i + 1; }); return o; })()`).catch(() => ({}));
+  const m = await ev(`(() => { const o = {}; [...document.getElementById('toolbar').children].forEach((x, i) => { const d = x.classList.contains('tb-dropdown') && x.querySelector('.tb-dropbtn'); if (d) o[d.textContent.trim().replace(/\\s.*$/, '')] = i + 1; }); return o; })()`).catch(() => ({}));
   Object.keys(DROP).forEach(k => { if (m[k]) DROP[k] = m[k]; });
 }
 async function menu(label, btnId) {
@@ -183,6 +183,11 @@ const want = s => !ONLY.length || ONLY.includes(s);
     rec('⑥ 노선도 PNG', '노선도 위에서 도구 메뉴 항목 보임', t.ok && di.visible && di.onTop, `최상단=${di.topDesc}`);
     await b.shot(path.join(OUT, '6-diagram-toolbar.png'));
     await press(`#toolbar > .tb-dropdown:nth-child(${DROP['도구']}) .tb-dropbtn`); await sleep(250);
+    // v352: 폰 더보기 시트가 열린 채 바깥(노선도 '닫기')을 누르면 시트만 닫히고 아래로 전달되지 않는다(v351 로컬 검사 C-9)
+    if (await ev(`document.body.classList.contains('tb-more-open')`)) {
+      const c0 = await press('#dg-close'); await sleep(500);
+      rec('⑥ 노선도 PNG', '시트 열린 채 바깥 누름 → 시트만 닫힘·노선도 그대로', c0.ok && await ev(`!document.body.classList.contains('tb-more-open') && !!document.getElementById('diagram-overlay')`), c0.why || '');
+    }
     const c = await press('#dg-close'); await sleep(500);
     rec('⑥ 노선도 PNG', '닫기', c.ok && !(await ev(`!!document.getElementById('diagram-overlay')`)), c.why || '');
   }

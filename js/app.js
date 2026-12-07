@@ -630,6 +630,8 @@ function annotateStations() {
 }
 
 let focusedLineId = null;
+// v352: 노선 하나 고르기 전 상태 — 카드 ✕ 로 닫으면 되돌린다(폰에서 '노선 1개 골라 봄'이 남고 되돌리는 '전체'가 서랍 깊숙이 있었다, v351 로컬 검사)
+let soloRestore = null;
 
 function updateFilters() {
   const ids = [...visibleLines];
@@ -673,7 +675,7 @@ function lineStats(lid) {
   STATIONS.forEach(s => {
     if ((s.properties.lines || []).includes(lid)) seen.add(s.properties.name_ko);
   });
-  return { km, stations: seen.size };
+  return { km: LineStatus.lengthKm(f.properties, km), stations: seen.size };
 }
 
 /* ---------- 표시 범위: 수도권 / 전국 ---------- */
@@ -856,6 +858,19 @@ function hideLineFocusCard() {
   const card = document.getElementById('line-focus-card');
   if (card) card.hidden = true;
 }
+/* ✕ 로 닫기: 그 노선 하나만 보는 상태가 그대로면 고르기 전 범위·노선으로 되돌린다. 사용자가 그새 노선을 바꿨으면 그대로 둔다 */
+function closeLineFocusCard() {
+  const lid = focusedLineId;
+  hideLineFocusCard();
+  const r = soloRestore; soloRestore = null;
+  if (!r || !lid || visibleLines.size !== 1 || !visibleLines.has(lid)) return;
+  if (r.scope !== scope) setScope(r.scope, { fly: false });
+  visibleLines.clear();
+  r.lines.forEach(id => visibleLines.add(id));
+  syncLineChecks();
+  updateFilters();
+  setStatus('');
+}
 function showLineFocusCard(f) {
   const card = document.getElementById('line-focus-card');
   if (!card || !f || !f.properties) return;
@@ -887,7 +902,7 @@ function showLineFocusCard(f) {
     ic.setAttribute('data-ic', 'close');
     closeBtn.appendChild(ic);
     if (window.Icons && Icons.hydrate) Icons.hydrate(closeBtn);
-    closeBtn.addEventListener('click', hideLineFocusCard);
+    closeBtn.addEventListener('click', closeLineFocusCard);
     head.append(titleWrap, closeBtn);
 
     const body = document.createElement('div');
@@ -941,9 +956,12 @@ function showLineFocusCard(f) {
 function focusLine(lid, opts) {
   const f = LINES.find(l => l.properties.id === lid);
   if (!f) return false;
+  const scopeBefore = scope, linesBefore = [...visibleLines];   // 아래 setScope 가 바꾸기 전에 잡아 둔다
+  const keepRestore = !!(soloRestore && focusedLineId && visibleLines.size === 1);   // 카드에서 다른 노선으로 옮김 — 처음 상태를 지킨다
   if ((opts && opts.forceAll) || (scope !== 'all' && !metroIds.has(lid))) {
     setScope('all', { fly: false });
   }
+  if (!keepRestore) soloRestore = { scope: scopeBefore, lines: linesBefore };
   visibleLines.clear();
   visibleLines.add(lid);
   syncLineChecks();

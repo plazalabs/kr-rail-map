@@ -83,6 +83,17 @@ def chain_parts(ps, kx, ky, join_km=1.5):
         near = lambda c: min(math.hypot(P(c)[0] - q[0], P(c)[1] - q[1]) for q in pts)
         if near(out[i][-1]) < near(out[i][0]):
             out[i] = out[i][::-1]
+    # v352: 본선 '중간'에 T 자로 붙은 갈래가 본선의 남은 꼬리보다 길면 맞바꾼다 —
+    # 1호선은 OSM 조각 하나가 청량리→병점→서동탄이고 신창 쪽이 병점에서 따로 붙어, 서동탄이 본선 끝이 되던 것
+    if len(out) > 1:
+        main = out[0]
+        for i in range(1, len(out)):
+            b0 = P(out[i][0])
+            k = min(range(len(main)), key=lambda j: math.hypot(P(main[j])[0] - b0[0], P(main[j])[1] - b0[1]))
+            d = math.hypot(P(main[k])[0] - b0[0], P(main[k])[1] - b0[1])
+            if d <= join_km and 0 < k < len(main) - 1 and plen(main[k:]) < plen(out[i]):
+                main, out[i] = main[:k + 1] + out[i], main[k:]
+        out[0] = main
     return out
 
 
@@ -107,14 +118,23 @@ def order_stations(geom, sts, lat0, stops=None, info=None):
         c = s["geometry"]["coordinates"]
         p = (c[0] * kx, c[1] * ky)
         best = (1e18, 0.0)
+        cand = []
         for a, b, base in segs:
             dx, dy = b[0] - a[0], b[1] - a[1]
             l2 = dx * dx + dy * dy
             t = 0 if l2 == 0 else max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2))
             px, py = a[0] + t * dx, a[1] + t * dy
             d = (p[0] - px) ** 2 + (p[1] - py) ** 2
+            cand.append((d, base + t * math.sqrt(l2)))
             if d < best[0]:
                 best = (d, base + t * math.sqrt(l2))
+        # v352: 겹친 선(1호선 영등포~가산은 본선과 광명 갈래 조각이 겹침)에서는 거의 같은 거리면 앞 줄(본선)에 붙인다
+        # 역이 정말 그 선 위에 있을 때만(0.15km 안) — 묵호항처럼 본선 옆 갈래 역까지 본선에 끌려오지 않게
+        tol = min((math.sqrt(best[0]) + 0.1) ** 2, 0.15 ** 2)
+        near_ = [x for x in cand if x[0] <= tol]
+        if near_:
+            best = min(near_, key=lambda x: x[1] // 100000)
+            best = min((x for x in near_ if x[1] // 100000 == best[1] // 100000), key=lambda x: x[0])
         out.append((best[1], s))
     out.sort(key=lambda x: x[0])
     res = [s for _, s in out]
@@ -131,6 +151,13 @@ def order_stations(geom, sts, lat0, stops=None, info=None):
                 if main_len is not None and d > main_len + 1e-9:
                     groups.setdefault(int(d // 100000), []).append(st)
             info["main_last"] = max(groups.values(), key=len)[-1] if groups else None
+    # v352: 갈래 머리줄 — 갈래마다 (첫 역, 끝 역). 갈라지는 역 이름은 선 모양으로는 자주 틀려서(겹쳐 그린 조각) 적지 않는다
+    if info is not None and not stops:
+        groups = {}
+        for d, st in out:
+            groups.setdefault(int(d // 100000), []).append(st)
+        info["branches"] = [(groups[g][0]["properties"]["name_ko"], groups[g][-1]["properties"]["name_ko"])
+                            for g in sorted(groups) if g > 0]
     # 정차역 순서(stops)가 있으면 그것이 정답 — 거리 순서는 stops 에 없는 역에만 쓴다
     if stops:
         flat = []  # 갈래가 있으면 [[본선…], [갈래…]] — 차례로 펴고 겹치는 역은 처음 것만
@@ -168,6 +195,7 @@ h2{font-size:16px;margin:32px 0 12px;letter-spacing:-.02em}
 ol.st{list-style:none;padding:0;margin:0;counter-reset:s}
 ol.st li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:14px}
 ol.st li:last-child{border-bottom:0}
+ol.st li.br{display:block;padding:14px 0 6px 36px;font-size:12px;font-weight:600;color:var(--text2);border-bottom:1px solid var(--border)}
 ol.st .n{width:26px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;text-align:right}
 ol.st .dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px}
 ol.st .en{margin-left:auto;color:var(--muted);font-size:12px}
@@ -210,7 +238,8 @@ def main():
         # 그런데 지도는 부산·대구·광주·대전 노선과 전국 KTX 를 이미 그린다.
         # 지도에 있는데 페이지가 없는 상태는 색인 측면에서도 일관성이 없어 필터를 없앴다.
 
-        km = length_km(f["geometry"])
+        # v352: 앱(LineStatus.lengthKm)과 같은 규칙 — 공식 연장이 있으면 그것
+        km = p["km_official"] if isinstance(p.get("km_official"), (int, float)) else length_km(f["geometry"])
         lat0 = sum(s["geometry"]["coordinates"][1] for s in mine) / len(mine)
         oinfo = {}
         ordered = order_stations(f["geometry"], mine, lat0, p.get("stops"), oinfo)
@@ -262,7 +291,13 @@ def main():
                 rel.append(of["properties"])
         rel = rel[:14]
 
+        # v352: 갈래가 시작하는 곳에 머리줄 (1호선 '갈래 · 서동탄 방면' 등 — 본선 다음 갈래가 눈에 보이게)
+        br_at = {b[0]: b for b in (oinfo.get("branches") or [])}
+        def br_row(s):
+            b = br_at.get(s["properties"]["name_ko"])
+            return (f'<li class="br">갈래 · {esc(b[1])} 방면</li>\n') if b else ''
         station_rows = "\n".join(
+            br_row(s) +
             f'<li><span class="n">{i + 1}</span>'
             f'<span class="dot" style="background:{color}"></span>'
             f'<span>{esc(s["properties"]["name_ko"])}</span>'

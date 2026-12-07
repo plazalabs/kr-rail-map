@@ -78,10 +78,11 @@ const card = b => b.evaluate(`(() => { const e = document.getElementById('guide-
   await b.evaluate(`document.querySelector('#quick-start .qs-item[data-i="1"]').click()`); await sleep(1000);
   R.check("빠른 시작 '통근권 찾기' → 통근권 패널", await b.evaluate(`document.getElementById('cm-panel') && document.getElementById('cm-panel').style.display !== 'none'`));
   await b.evaluate(`CommuteMap.hide(); document.querySelector('#quick-start .qs-item[data-i="2"]').click()`); await sleep(500);
-  const inv = await b.evaluate(`({ on: KR_MODE.isInvest(), label: document.querySelector('#quick-start .qs-item[data-i="2"] b').textContent, pressed: document.querySelector('#quick-start .qs-item[data-i="2"]').getAttribute('aria-pressed') })`);
-  R.check("빠른 시작 '투자 모드' → 켜지고 칸이 '켜짐' 표시", inv.on && /켜짐/.test(inv.label) && inv.pressed === 'true', inv);
+  // v352 기준 다시 정함(v351 로컬 검사): 빠른 시작 2번 칸은 '역 시세 지도'(평당 시세 색칠 켜고 끄기) — 투자 모드 칸은 없어졌다(guide.js ITEMS)
+  const inv = await b.evaluate(`({ on: document.getElementById('layer-price').checked, label: document.querySelector('#quick-start .qs-item[data-i="2"] b').textContent, pressed: document.querySelector('#quick-start .qs-item[data-i="2"]').getAttribute('aria-pressed') })`);
+  R.check("빠른 시작 '역 시세 지도' → 시세 색칠 켜지고 칸이 '시세 지도 ✓' 표시", inv.on && /시세 지도/.test(inv.label) && inv.pressed === 'true', inv);
   await b.evaluate(`document.querySelector('#quick-start .qs-item[data-i="2"]').click()`); await sleep(400);
-  R.check("한 번 더 누르면 꺼짐", await b.evaluate(`!KR_MODE.isInvest()`));
+  R.check("한 번 더 누르면 꺼짐", await b.evaluate(`!document.getElementById('layer-price').checked`));
   const exc = b.logs.filter(l => /EXC/.test(l));
   R.check('예외 0', exc.length === 0, exc.slice(0, 3));
   b.close();

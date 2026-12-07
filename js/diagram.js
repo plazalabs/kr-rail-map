@@ -107,14 +107,21 @@ const DiagramMode = (() => {
   }
 
   /* ---------- 네트워크 구성 ---------- */
+  // 노선도는 운행 중 노선만 그린다
+  function drawable(f) {
+    const st = (f.properties.status || 'open').toLowerCase();
+    return st !== 'construction' && st !== 'proposed' && st !== 'planned';
+  }
   function buildNetwork() {
     const visible = getVisible ? new Set(getVisible()) : null;
-    const lines = LINES.filter(f => {
-      const p = f.properties;
-      if (visible && !visible.has(p.id)) return false;
-      const st = (p.status || 'open').toLowerCase();
-      return st !== 'construction' && st !== 'proposed' && st !== 'planned';
-    });
+    let lines = LINES.filter(f => (!visible || visible.has(f.properties.id)) && drawable(f));
+    // v352: 계획 노선 하나만 골라 본 상태(검색 GTX-D 등)면 그릴 노선이 0개 → 빈 화면 대신 지금 범위(수도권/전국)의 운행 노선으로 그린다
+    let fallback = false;
+    if (!lines.length && visible) {
+      const base = typeof scopeLines === 'function' ? scopeLines() : LINES;
+      lines = base.filter(drawable);
+      fallback = true;
+    }
 
     let latSum = 0, cnt = 0;
     lines.forEach(f => flatCoords(f.geometry).forEach(c => { latSum += c[1]; cnt++; }));
@@ -211,7 +218,7 @@ const DiagramMode = (() => {
       if (b) b.deg++;
     });
 
-    return { nodes: arr, nodeMap: nodes, edges, lines: lineSeqs };
+    return { nodes: arr, nodeMap: nodes, edges, lines: lineSeqs, fallback };
   }
 
   /* ---------- 돋보기 (역이 몰린 도시를 넓혀 그린다) ----------
@@ -470,7 +477,7 @@ const DiagramMode = (() => {
     labelCtx = { nodes, gLabels, fg, muted };
     placeLabels(1);
 
-    return { svg, W, H, nodeCount: nodes.length, edgeCount: N.edges.length, lineCount: new Set(N.lines.map(ls => ls.line.properties.id)).size };
+    return { svg, W, H, nodeCount: nodes.length, edgeCount: N.edges.length, lineCount: new Set(N.lines.map(ls => ls.line.properties.id)).size, fallback: !!N.fallback };
   }
 
   /* ---------- 라벨 배치 (확대 수준에 따라 다시 계산) ---------- */
@@ -643,7 +650,9 @@ const DiagramMode = (() => {
         scroll.appendChild(canvas);
         viewW = out.W; viewH = out.H;
         // 역 수는 쓰지 않는다 — 노선도의 점은 환승역을 하나로 합친 그림 점이라 역 수(역 id 개수)와 다르다
-        bar.querySelector('.dg-hint').textContent = '노선 ' + out.lineCount + '개를 그렸습니다';
+        bar.querySelector('.dg-hint').textContent = out.fallback
+          ? '고른 노선은 개통 전이라 노선도에 없어요 — 운행 중 노선 ' + out.lineCount + '개를 그렸습니다'
+          : '노선 ' + out.lineCount + '개를 그렸습니다';
         // 만든 시간(ms)은 사용자에게 뜻이 없다 — 개발 확인용으로 콘솔에만 (정반합 8차 A15, 2026-11-15)
         try { if (/[?&]dev=1/.test(location.search)) console.log('[노선도] ' + Math.round(performance.now() - t0) + 'ms'); } catch (e) { /* 무시 */ }
         centerOnCore();

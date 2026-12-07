@@ -196,6 +196,15 @@ async function ensureToolbar(b, sel) {
       last = r;
     }
   }
+  // v352: 누를 단추가 닫힌 툴바 메뉴(지도·분석·저장…) 안에 있으면 그 메뉴부터 연다 — 노선도·배경 지도 단추가 '지도' 메뉴로
+  // 옮겨 간 뒤 시험이 메뉴를 안 열고 바로 눌러 '보이지 않음'으로 늘 실패했다(v351 로컬 검사: 앱은 정상)
+  if (sel) {
+    const q = await b.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || e.classList.contains('tb-dropbtn')) return null;
+      const dd = e.closest('.tb-dropdown'); if (!dd || dd.classList.contains('open')) return null;
+      const bt = dd.querySelector('.tb-dropbtn'); if (!bt) return null; if (bt.scrollIntoView) bt.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      const r = bt.getBoundingClientRect(); return r.width > 0 ? [r.x + r.width / 2, r.y + r.height / 2] : null; })()`);
+    if (q) { await b.click(q[0], q[1]); await sleep(300); }
+  }
   return !!p;
 }
 

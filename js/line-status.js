@@ -103,7 +103,12 @@
     if ((m.s || 'open') === 'open') return nm;
     return nm + ' (' + word(m.s) + (typeof m.y === 'number' ? ' · ' + m.y : '') + ')';
   }
-  var api = { WORDS: WORDS, word: word, label: label, name: name, register: register };
+  /* v352: 노선 길이 한 곳 — 공식 연장(km_official, 개략선 노선)이 있으면 그것, 없으면 지도 선을 잰 값(measured).
+   * 사이드바 목록·타임라인이 이 함수 하나를 쓴다 (v351 로컬 검사: 목록 3.0km vs 타임라인 3.9km) */
+  function lengthKm(props, measured) {
+    return props && typeof props.km_official === "number" ? props.km_official : measured;
+  }
+  var api = { WORDS: WORDS, word: word, label: label, name: name, register: register, lengthKm: lengthKm };
   if (typeof globalThis !== 'undefined') globalThis.LineStatus = api;
   if (typeof window !== 'undefined') window.LineStatus = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

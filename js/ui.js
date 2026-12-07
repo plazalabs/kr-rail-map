@@ -299,6 +299,33 @@ const UI = (() => {
       });
     });
     document.addEventListener('click', closeDropdowns);
+    initOutsideGuard();
+  }
+  /* v352: 툴바 메뉴·폰 더보기 시트가 열린 채 바깥을 누르면 '닫기만' 한다 — 그 아래 사이드바 체크박스·지도 역까지
+   * 같이 눌리던 것(v351 로컬 검사 C-9). 누름(pointerdown)은 막지 않아 지도 끌기는 그대로, 뒤따르는 click 하나만 삼킨다. */
+  function initOutsideGuard() {
+    let swallow = false, timer = 0;
+    window.addEventListener('pointerdown', e => {
+      swallow = false;
+      const t = e.target;
+      if (!t || !t.closest) return;
+      const dd = document.querySelector('.tb-dropdown.open');
+      const more = document.body.classList.contains('tb-more-open');
+      if (!dd && !more) return;
+      if (dd && (dd.contains(t) || t.closest('.tb-dropbtn'))) return;   // 메뉴 안 · 다른 메뉴 단추(바로 바꿔 열기)
+      if (more && t.closest('#toolbar, #tabbar, .tb-dropmenu')) return;
+      if (!more && t.closest('#toolbar')) return;
+      swallow = true;
+      clearTimeout(timer);
+      timer = setTimeout(() => { swallow = false; }, 1000);
+    }, true);
+    window.addEventListener('click', e => {
+      if (!swallow) return;
+      swallow = false;
+      e.preventDefault();
+      e.stopPropagation();
+      closeDropdowns();
+    }, true);
   }
 
   /* ---------- 키보드 ---------- */

@@ -4,11 +4,11 @@
  *  - GeoJSON 데이터: Cache First (최초 로드 후 캐시)
  *  - 지도 타일: Network First (오프라인이면 캐시된 타일만, 최대 200개)
  */
-const APP_CACHE = 'kr-rail-map-app-v356';
+const APP_CACHE = 'kr-rail-map-app-v358';
 // 실거래 자료 달 — 매달 자동 갱신(.github/workflows/data-refresh.yml)이 바꾼다. 데이터는 캐시 우선이라
 // 이름이 바뀌어야 다시 찾은 사람도 새 시세를 받는다.
 const DATA_REV = '202609';
-const DATA_CACHE = 'kr-rail-map-data-v356-r' + DATA_REV;
+const DATA_CACHE = 'kr-rail-map-data-v357-r' + DATA_REV;
 const TILE_CACHE = 'kr-rail-map-tiles-v1';
 const MAX_TILE_ENTRIES = 200;
 
@@ -74,6 +74,7 @@ const APP_SHELL = [
   './js/quiz.js',
   './js/home-cards.js',
   './js/active-layers.js',
+  './js/plan5-layer.js',
   './js/wait-setting.js',
   './js/page-keys.js',
   './js/station-talk.js',
@@ -115,7 +116,7 @@ function isTileRequest(url) {
 }
 
 function isDataRequest(url) {
-  // 데이터는 geojson 뿐 아니라 data/ 아래 json 도 있다 (station-price.json).
+  // 데이터는 geojson(lines·stations·exits·plan5) 뿐 아니라 data/ 아래 json 도 있다 (station-price.json).
   // 예전엔 .geojson 만 잡아서 시세 json 이 앱 셸 캐시로 들어갔다.
   if (url.pathname.endsWith('.geojson')) return true;
   return url.pathname.includes('/data/') && url.pathname.endsWith('.json');

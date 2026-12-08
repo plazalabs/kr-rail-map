@@ -2619,6 +2619,7 @@ function clearRouteHighlight() {
   } catch (e) {}
   // 라벨 필터를 원래(보이는 노선)로 되돌린다
   if (map.getLayer('station-labels') && typeof updateFilters === 'function') updateFilters();
+  if (typeof Plan5Layer !== 'undefined' && Plan5Layer.syncDim) Plan5Layer.syncDim();
 }
 window.clearRouteHighlight = clearRouteHighlight;
 window.highlightRoute = highlightRoute;
@@ -2821,6 +2822,11 @@ Promise.all([styleReadyP, dataPromise]).then(() => {
   if (typeof HomeCards !== 'undefined' && HomeCards.init) HomeCards.init();   
   if (typeof ActiveLayers !== 'undefined' && ActiveLayers.init) ActiveLayers.init();   // 지도 위 '켜진 분석' 표시 (68점 감사 12번)   // 사이드바 TOP 3·커뮤니티 (한가할 때 받음)   // 나에게 맞는 역 찾기 (질문 4개, ?quiz=1 결과 주소)   // RAIL MARKET MAP 역 타일 (?market=1 이면 바로 연다, 2026-11-13)   // 지도 안 떡상 패널 (?rocket=1 이면 바로 연다)
   if (typeof StationArea !== 'undefined') { StationArea.init(map, STATIONS); StationArea.setLines([...visibleLines]); }
+  if (typeof Plan5Layer !== 'undefined' && Plan5Layer.init) {
+    const baseOpacities = { 'rail-lines': 0.9, 'rail-lines-casing': CASING_OPACITY };
+    UNOPENED_LINE_LAYERS.forEach(id => { baseOpacities[id] = UNOPENED_OPACITY; });
+    Plan5Layer.init(map, { baseOpacities });
+  }
   if (!focusLineFromUrl()) { restoreViewFromUrl(); restoreFromUrl(); }
 }).catch(e => { console.error('첫 화면 준비 실패', e); setStatus('지도 자료를 불러오지 못했습니다. 새로고침해 주세요.'); });
 // 베이스맵 교체(setStyle) 시 커스텀 레이어가 날아가므로 복원
@@ -2835,6 +2841,7 @@ function restoreCustomLayers(styleReady) {
     if (typeof StationPriceLayer !== 'undefined' && StationPriceLayer.restore) StationPriceLayer.restore();
     if (typeof StationJeonse !== 'undefined' && StationJeonse.restore) StationJeonse.restore();
     if (typeof StationRocket !== 'undefined') StationRocket.restore();
+    if (typeof Plan5Layer !== 'undefined' && Plan5Layer.restore) Plan5Layer.restore();
     // K10: 배경(일반·위성·흑백)·테마를 바꾸면 경로 선은 스타일과 함께 사라지고 역 칩만 남던 것 → 경로를 다시 그린다
     if (lastRoute) { const r = lastRoute; highlightRoute(r.path, r.legs, { keepView: true }); }
   }
@@ -3076,6 +3083,7 @@ function showStation(feature, lngLat) {
 // 말풍선은 역에 붙어 지도를 따라 움직이고, 역이 화면 밖으로 나가면 닫힌다.
 function openStationPopup(feature) {
   closeStationPopup();
+  if (typeof Plan5Layer !== 'undefined' && Plan5Layer.closePopup) Plan5Layer.closePopup();
   const p = feature.properties;
   const orig = STATIONS.find(s => s.properties.id === p.id);
   if (!orig) return;
@@ -3243,6 +3251,7 @@ map.on('click', e => {
     if (typeof RocketPanel !== 'undefined' && RocketPanel.handleMapClick && RocketPanel.handleMapClick(feats[0])) return;
   }
   if (typeof StationPriceLayer !== 'undefined' && StationPriceLayer.handleMapClick && StationPriceLayer.handleMapClick(e)) return;
+  if (!feats.length && typeof Plan5Layer !== 'undefined' && Plan5Layer.handleMapClick && Plan5Layer.handleMapClick(e)) return;
   if (!feats.length) return;
   // 역 상세 대신 말풍선 [출발][도착][역 정보] — 지도만으로 출발·도착을 정한다
   openStationPopup(feats[0]);

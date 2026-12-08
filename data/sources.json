@@ -1,6 +1,6 @@
 {
   "schema": "kr-rail-map/sources/1",
-  "updated": "2026-12-04",
+  "updated": "2026-12-08",
   "generated_by": "data/build_sources.py",
   "note": "이 사이트가 쓰는 모든 원천과 그 이용 조건. 사람이 읽는 표는 data.html 이고, 이 파일이 원본이다. 표는 이 파일에서 자동으로 만들어진다 — 둘이 어긋나면 테스트가 실패한다.",
   "licences": {
@@ -635,6 +635,23 @@
       ],
       "commercial": "allowed",
       "caveat": "추정값이다. 개통 전 노선은 발표 기준이다."
+    },
+    {
+      "id": "plan5-hearing",
+      "title": "제5차 국가철도망 구축계획(안) 수도권 노선",
+      "provider": "한국교통연구원 공청회 발표(2026-12-04) 보도 — 철도경제신문",
+      "attribution": "제5차 국가철도망 구축계획(안) 공청회 발표 보도(철도경제신문)",
+      "url": "https://www.redaily.co.kr/news/articleView.html?idxno=18411",
+      "licence": "site-terms-unverified",
+      "obtained": "철도경제신문 공청회 발표 화면 보도(2026-12-04) + 자체 개략선 작성",
+      "snapshot": "2026-12-04 (확정 고시 전)",
+      "used_for": "5차 철도망 계획(안) 지도 레이어 (수도권)",
+      "feeds": [
+        "data/plan5.geojson"
+      ],
+      "affects": [],
+      "commercial": "unverified",
+      "caveat": "공청회 초안(확정 고시 전)이며 보도 기준이다. 개략선은 시·종점을 이은 참고선으로 실제 선로·역 위치와 다르다."
     }
   ],
   "not_used": [

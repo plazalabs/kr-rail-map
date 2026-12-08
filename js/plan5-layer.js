@@ -158,6 +158,7 @@
       'max-height:50vh;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;' +
       'padding:14px 14px 12px;background:var(--panel);color:var(--text);border:1px solid var(--border);' +
       'border-radius:12px;box-shadow:var(--shadow-lg,0 12px 32px rgba(16,24,40,.14))}' +
+      '#p5-sheet.p5-above-tabbar{bottom:calc(var(--p5-tabbar-h,56px) + 8px + env(safe-area-inset-bottom))}' +
       '#p5-sheet[hidden]{display:none}' +
       '#p5-sheet .p5-popup{min-width:0;max-width:none}' +
       '#p5-sheet .p5-pop-title{padding-right:44px}' +
@@ -410,6 +411,28 @@
     return sheetEl;
   }
 
+  function positionSheet() {
+    if (!sheetEl || typeof document === 'undefined') return;
+    var tab = document.getElementById('tabbar');
+    var show = false;
+    var h = 0;
+    if (tab && !tab.hidden) {
+      var cs = typeof getComputedStyle === 'function' ? getComputedStyle(tab) : null;
+      if (!cs || (cs.display !== 'none' && cs.visibility !== 'hidden')) {
+        var r = tab.getBoundingClientRect ? tab.getBoundingClientRect() : null;
+        var vh = typeof window !== 'undefined' ? (window.innerHeight || 0) : 0;
+        if (r && r.height > 0 && r.top > 0 && (!vh || r.bottom >= vh - 2)) {
+          show = true;
+          var padB = cs ? (parseFloat(cs.paddingBottom) || 0) : 0;
+          h = Math.ceil(r.height - padB);
+        }
+      }
+    }
+    sheetEl.classList.toggle('p5-above-tabbar', show);
+    if (show && h > 0) sheetEl.style.setProperty('--p5-tabbar-h', h + 'px');
+    else sheetEl.style.removeProperty('--p5-tabbar-h');
+  }
+
   function closePopup() {
     if (popup) {
       try { popup.remove(); } catch (e) { /* 무시 */ }
@@ -471,6 +494,7 @@
         });
       }
       sh.scrollTop = 0;
+      positionSheet();
       sh.hidden = false;
       return;
     }
@@ -627,7 +651,10 @@
       }, true);
       window.addEventListener('resize', function () {
         positionBelowChip();
-        if (sheetEl && !sheetEl.hidden && !isPhone()) closePopup();
+        if (sheetEl && !sheetEl.hidden) {
+          if (!isPhone()) closePopup();
+          else positionSheet();
+        }
       });
       if (typeof MutationObserver !== 'undefined') {
         var rp = document.getElementById('route-panel');

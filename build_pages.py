@@ -111,6 +111,8 @@ LOOP_START = {
     "seoul-subway-line-2": "시청",
 }
 
+PLAN5_TITLE = "제5차 국가철도망 구축계획 안(2026-12-04 공청회) 기준 — 확정 고시 전"
+
 
 def line_kind(p):
     return KIND_KO.get(p.get("id")) or CAT_KO.get(p.get("category"), "철도")
@@ -426,7 +428,7 @@ def main():
             else:
                 src_links = ""
             plan_html = ('<div class="plan"><b>' + esc(p["plan_stage"]) + '</b>' +
-                         (' <span class="p5">' + esc(p["plan5"]) + '</span>' if p.get("plan5") else '') +
+                         (' <span class="p5" title="' + esc(PLAN5_TITLE) + '">' + esc(p["plan5"]) + '</span>' if p.get("plan5") else '') +
                          ' · 개통: ' + esc(p.get("opened") or "미정") +
                          '<br>근거: ' + esc(p.get("plan_basis") or "") +
                          (' · ' + src_links if src_links else "") +

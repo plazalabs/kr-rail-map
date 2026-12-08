@@ -834,10 +834,10 @@ const DiagramMode = (() => {
         ids.map(id => '<div style="display:flex;align-items:center;gap:5px;margin:2px 0">' +
           '<i style="width:7px;height:7px;border-radius:50%;background:' + colorOf(id) + '"></i>' +
           esc(nameOf(id)) + '</div>').join('') +
-        '<div style="display:flex;gap:5px;margin-top:8px">' +
-        '<button data-act="from" style="flex:1;padding:5px 0;border:1px solid var(--border);border-radius:6px;background:var(--input);font-size:var(--fs-xs);font-weight:600;color:var(--text)">출발</button>' +
-        '<button data-act="to" style="flex:1;padding:5px 0;border:1px solid var(--border);border-radius:6px;background:var(--input);font-size:var(--fs-xs);font-weight:600;color:var(--text)">도착</button>' +
-        '<button data-act="info" title="노선도를 닫고 지도에서 이 역 정보 열기" style="flex:1.6;padding:5px 0;border:1px solid var(--border);border-radius:6px;background:var(--input);font-size:var(--fs-xs);font-weight:600;color:var(--text)">지도에서 보기</button>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px">' +
+        '<button data-act="from" style="flex:1 0 auto;padding:5px 8px;white-space:nowrap;flex-shrink:0;border:1px solid var(--border);border-radius:6px;background:var(--input);font-size:var(--fs-xs);font-weight:600;color:var(--text)">출발</button>' +
+        '<button data-act="to" style="flex:1 0 auto;padding:5px 8px;white-space:nowrap;flex-shrink:0;border:1px solid var(--border);border-radius:6px;background:var(--input);font-size:var(--fs-xs);font-weight:600;color:var(--text)">도착</button>' +
+        '<button data-act="info" title="노선도를 닫고 지도에서 이 역 정보 열기" style="flex:1 0 auto;padding:5px 8px;white-space:nowrap;flex-shrink:0;border:1px solid var(--border);border-radius:6px;background:var(--input);font-size:var(--fs-xs);font-weight:600;color:var(--text)">지도에서 보기</button>' +
         '</div>';
       card.querySelectorAll('button').forEach(b => {
         b.onclick = ev => {

@@ -939,7 +939,7 @@ function showLineFocusCard(f) {
   plan5.title = p.plan5 ? '제5차 국가철도망 구축계획 안(2026-12-04 공청회) 기준 — 확정 고시 전' : '';
   const lStats = lineStats(p.id);
   const showMeta = !!(p.stations_label || (typeof p.stations_total === 'number' && p.stations_total > lStats.stations));
-  const metaTxt = showMeta ? `${lStats.km.toFixed(1)}km · ${LineStatus.stationLabel(p, lStats.stations)}` : '';
+  const metaTxt = showMeta ? [`${lStats.km.toFixed(1)}km`, LineStatus.stationLabel(p, lStats.stations)].filter(Boolean).join(' · ') : '';
   if (metaTxt) {
     metaEl.textContent = metaTxt;
     metaEl.hidden = false;

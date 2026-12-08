@@ -1,6 +1,6 @@
 /* index.html 에 인라인으로 있던 스크립트 — CSP(script-src 'self') 때문에 파일로 뺐다 (6차 K15 ①B3, 2026-11-14) */
 // 이 화면의 판 이름 — sw.js 의 APP_CACHE 와 늘 같아야 한다 (tests/data/regression/sw-version.test.mjs 가 확인)
-const PAGE_VERSION = 'kr-rail-map-app-v359';
+const PAGE_VERSION = 'kr-rail-map-app-v361';
 if ('serviceWorker' in navigator) {
   // 이미 옛 워커가 이 화면을 맡고 있었으면, 새 워커가 넘겨받을 때 '새 버전' 알림 (올린 직후 첫 방문이 옛 화면인 문제, 2026-11-14)
   const hadController = !!navigator.serviceWorker.controller;

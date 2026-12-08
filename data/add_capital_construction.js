@@ -102,6 +102,7 @@ const DEF = [
     stops: [], placeholder: [[127.0821, 37.8069], [127.2051, 37.8965]],
     missing: ['옥정중앙', '소흘', '대진대', '포천'],
     note: '옥정~포천 16.9km',
+    km_official: 16.9,   // 2025-06 사업계획 승인 연장(경인일보 kyeongin.com/article/1744441 · 2022 기본계획 땐 17.1km)
   },
   {
     id: 'wirye-line', name_ko: '위례선(트램)', name_en: 'Wirye Line (Tram)', color: '#808080', category: 'urban',

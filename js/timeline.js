@@ -112,6 +112,25 @@
     });
   }
 
+  function humanizeNote(note) {
+    if (!note) return '';
+    var out = String(note);
+    var ordered = lines.slice().sort(function (a, b) {
+      var la = (a && a.properties && a.properties.id) ? a.properties.id.length : 0;
+      var lb = (b && b.properties && b.properties.id) ? b.properties.id.length : 0;
+      return lb - la;
+    });
+    for (var i = 0; i < ordered.length; i++) {
+      var lp = ordered[i] && ordered[i].properties;
+      if (!lp || !lp.id || out.indexOf(lp.id) === -1) continue;
+      var nm = LineStatus.name(lp.id, lp.name_ko);
+      if (!nm || nm === lp.id) continue;
+      var escId = lp.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      out = out.replace(new RegExp('(^|[^a-z0-9-])' + escId + '(?=$|[^a-z0-9-])', 'g'), '$1' + nm);
+    }
+    return out;
+  }
+
   function buildEntries() {
     return targetLines().map(function (f) {
       var p = f.properties;
@@ -133,8 +152,8 @@
         // v351: 선이 개략선이면 그린 길이가 실제와 다르다 — 공식 연장(km_official)이 있으면 그것 (우이신설 방학 연장 3.0 → 3.94km)
         km: LineStatus.lengthKm(p, lineLengthKm(f)),
         stations: sc,                // null이면 표시 생략
-        stationsLabel: LineStatus.stationLabel ? LineStatus.stationLabel(p, sc) : (sc != null ? sc + '역' : ''),
-        note: p.note || ''
+        stationsLabel: LineStatus.stationLabel ? LineStatus.stationLabel(p, sc) : (sc != null && sc > 0 ? sc + '역' : ''),
+        note: humanizeNote(p.note || '')
       };
     });
   }
@@ -211,7 +230,7 @@
   function itemHtml(e) {
     var meta = [];
     if (e.stationsLabel) meta.push(e.stationsLabel);
-    else if (e.stations != null) meta.push(e.stations + '역');
+    else if (e.stations != null && e.stations > 0) meta.push(e.stations + '역');
     meta.push(e.km.toFixed(1) + 'km');
     return '<div class="rt-item" data-line-id="' + escapeHtml(e.id) + '" title="클릭하면 지도에서 강조">' +
       '<span class="rt-dot" style="background:' + escapeHtml(e.color) + '"></span>' +
@@ -243,7 +262,8 @@
       extractOpeningYear: extractOpeningYear,
       fmtYear: fmtYear,
       lineLengthKm: lineLengthKm,
-      stationCount: stationCount
+      stationCount: stationCount,
+      humanizeNote: humanizeNote
     }
   };
 })();

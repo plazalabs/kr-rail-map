@@ -51,6 +51,8 @@
   var popup = null;
   var sheetEl = null;
   var listenersBound = false;
+  var routeCollapsed = false;
+  var openBeforeRoute = null;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -215,6 +217,38 @@
     legendEl.style.top = '';
   }
 
+  function setLegendOpen(open) {
+    if (!legendEl) return;
+    legendEl.classList.toggle('open', !!open);
+    var toggleBtn = legendEl.querySelector('.p5-toggle');
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function syncRoute(active) {
+    var routeOn = active === undefined ? isRouteActive() : !!active;
+    if (isMobile()) return;
+    if (routeOn) {
+      if (legendEl && !legendEl.hidden) {
+        if (!routeCollapsed) {
+          openBeforeRoute = legendEl.classList.contains('open');
+          routeCollapsed = true;
+        }
+        setLegendOpen(false);
+        positionBelowChip();
+      }
+      return;
+    }
+    if (routeCollapsed) {
+      var restoreOpen = openBeforeRoute !== null ? openBeforeRoute : true;
+      routeCollapsed = false;
+      openBeforeRoute = null;
+      if (legendEl && !legendEl.hidden) {
+        setLegendOpen(restoreOpen);
+        positionBelowChip();
+      }
+    }
+  }
+
   function renderLegend() {
     var el = ensureLegend();
     if (!el) return;
@@ -237,7 +271,12 @@
         '</details>';
     }
 
-    var startOpen = !isMobile();
+    var routeOn = isRouteActive();
+    var startOpen = !isMobile() && !routeOn;
+    if (routeOn && !isMobile()) {
+      if (!routeCollapsed) openBeforeRoute = true;
+      routeCollapsed = true;
+    }
     el.classList.toggle('open', startOpen);
 
     el.innerHTML =
@@ -260,8 +299,8 @@
     if (toggleBtn) {
       toggleBtn.addEventListener('click', function () {
         var next = !el.classList.contains('open');
-        el.classList.toggle('open', next);
-        toggleBtn.setAttribute('aria-expanded', next ? 'true' : 'false');
+        setLegendOpen(next);
+        if (routeCollapsed) openBeforeRoute = next;
       });
     }
     var closeBtn = el.querySelector('.p5-close');
@@ -579,6 +618,8 @@
     on = !!v;
     setCheckbox(on);
     if (!on) {
+      routeCollapsed = false;
+      openBeforeRoute = null;
       closePopup();
       removeLayers();
       restoreDim();
@@ -696,6 +737,7 @@
     isOn: function () { return on; },
     restore: restore,
     syncDim: syncDim,
+    syncRoute: syncRoute,
     handleMapClick: handleMapClick,
     closePopup: closePopup,
     BADGE_TEXT: BADGE_TEXT,

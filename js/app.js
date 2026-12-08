@@ -68,6 +68,31 @@ const map = new maplibregl.Map({
 // F5: PC 떠 있는 사이드바 카드만큼 지도 왼쪽 여백 (ui.js 가 지도보다 먼저 실행되므로 여기서 연결)
 if (window.KR_syncSidePad) { window.KR_syncSidePad(); map.on('resize', window.KR_syncSidePad); }
 map.addControl(new maplibregl.NavigationControl(), 'bottom-right');
+// 배경 지도(특히 위성 Esri) 초기 로드·전환 시 compact 출처 상자를 접힌(ⓘ) 상태로 둔다.
+// 사용자가 ⓘ(.maplibregl-ctrl-attrib-button)를 누르면 기본 토글로 펼쳐진다.
+let pendingAttribCollapse = true;
+function collapseAttribution() {
+  const attr = map && map.getContainer ? map.getContainer().querySelector('.maplibregl-ctrl-attrib') : null;
+  if (!attr) return;
+  attr.classList.add('maplibregl-compact');
+  attr.classList.remove('maplibregl-compact-show');
+  attr.removeAttribute('open');
+}
+function scheduleCollapseAttribution() {
+  if (!pendingAttribCollapse) return;
+  collapseAttribution();
+  requestAnimationFrame(() => { if (pendingAttribCollapse) collapseAttribution(); });
+}
+map.getContainer().addEventListener('click', e => {
+  if (e.target && e.target.closest && e.target.closest('.maplibregl-ctrl-attrib-button')) {
+    pendingAttribCollapse = false;
+  }
+}, true);
+collapseAttribution();
+map.on('style.load', scheduleCollapseAttribution);
+map.on('styledata', () => { if (pendingAttribCollapse) collapseAttribution(); });
+map.on('sourcedata', () => { if (pendingAttribCollapse) collapseAttribution(); });
+map.on('resize', () => { if (pendingAttribCollapse) collapseAttribution(); });
 // 배경 지도 '설계도(스타일 JSON)'가 적용되는 순간 — 철도 노선은 이때부터 그릴 수 있다.
 // map 'load' 는 배경 지도의 글꼴·그림·첫 타일까지 다 받아야 오는데, 무료 지도 서버가 느리면 6~9초 걸렸다
 // (2026-11-12 실측: 첫 글자 1.9초, 노선 8.7초). 노선을 배경 지도에 묶어 두지 않는다.
@@ -163,7 +188,9 @@ function applyView() {
     // diff:false — 기본 diff 모드는 커스텀 레이어를 지우면서 style.load 를
     // 쏘지 않아 restoreCustomLayers 가 영영 못 돈다 (테마·배경 전환 시 노선 소실).
     // 전체 교체로 style.load 를 보장해 기존 복원 경로를 탄다.
+    pendingAttribCollapse = true;
     map.setStyle(baseStyle(), { diff: false });
+    scheduleCollapseAttribution();
   }
   // 예전: 캔버스 전체 grayscale 필터 → 노선·경로 색까지 회색이 됐다 (K8). 이제 배경 레이어만 grayBasemap 이 바꾼다.
   if (location.hash !== '#' + mode) history.replaceState(null, '', '#' + mode);
@@ -2306,6 +2333,7 @@ function highlightRoute(path, legs, opt) {
   if (!map || !path || !path.length) return;
   clearRouteHighlight();
   lastRoute = { path, legs };
+  if (typeof Plan5Layer !== 'undefined' && Plan5Layer.syncRoute) Plan5Layer.syncRoute(true);
   syncRouteOthersBtn();
   if (typeof closeStationPopup === 'function') closeStationPopup();
 
@@ -2512,7 +2540,16 @@ function highlightRoute(path, legs, opt) {
   // 길찾기 창이 가리는 쪽을 비워 둔다 — 데스크톱은 오른쪽 400px 창, 휴대폰은 위 검색바·번호표와 아래 시트·탭바
   const routePad = () => {
     const m = window.innerWidth <= 980, el = document.getElementById('route-panel');
-    if (!m) return { top: 115, bottom: 85, left: 70, right: 440 };
+    if (!m) {
+      let top = 115;
+      const p5 = document.getElementById('plan5-legend');
+      if (p5 && !p5.hidden) {
+        const pr = p5.getBoundingClientRect();
+        const mr = map.getContainer().getBoundingClientRect();
+        if (pr.height > 0) top = Math.max(top, Math.min(Math.round(window.innerHeight * 0.3), Math.ceil(pr.bottom - mr.top) + 64));
+      }
+      return { top, bottom: 85, left: 70, right: 440 };
+    }
     const topBar = mobileTopBarHeight();
     const tabH = mobileTabBarHeight();
     const sh = el && !el.hidden ? Math.min(el.getBoundingClientRect().height, window.innerHeight * 0.6) : 0;
@@ -2620,6 +2657,7 @@ function clearRouteHighlight() {
   // 라벨 필터를 원래(보이는 노선)로 되돌린다
   if (map.getLayer('station-labels') && typeof updateFilters === 'function') updateFilters();
   if (typeof Plan5Layer !== 'undefined' && Plan5Layer.syncDim) Plan5Layer.syncDim();
+  if (typeof Plan5Layer !== 'undefined' && Plan5Layer.syncRoute) Plan5Layer.syncRoute(false);
 }
 window.clearRouteHighlight = clearRouteHighlight;
 window.highlightRoute = highlightRoute;

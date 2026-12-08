@@ -23,7 +23,7 @@
       '#al-chip[hidden]{display:none}#al-chip b{font-weight:800}#al-chip span{color:var(--muted)}' +
       '@media (min-width:981px){#al-chip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       'body:not(.sidebar-hidden) #al-chip{left:356px;max-width:min(420px,calc(100% - 376px))}}' +
-      '@media (max-width:768px){#al-chip{top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));left:8px}}';
+      '@media (max-width:768px){#al-chip{top:auto;bottom:calc(124px + env(safe-area-inset-bottom,0px));left:8px;max-width:calc(100% - 62px)}}';
     document.head.appendChild(s);
   }
   function update() {

@@ -178,15 +178,29 @@ body.sidebar-hidden #sidebar { display: none; }
   background: var(--border-strong); border-radius: 6px;
   border: 3px solid var(--panel);
 }
-.sb-head { display: flex; align-items: center; justify-content: space-between; }
+.sb-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.sb-head #sidebar-close { margin-left: auto; flex: 0 0 auto; }
 .brand {
   font-size: var(--fs-xl); font-weight: 700; letter-spacing: -0.03em;
   display: flex; align-items: center; gap: 7px;
+  white-space: nowrap; flex: 0 0 auto;
 }
 .brand::before {
   content: ""; width: 4px; height: 17px; border-radius: 2px;
   background: linear-gradient(180deg, #0052a4 0%, #0052a4 33%, #00a84d 33%, #00a84d 66%, #ef7c1c 66%);
 }
+.beta-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; height: 18px; padding: 0 6px;
+  font-size: var(--fs-xs); font-weight: 600; line-height: 1; letter-spacing: -0.01em;
+  color: var(--muted); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 999px;
+  text-decoration: none; white-space: nowrap;
+  transition: background .12s, color .12s, border-color .12s;
+}
+.beta-badge[hidden] { display: none; }
+.beta-badge:hover { background: var(--hover); color: var(--text); border-color: var(--border-strong); }
+.beta-badge:focus-visible { outline: none; box-shadow: var(--ring); }
 .tag {
   font-size: var(--fs-xs); font-weight: 600; letter-spacing: .02em;
   color: var(--accent-text); background: var(--accent);

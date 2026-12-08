@@ -9,6 +9,16 @@
   'use strict';
   var el = null, isOpen = false, kind = '', last = null, opener = null;
   function B() { return global.KrBoard || (typeof KrBoard !== 'undefined' ? KrBoard : null); }   // board.js 는 const KrBoard (window 에 안 붙음)
+  function feedbackUrl() {
+    var C = (B() && B().cfg && B().cfg()) || global.KR_BOARD_CONFIG || {};
+    return /^https:\/\//.test(C.feedbackUrl || '') ? C.feedbackUrl : null;
+  }
+  function wireBeta() {
+    var b = document.getElementById('beta-badge');
+    if (!b) return;
+    var fb = feedbackUrl();
+    if (fb) { b.href = fb; b.hidden = false; } else { b.removeAttribute('href'); b.hidden = true; }
+  }
   function $(s) { return el.querySelector(s); }
   function track(n, d) { try { if (global.KRTrack) global.KRTrack(n, d); } catch (e) { /* 통계 실패는 무시 */ } }
 
@@ -75,8 +85,7 @@
     document.getElementById('map-wrap').appendChild(el);
     if (global.Icons && Icons.hydrate) try { Icons.hydrate(el); } catch (e) { /* 아이콘 없어도 동작 */ }
 
-    var C = (B() && B().cfg && B().cfg()) || {};
-    var fb = /^https:\/\//.test(C.feedbackUrl || '') ? C.feedbackUrl : null;
+    var fb = feedbackUrl();
     if (fb) { $('.bdp-fb').href = fb; $('.bdp-del').href = fb; } else { $('.bdp-fb').removeAttribute('href'); $('.bdp-del').removeAttribute('href'); }
 
     $('.rkp-close').addEventListener('click', close);
@@ -179,6 +188,7 @@
 
   // 왼쪽 레일·메뉴·첫 화면 '더 보기'의 board.html 링크를 이 패널로 (새 탭·가운데 클릭은 그대로 페이지로)
   function wire() {
+    wireBeta();
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href="board.html"], a[href^="board.html#"]');
       if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;

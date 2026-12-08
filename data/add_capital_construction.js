@@ -29,7 +29,7 @@ const L7 = colorOf('seoul-subway-line-7');
 const KTX = colorOf('gyeongbu-line-ktx');
 const DEF = [
   {
-    id: 'sinansan-line', name_ko: '신안산선', name_en: 'Sinansan Line', color: '#0A8F8F', category: 'metro',
+    id: 'sinansan-line', name_ko: '신안산선', name_en: 'Sinansan Line', color: '#F04938', category: 'metro',
     operator: '넥스트레인(민자 BTO)',
     stops: ['st-2847440772', 'st-5444366645', 'st-6033314429', 'st-6048953575', 'st-5835544502', 'st-6039313670'],
     missing: ['한양대(ERICA)', '호수', '중앙', '성포', '목감', '시흥사거리', '독산', '대림삼거리', '도림사거리'],
@@ -104,7 +104,7 @@ const DEF = [
     note: '옥정~포천 16.9km',
   },
   {
-    id: 'wirye-line', name_ko: '위례선(트램)', name_en: 'Wirye Line (Tram)', color: '#B07A3B', category: 'urban',
+    id: 'wirye-line', name_ko: '위례선(트램)', name_en: 'Wirye Line (Tram)', color: '#808080', category: 'urban',
     operator: '서울시',
     stops: ['st-6039313042', ['북위례', 127.15364, 37.49003, 'Bukwirye', 13437053833],
       ['위례솔', 127.14936, 37.48777, 'Wiryesol', 13437053865], ['덕수고등학교', 127.14579, 37.48527, 'Deoksu High School', 13437053892],

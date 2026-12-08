@@ -213,6 +213,7 @@ const UI = (() => {
     btn.title = label;
   }
   function openDrawer() {
+    if (isMobile() && typeof StationDetail !== 'undefined' && StationDetail.hide) StationDetail.hide();
     document.body.classList.add('drawer-open');
     syncSidebarToggle();
     const b = document.getElementById('sidebar-backdrop');

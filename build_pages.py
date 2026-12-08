@@ -233,12 +233,15 @@ def order_stations(geom, sts, lat0, stops=None, info=None, loop_start=None):
             if d < best[0]:
                 best = (d, base + t * math.sqrt(l2))
         # v352: 겹친 선(1호선 영등포~가산은 본선과 광명 갈래 조각이 겹침)에서는 거의 같은 거리면 앞 줄(본선)에 붙인다
+        # v363: 같은 줄 안에서 선이 되돌아와 겹친 구간(경의·중앙선 가좌~한국항공대)도 먼저 지난 구간에 붙인다
         # 역이 정말 그 선 위에 있을 때만(0.15km 안) — 묵호항처럼 본선 옆 갈래 역까지 본선에 끌려오지 않게
         tol = min((math.sqrt(best[0]) + 0.1) ** 2, 0.15 ** 2)
         near_ = [x for x in cand if x[0] <= tol]
         if near_:
             best = min(near_, key=lambda x: x[1] // 100000)
-            best = min((x for x in near_ if x[1] // 100000 == best[1] // 100000), key=lambda x: x[0])
+            same = [x for x in near_ if x[1] // 100000 == best[1] // 100000]
+            first_pos = min(x[1] for x in same)
+            best = min((x for x in same if x[1] - first_pos <= 0.5), key=lambda x: x[0])
         out.append((best[1], s))
     out.sort(key=lambda x: x[0])
     if loop_start and not stops and info is not None and info.get("is_loop"):

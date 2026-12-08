@@ -156,6 +156,7 @@
     'transition:transform .25s ease,visibility 0s linear .25s}' +
     '#sd-panel.sd-open{transform:translateY(0);visibility:visible;pointer-events:auto;' +
     'transition:transform .25s ease,visibility 0s}' +
+    'body.drawer-open #sd-panel{z-index:43}' +
     '}';
 
   function injectCSS() {

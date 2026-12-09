@@ -15,7 +15,9 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--text);background:var(--bg);line-height:1.6}
 main{max-width:560px;margin:0 auto;padding:56px 20px 80px}
-.bar{display:inline-block;width:6px;height:44px;border-radius:3px;background:linear-gradient(180deg,#0052a4 0 33%,#00a84d 33% 66%,#ef7c1c 66% 100%)}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--text);text-decoration:none;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.brand:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.bar{display:inline-block;flex:none;width:6px;height:44px;border-radius:3px;background:linear-gradient(180deg,#0052a4 0 33%,#00a84d 33% 66%,#ef7c1c 66% 100%)}
 h1{font-size:24px;letter-spacing:-.03em;margin:16px 0 6px}
 p{color:var(--text2);margin:0 0 22px}
 .go{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
@@ -31,7 +33,7 @@ code{font-size:13px;word-break:break-all}
 </head>
 <body>
 <main>
-  <span class="bar" aria-hidden="true"></span>
+  <a class="brand" href="/kr-rail-map/"><span class="bar" aria-hidden="true"></span>몇분컷</a>
   <h1>찾는 페이지가 없어요</h1>
   <p>주소가 바뀌었거나 잘못 입력된 것 같아요. 아래에서 다시 시작해 보세요.</p>
   <ul class="go">

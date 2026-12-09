@@ -51,9 +51,9 @@ const line = {
   properties: {
     id: ID, name_ko: 'GTX-C 상록수 갈래', name_en: 'GTX-C Sangnoksu branch',
     status: 'construction', variants: 1,
-    note: '공사 중 — GTX-C 가 금정에서 갈라져 4호선(안산선) 선로로 상록수까지 간다. 2026년 9월 본공사 착공, 2031년 개통 목표. ' +
+    note: '공사 중 — GTX-C 가 금정에서 갈라져 4호선(안산선) 선로로 상록수까지 간다. 2026-09-15 착공, 2031년 개통 목표. ' +
       "상록수~삼성 '30분대'(안산시 발표 인용 보도) 기준 · 선형: 4호선 선로(OpenStreetMap, ODbL)를 그대로 씀",
-    opened: '2031년 목표 (GTX-C 본선과 같이 — 2026년 9월 본공사 착공)', stops: ['금정', '상록수'],
+    opened: '2031년 목표 (GTX-C 본선과 같이 — 2026-09-15 착공)', stops: ['금정', '상록수'],
     stops_source: '국토교통부·안산시 발표 기준 자체 정리',
     color: C.properties.color, category: 'urban', provisional: true,
     plan_source: '국가·지자체 계획 발표', operator: '-', coord_source: 'osm', coord_method: 'own-align',

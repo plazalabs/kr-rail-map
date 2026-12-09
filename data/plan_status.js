@@ -24,8 +24,8 @@ const PLAN = {
   'gtx-a-changneung': { year: 2030, stage: '신설 승인', basis: '2021-08 신설 승인(LH 비용 부담), LH 광역교통개선대책 개통 2030년으로 변경 (2026-09 보도)', url: 'https://biz.newdaily.co.kr/site/data/html/2026/09/30/2026093000143.html' },
   'gtx-a-pyeongtaek': { year: null, stage: '설계 중', basis: '국가철도공단: 2027년 4분기 설계 마치고 2028년 착공 구상 — 개통 시기 미확정 (2026-04 보도)', url: 'https://news.mtn.co.kr/news-detail/2026042005021558065' },
   'gtx-b': { year: 2031, stage: '공사 중', basis: '민자 구간 착공 보고(2025-03), 공사 72개월 — 2031년 운행 목표 (보도)', url: 'https://news.mtn.co.kr/news-detail/2025080716382129857' },
-  'gtx-c': { year: 2031, stage: '공사 중', basis: '국토교통부: 2026-09-15 민간투자 본공사 착수, 공사 60개월 (2031년 목표)', url: 'https://www.sidae.com/article/2026091509243569574' },
-  'gtx-c-sangnoksu': { year: 2031, stage: '공사 중', basis: 'GTX-C 본선과 같이 2026-09-15 본공사 착수 (2031년 목표)', url: 'https://www.sidae.com/article/2026091509243569574' },
+  'gtx-c': { year: 2031, stage: '공사 중', basis: '국토교통부: 2026-09-15 민간투자 본공사 착수, 공사 60개월 (2031년 목표)', url: 'https://www.sidae.com/article/2026091509243569574', opened: '2031년 목표 (2026-09-15 착공 (국토교통부 2026-09-14 발표), 공사 기간 60개월)' },
+  'gtx-c-sangnoksu': { year: 2031, stage: '공사 중', basis: 'GTX-C 본선과 같이 2026-09-15 본공사 착수 (2031년 목표)', url: 'https://www.sidae.com/article/2026091509243569574', opened: '2031년 목표 (GTX-C 본선과 같이 — 2026-09-15 착공)' },
   // 제5차 국가철도망 구축계획 '안'(2026-12-04 공청회, 연내 확정 고시 목표 — 국토교통부 2026-12-02 보도자료). 사업 목록 = 한국교통연구원 발표 화면(철도경제 보도). 확정 고시 전이라 '안'
   'gtx-d': { year: 2035, stage: '정부 계획(구상)', plan5: '5차 계획안', checked: '2026-12-05', basis: '제5차 국가철도망 계획 안(2026-12-04 공청회) 신규 사업에 GTX-D 포함 — 확정 고시 전. 1단계 2035년 개통 목표는 정부 2기 GTX 구상(2024-01-25 민생토론회, 국토교통부 원문 "1단계 구간은 ’35년 개통 목표" — 목표이며 확정 아님), 노선·역 확정 전', url: 'https://www.redaily.co.kr/news/articleView.html?idxno=18411' },
   'gtx-e': { year: 2035, stage: '정부 계획(구상)', plan5: '5차 계획안', checked: '2026-12-05', basis: '제5차 국가철도망 계획 안(2026-12-04 공청회) 신규 사업에 GTX-E 포함 — 확정 고시 전. 2035년 개통 목표는 정부 2기 GTX 구상(2024-01-25 민생토론회), 노선·역 확정 전', url: 'https://www.redaily.co.kr/news/articleView.html?idxno=18411' },

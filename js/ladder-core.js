@@ -543,14 +543,34 @@
   }
 
   function baseLabel(base) {
-    var lbl = (base && base.label) || '서울 시총 50';
-    return lbl + '(시가총액 상위 50단지)';
+    var lbl = (base && base.label) || '몇분컷 55';
+    return lbl + '(시가총액 상위 55단지)';
+  }
+
+  function changeReasonLabel(reason) {
+    if (reason === 'new_build') return '신축';
+    if (reason === 'rank_up') return '순위 상승';
+    if (reason === 're_entry') return '재진입';
+    if (reason === 'rank_out') return '순위 하락';
+    if (reason === 'low_trades') return '거래 부족';
+    return reason ? String(reason) : '';
+  }
+
+  function fmtCapEok(eok) {
+    if (eok == null || !isFinite(eok)) return '—';
+    var n = Math.round(Number(eok));
+    if (n >= 10000) {
+      var jo = Math.floor(n / 10000);
+      var rem = n % 10000;
+      return jo + '조' + (rem ? ' ' + rem.toLocaleString('ko-KR') + '억' : '');
+    }
+    return n.toLocaleString('ko-KR') + '억';
   }
 
   function summaryLine(c, base, idx) {
     if (!c) return '';
     var name = c.display_name || c.name || '';
-    var baseName = (base && base.label) || '서울 시총 50';
+    var baseName = (base && base.label) || '몇분컷 55';
     var r = c.range;
     if (c.now == null || c.ratio_now == null || c.now_window === 'few') {
       if (r && r.ok) {
@@ -666,6 +686,8 @@
     rangeBarPos: rangeBarPos,
     positionText: positionText,
     baseLabel: baseLabel,
+    changeReasonLabel: changeReasonLabel,
+    fmtCapEok: fmtCapEok,
     summaryLine: summaryLine,
     rankLine: rankLine,
     narrowText: narrowText,

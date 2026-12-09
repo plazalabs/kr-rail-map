@@ -1,6 +1,6 @@
 {
   "schema": "kr-rail-map/sources/1",
-  "updated": "2026-12-08",
+  "updated": "2026-12-10",
   "generated_by": "data/build_sources.py",
   "note": "이 사이트가 쓰는 모든 원천과 그 이용 조건. 사람이 읽는 표는 data.html 이고, 이 파일이 원본이다. 표는 이 파일에서 자동으로 만들어진다 — 둘이 어긋나면 테스트가 실패한다.",
   "licences": {
@@ -265,8 +265,8 @@
       "url": "https://www.data.go.kr/",
       "licence": "data-go-kr-open",
       "obtained": "국토교통부 아파트 매매 실거래가 상세 자료 (RTMSDataSvcAptTradeDev)",
-      "snapshot": "2016-01 ~ 2026-09",
-      "used_for": "서울 아파트 계보 (단지별 국평 분기 시계열·순위·한 칸 위)",
+      "snapshot": "2015-01 ~ 2026-09 (시계열 출력 2016-01 ~ 2026-09, 2015년은 2016년 몇분컷 55 시총 산정용)",
+      "used_for": "서울 아파트 계보 (몇분컷 55 시총·단지별 국평 분기 시계열·순위·한 칸 위)",
       "feeds": [
         "data/ladder-index.json",
         "data/ladder-series-seoul.json"
@@ -276,7 +276,7 @@
         "data/_rtms_dev/"
       ],
       "commercial": "allowed",
-      "caveat": "서울 25구 350세대 이상 국평(80~86㎡) 실거래 관측 기록이다."
+      "caveat": "서울 25구 실거래 관측 기록이다. 등재 단지는 350세대 이상 국평(80~86㎡), 몇분컷 55 시가총액은 전 평형 실거래 기준이다."
     },
     {
       "id": "molit-rtms-apt-rent",
@@ -439,7 +439,7 @@
         "data/_kapt/"
       ],
       "commercial": "allowed",
-      "caveat": "면적은 단지 평균이다."
+      "caveat": "세대수·4구간·전용면적 합은 K-apt 등록값 기준이며, 공급면적 입력·관리비부과면적 복사 의심 단지는 보정·플래그 처리한다."
     },
     {
       "id": "openfreemap",

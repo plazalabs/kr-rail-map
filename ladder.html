@@ -70,6 +70,25 @@ h1{font-size:var(--fs-2xl);line-height:1.3;letter-spacing:-.035em;margin:24px 0 
 .leader-badge{display:inline-block;font-size:var(--fs-xs);font-weight:700;color:var(--accent);background:var(--accentbg);border-radius:var(--r-chip);padding:2px 8px;margin-left:6px;vertical-align:2px}
 .meta-line{font-size:var(--fs-xs);color:var(--muted);margin:0 0 18px}
 
+.y55-card{margin:0 0 18px}
+.y55-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.y55-pill{min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:var(--r-chip);background:var(--surface);color:var(--text2);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums}
+.y55-pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.y55-sub{font-size:var(--fs-xs);color:var(--muted);margin:0 0 10px;font-variant-numeric:tabular-nums}
+.y55-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 10px}
+.y55-col{background:var(--surface);border-radius:14px;padding:12px 14px;min-width:0}
+.y55-col-title{font-size:var(--fs-sm);font-weight:800;margin:0 0 8px;color:var(--text)}
+.y55-list{margin:0;padding:0;list-style:none}
+.y55-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:var(--fs-sm)}
+.y55-row:last-child{border-bottom:0}
+.y55-main{min-width:0;flex:1}
+.y55-name{display:block;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.y55-link{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:transparent;color:var(--accent);font-size:var(--fs-sm);font-weight:700;text-align:left;cursor:pointer;max-width:100%}
+.y55-link span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.y55-loc{display:block;font-size:var(--fs-xs);color:var(--muted);font-variant-numeric:tabular-nums}
+.y55-tag{flex:none;font-size:var(--fs-xs);font-weight:700;color:var(--text2);background:var(--card);border:1px solid var(--border);border-radius:var(--r-chip);padding:2px 8px;white-space:nowrap}
+.y55-empty{font-size:var(--fs-sm);color:var(--muted);padding:8px 0}
+
 .picker{margin:0 0 18px}
 .picker-lbl{display:block;font-size:var(--fs-xs);font-weight:700;color:var(--muted);margin:0 0 6px}
 .search-row{display:flex;gap:8px;align-items:center}
@@ -144,11 +163,12 @@ footer.foot strong{color:var(--text2)}
   .big-num{font-size:var(--fs-2xl)}
   .up-grid{grid-template-columns:1fr}
   .leader-list{grid-template-columns:1fr}
+  .y55-cols{grid-template-columns:1fr}
 }
 </style>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="plazalabs.github.io" data-exclude-hash="true" data-exclude-search="true"></script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"아파트 계보(서울 국평)","url":"https://plazalabs.github.io/kr-rail-map/ladder.html","inLanguage":"ko","description":"서울 350세대 이상 아파트 국평(80~86㎡) 실거래 관측 기록으로 내 단지 순위표와 사다리 한 칸 위 단지를 비교합니다. 과거 실거래 관측 기록 · 투자 권유·가격 예측 아님.","isPartOf":{"@type":"WebSite","name":"몇분컷","url":"https://plazalabs.github.io/kr-rail-map/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"몇분컷","item":"https://plazalabs.github.io/kr-rail-map/"},{"@type":"ListItem","position":2,"name":"아파트 계보(서울 국평)"}]}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"아파트 계보(서울 국평)","url":"https://plazalabs.github.io/kr-rail-map/ladder.html","inLanguage":"ko","description":"서울 아파트 시가총액 상위 55곳 '몇분컷 55' 기준과 350세대 이상 아파트 국평(80~86㎡) 실거래 관측 기록으로 내 단지 순위표와 사다리 한 칸 위 단지를 비교합니다. 과거 실거래 관측 기록 · 투자 권유·가격 예측 아님.","isPartOf":{"@type":"WebSite","name":"몇분컷","url":"https://plazalabs.github.io/kr-rail-map/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"몇분컷","item":"https://plazalabs.github.io/kr-rail-map/"},{"@type":"ListItem","position":2,"name":"아파트 계보(서울 국평)"}]}]}
 </script>
 </head>
 <body>
@@ -159,18 +179,41 @@ footer.foot strong{color:var(--text2)}
 <h1>아파트 계보(서울 국평)</h1>
 
 <div class="base-bar">
-  <span class="base-txt" id="base-text">기준 = <strong>서울 시총 50(시가총액 상위 50단지) = 100%</strong></span>
-  <button type="button" class="help-btn" id="base-help-btn" aria-expanded="false" aria-controls="base-help" aria-label="서울 시총 50 선정 규칙 설명">?</button>
+  <span class="base-txt" id="base-text">기준 = <strong>몇분컷 55(시가총액 상위 55단지) = 100%</strong></span>
+  <button type="button" class="help-btn" id="base-help-btn" aria-expanded="false" aria-controls="base-help" aria-label="몇분컷 55 선정 규칙 설명">?</button>
 </div>
 <div class="help-box" id="base-help" hidden>
-  <p>서울 350세대 이상 아파트 중 시가총액(세대수 × 최근 2년 국평 실거래 중위값)이 큰 50곳. 해마다 다시 뽑습니다. 100%는 그 50곳의 지금 시세(각 단지 최근 6개월 국평 실거래 중위값, 다른 단지와 같은 방법)의 중간값입니다. KB 선도아파트 50과 같은 방식을 국토부 실거래로 계산 — KB 자료 아님</p>
-  <p><strong>왜 50곳?</strong> 2016년부터 실거래로 20·30·50·100곳을 모두 계산해 봤습니다. 20·30곳은 강남·서초·송파 단지가 77~85%라 서울 전체를 보여 주지 못하고, 100곳은 거래가 적은 분기에 기준값이 3번 비었습니다. 50곳은 12개 구를 담으면서 빈 분기가 1번(2022년 1분기 거래 절벽)뿐이었습니다.</p>
-  <details class="leader-details" id="leader50-details">
-    <summary class="leader-summary" id="leader50-summary">지금 명단 50곳 보기</summary>
-    <ol class="leader-list" id="leader50-list"></ol>
+  <p>서울 아파트 시가총액(평형별 세대수×실거래가) 상위 55곳 · 매년 12월 기준으로 다시 고름. 기준선 100%는 55곳 중 국평(80~86㎡) 실거래가 있는 단지의 중위값입니다.</p>
+  <details class="leader-details" id="leader55-details">
+    <summary class="leader-summary" id="leader55-summary">지금 명단 55곳 보기</summary>
+    <ol class="leader-list" id="leader55-list"></ol>
   </details>
 </div>
 <p class="meta-line"><span id="asof-text">자료 불러오는 중</span> · 과거 실거래 관측 기록 · 투자 권유·가격 예측 아님</p>
+
+<section class="card y55-card" id="sec-y55" hidden aria-labelledby="y55-title">
+  <div class="card-head">
+    <h2 class="sec-kicker" id="y55-title">해마다 바뀐 몇분컷 55</h2>
+    <button type="button" class="btn-ghost" id="btn-y55-card"><i data-ic="camera"></i> 변동 카드 저장</button>
+  </div>
+  <div class="y55-pills" id="y55-pills" role="group" aria-label="적용 연도 선택"></div>
+  <p class="y55-sub" id="y55-sub"></p>
+  <p class="share-msg" id="y55-share-msg" role="status"></p>
+  <div class="y55-cols">
+    <div class="y55-col">
+      <h3 class="y55-col-title" id="y55-in-title">들어온 곳</h3>
+      <ul class="y55-list" id="y55-in-list"></ul>
+    </div>
+    <div class="y55-col">
+      <h3 class="y55-col-title" id="y55-out-title">빠진 곳</h3>
+      <ul class="y55-list" id="y55-out-list"></ul>
+    </div>
+  </div>
+  <details class="leader-details" id="y55-all-details">
+    <summary class="leader-summary" id="y55-all-summary">전체 55곳 펼치기</summary>
+    <ol class="leader-list" id="y55-all-list"></ol>
+  </details>
+</section>
 
 <div class="picker" role="search" aria-label="단지 검색">
   <label class="picker-lbl" for="apt-q">단지 고르기 (단지명 · 구 · 동 일부 글자)</label>

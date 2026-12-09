@@ -24,6 +24,7 @@
   var seriesPromise = null;
   var selected = null;
   var customUp = null;
+  var selectedY55 = null;
   var listOpen = false;
   var upPickerOpen = false;
 
@@ -32,11 +33,17 @@
     return LC.fmtYm(indexDoc.basis.to);
   }
 
-  function syncUrl(id) {
+  function syncUrl(patch) {
     try {
       var u = new URL(location.href);
-      if (id) u.searchParams.set('apt', id);
-      else u.searchParams.delete('apt');
+      if (typeof patch === 'string') patch = { apt: patch };
+      patch = patch || {};
+      ['apt', 'gu', 'dong', 'y55'].forEach(function (k) {
+        if (Object.prototype.hasOwnProperty.call(patch, k)) {
+          if (patch[k]) u.searchParams.set(k, patch[k]);
+          else u.searchParams.delete(k);
+        }
+      });
       history.replaceState(null, '', u.pathname + (u.search === '?' ? '' : u.search) + u.hash);
     } catch (e) { /* 무시 */ }
   }
@@ -46,19 +53,88 @@
     var baseTxt = LC.baseLabel(base) + ' = 100%';
     $('base-text').innerHTML = '기준 = <strong>' + esc(baseTxt) + '</strong>';
     var cur = Array.isArray(base.current) ? base.current : [];
-    var sumEl = $('leader50-summary');
-    var listEl = $('leader50-list');
+    var sumEl = $('leader55-summary');
+    var listEl = $('leader55-list');
     if (sumEl && listEl) {
-      var curYear = indexDoc.basis && indexDoc.basis.to ? String(indexDoc.basis.to).slice(0, 4) : '';
+      var curYear = base.apply_year ? String(base.apply_year) : (indexDoc.basis && indexDoc.basis.to ? String(indexDoc.basis.to).slice(0, 4) : '');
       sumEl.textContent = (curYear ? curYear + '년 ' : '지금 ') + '명단 ' + cur.length + '곳 보기';
       listEl.innerHTML = cur.map(function (it, idx) {
-        return '<li><span class="l-name">' + (idx + 1) + '. ' + esc(it.display_name || '') +
+        return '<li><span class="l-name">' + (it.rank || (idx + 1)) + '. ' + esc(it.display_name || '') +
           '</span><span class="l-sgg">' + esc(it.sgg || '') + '</span></li>';
       }).join('');
     }
     var toLbl = asofLabel();
     var cnt = indexDoc.count != null ? indexDoc.count.toLocaleString('ko-KR') + '단지 등재' : '';
     $('asof-text').textContent = [toLbl ? toLbl + ' 마감' : '', cnt].filter(Boolean).join(' · ');
+  }
+
+  function changeYearsDesc() {
+    var ch = indexDoc && indexDoc.base && indexDoc.base.changes;
+    if (!ch || typeof ch !== 'object') return [];
+    return Object.keys(ch).filter(function (y) { return /^\d{4}$/.test(y); }).sort(function (a, b) {
+      return Number(b) - Number(a);
+    });
+  }
+
+  function renderY55(yearStr, opts) {
+    var sec = $('sec-y55');
+    if (!sec || !indexDoc || !indexDoc.base || !indexDoc.base.changes) return;
+    var years = changeYearsDesc();
+    if (!years.length) {
+      sec.hidden = true;
+      return;
+    }
+    var y = years.indexOf(String(yearStr || '')) >= 0 ? String(yearStr) : years[0];
+    selectedY55 = y;
+    sec.hidden = false;
+
+    if (opts && opts.syncUrl) syncUrl({ y55: y });
+
+    $('y55-pills').innerHTML = years.map(function (yr) {
+      var active = yr === y;
+      return '<button type="button" class="y55-pill" data-y55="' + esc(yr) + '" aria-pressed="' + active + '">' + esc(yr) + '년</button>';
+    }).join('');
+
+    var ch = indexDoc.base.changes[y] || { in: [], out: [] };
+    var inList = Array.isArray(ch.in) ? ch.in : [];
+    var outList = Array.isArray(ch.out) ? ch.out : [];
+    var asofTxt = ch.as_of ? ch.as_of + ' 말 시총 기준' : '';
+    $('y55-sub').textContent = [y + '년 적용 명단', asofTxt, '들어온 ' + inList.length + '곳 · 빠진 ' + outList.length + '곳'].filter(Boolean).join(' · ');
+    $('y55-share-msg').textContent = '';
+
+    $('y55-in-title').textContent = '들어온 곳 (' + inList.length + ')';
+    $('y55-out-title').textContent = '빠진 곳 (' + outList.length + ')';
+
+    function renderChangeRow(it, kind) {
+      var rkTxt = kind === 'in'
+        ? (it.rank != null ? it.rank + '위' : '')
+        : (it.prev_rank != null ? '전년 ' + it.prev_rank + '위' : '');
+      var locTxt = [rkTxt, it.sgg, it.cap_eok != null ? LC.fmtCapEok(it.cap_eok) : ''].filter(Boolean).join(' · ');
+      var canSelect = !!(it.qualified && byId[it.id]);
+      var nameHtml = canSelect
+        ? '<button type="button" class="y55-link" data-jump-apt="' + esc(it.id) + '"><span>' + esc(it.display_name || '') + '</span></button>'
+        : '<span class="y55-name">' + esc(it.display_name || '') + '</span>';
+      var tagTxt = LC.changeReasonLabel(it.reason);
+      return '<li class="y55-row"><div class="y55-main">' + nameHtml +
+        '<span class="y55-loc">' + esc(locTxt) + '</span></div>' +
+        (tagTxt ? '<span class="y55-tag">' + esc(tagTxt) + '</span>' : '') + '</li>';
+    }
+
+    $('y55-in-list').innerHTML = inList.length
+      ? inList.map(function (it) { return renderChangeRow(it, 'in'); }).join('')
+      : '<li class="y55-empty">들어온 단지가 없습니다.</li>';
+    $('y55-out-list').innerHTML = outList.length
+      ? outList.map(function (it) { return renderChangeRow(it, 'out'); }).join('')
+      : '<li class="y55-empty">빠진 단지가 없습니다.</li>';
+
+    var fullList = (indexDoc.base.years && Array.isArray(indexDoc.base.years[y])) ? indexDoc.base.years[y] : [];
+    $('y55-all-summary').textContent = y + '년 전체 ' + fullList.length + '곳 펼치기';
+    $('y55-all-list').innerHTML = fullList.map(function (it, idx) {
+      var rk = it.rank != null ? it.rank : (idx + 1);
+      var capTxt = it.cap_eok != null ? ' · ' + LC.fmtCapEok(it.cap_eok) : '';
+      return '<li><span class="l-name">' + rk + '. ' + esc(it.display_name || '') +
+        '</span><span class="l-sgg">' + esc((it.sgg || '') + capTxt) + '</span></li>';
+    }).join('');
   }
 
   function renderRangeBar(c) {
@@ -90,7 +166,7 @@
   function renderRankCard(c) {
     $('card-rank').hidden = false;
     $('r-name').innerHTML = esc(c.display_name || c.name || '') +
-      (c.leader50 ? '<span class="leader-badge">시총 50</span>' : '');
+      (c.leader55 ? '<span class="leader-badge">몇분컷 55</span>' : '');
     var metaParts = [
       [c.sgg, c.dong].filter(Boolean).join(' '),
       c.buildYear ? c.buildYear + '년' : '',
@@ -101,7 +177,7 @@
     if (c.now != null && c.ratio_now != null && c.now_window !== 'few') {
       $('r-ratio').textContent = LC.fmtPct1(c.ratio_now) + '%';
       var winTxt = LC.windowLabel(c.now_window);
-      var baseName = (indexDoc.base && indexDoc.base.label) || '서울 시총 50';
+      var baseName = (indexDoc.base && indexDoc.base.label) || '몇분컷 55';
       $('r-ratio-sub').textContent = baseName + ' 대비 · 국평 중위 ' + LC.won(c.now) +
         (winTxt ? ' (' + winTxt + ', ' + c.now_n + '건)' : '');
     } else {
@@ -151,7 +227,7 @@
     }
 
     var upCx = u.id ? byId[u.id] : null;
-    var leaderBadge = (upCx && upCx.leader50) ? '<span class="leader-badge">시총 50</span>' : '';
+    var leaderBadge = (upCx && upCx.leader55) ? '<span class="leader-badge">몇분컷 55</span>' : '';
     var scopeBadge = (!isCustom && u.scope === 'seoul')
       ? '<span class="up-scope">(같은 구에 없어 서울 전체에서)</span>'
       : '';
@@ -201,7 +277,7 @@
       var isSel = selected && selected.id === c.id;
       var valMain = c.ratio_now != null ? LC.fmtPct1(c.ratio_now) + '%' : '거래 적음';
       var valSub = c.rank != null ? c.rank + '위' : '순위 없음';
-      var lBadge = c.leader50 ? '<span class="leader-badge">시총 50</span>' : '';
+      var lBadge = c.leader55 ? '<span class="leader-badge">몇분컷 55</span>' : '';
       return '<li><button type="button" class="pick-item" role="option" aria-selected="' + isSel + '" data-apt-id="' + esc(c.id) + '">' +
         '<span><span class="pick-name">' + esc(c.display_name) + '</span>' + lBadge +
         '<span class="pick-loc">' + esc([c.sgg, c.dong].filter(Boolean).join(' ')) + '</span></span>' +
@@ -257,7 +333,7 @@
     }
     ul.innerHTML = items.map(function (c) {
       var gap = c.now - selected.now;
-      var lBadge = c.leader50 ? '<span class="leader-badge">시총 50</span>' : '';
+      var lBadge = c.leader55 ? '<span class="leader-badge">몇분컷 55</span>' : '';
       return '<li><button type="button" class="pick-item" role="option" data-up-id="' + esc(c.id) + '">' +
         '<span><span class="pick-name">' + esc(c.display_name) + '</span>' + lBadge +
         '<span class="pick-loc">' + esc([c.sgg, c.dong].filter(Boolean).join(' ')) + '</span></span>' +
@@ -319,10 +395,30 @@
       rank: selected.rank,
       ranked_count: indexDoc.ranked_count,
       few_count: indexDoc.few_count,
-      base_label: base.label || '서울 시총 50',
-      leader50: !!selected.leader50,
+      base_label: base.label || '몇분컷 55',
+      leader55: !!selected.leader55,
       asof: asofLabel()
     };
+  }
+
+  function onSaveY55Card() {
+    if (!selectedY55 || !indexDoc || !indexDoc.base || !indexDoc.base.changes) return;
+    if (!window.StationShareImage || typeof StationShareImage.saveLadder55Changes !== 'function') return;
+    var ch = indexDoc.base.changes[selectedY55];
+    if (!ch) return;
+    var msg = $('y55-share-msg');
+    msg.textContent = '변동 카드를 만드는 중...';
+    StationShareImage.saveLadder55Changes({
+      year: selectedY55,
+      as_of: ch.as_of || '',
+      in: ch.in || [],
+      out: ch.out || [],
+      asof: asofLabel()
+    }).then(function (txt) {
+      msg.textContent = txt || '';
+    }).catch(function () {
+      msg.textContent = '변동 카드를 저장하지 못했습니다.';
+    });
   }
 
   function onSaveCard() {
@@ -431,6 +527,26 @@
   $('btn-card').addEventListener('click', onSaveCard);
   $('btn-share-link').addEventListener('click', onShareLink);
 
+  if ($('btn-y55-card')) $('btn-y55-card').addEventListener('click', onSaveY55Card);
+  if ($('y55-pills')) {
+    $('y55-pills').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-y55]');
+      if (!btn) return;
+      renderY55(btn.getAttribute('data-y55'), { syncUrl: true });
+    });
+  }
+  if ($('sec-y55')) {
+    $('sec-y55').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-jump-apt]');
+      if (!btn) return;
+      var c = byId[btn.getAttribute('data-jump-apt')];
+      if (c) {
+        selectComplex(c);
+        try { $('card-rank').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { /* 무시 */ }
+      }
+    });
+  }
+
   $('btn-pick-up').addEventListener('click', function () {
     if (upPickerOpen) closeUpPicker();
     else openUpPicker();
@@ -484,6 +600,10 @@
       var qs = new URLSearchParams(location.search);
       var reqId = qs.get('apt');
       var reqGu = qs.get('gu'), reqDong = qs.get('dong');
+      var reqY55 = qs.get('y55');
+      var chObj = d.base && d.base.changes;
+      var validY55 = !!(reqY55 && chObj && Object.prototype.hasOwnProperty.call(chObj, reqY55));
+      renderY55(validY55 ? reqY55 : null, { syncUrl: false });
       var area = !reqId && reqGu ? LC.pickInArea(d.complexes, reqGu, reqDong) : null;
       var initial = reqId && byId[reqId] ? byId[reqId] : (area ? area.c : LC.pickDefault(d.complexes));
       $('load-msg').className = 'status-msg';
@@ -503,6 +623,9 @@
       } else {
         $('load-msg').className = 'status-msg err';
         $('load-msg').textContent = '표시할 등재 단지가 없습니다.';
+      }
+      if (validY55 && $('sec-y55')) {
+        try { $('sec-y55').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { /* 무시 */ }
       }
       document.body.dataset.ready = '1';
     })

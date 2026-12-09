@@ -30,13 +30,14 @@ test('[R-L1] 390 기본 단지 = 종로구 세대수 최대 · 숫자 = JSON · 
   expect(sw).toBeLessThanOrEqual(390);
   const txt = await page.locator('body').innerText();
   for (const re of BANNED) expect(txt, String(re)).not.toMatch(re);
-  await expect(page.locator('#base-text')).toContainText('서울 시총 50');
-  // 기준 줄에 50곳 이름을 늘어놓지 않음 · [?] 열면 '왜 50곳?' · 명단 50곳(접힘)
+  await expect(page.locator('#base-text')).toContainText('몇분컷 55');
+  // 기준 줄에 55곳 이름을 늘어놓지 않음 · [?] 열면 시가총액 상위 55곳 설명 · 명단 55곳(접힘)
   for (const c of IDX.base.current.slice(0, 3)) await expect(page.locator('#base-text')).not.toContainText(c.display_name);
   await page.locator('#base-help-btn').click();
-  await expect(page.locator('#base-help')).toContainText('왜 50곳?');
-  await expect(page.locator('#leader50-list li')).toHaveCount(IDX.base.current.length);
-  await expect(page.locator('#leader50-list')).toBeHidden();
+  await expect(page.locator('#base-help')).toContainText('상위 55곳');
+  await expect(page.locator('#leader55-list li')).toHaveCount(IDX.base.current.length);
+  await expect(page.locator('#leader55-list')).toBeHidden();
+  await expect(page.locator('#sec-y55')).toBeVisible();
   await page.screenshot({ path: 'test-results/ladder-390.png', fullPage: true });
 });
 

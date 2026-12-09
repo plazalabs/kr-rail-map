@@ -116,35 +116,42 @@ console.log(`\n[전수 일치] pickUp · narrow (${complexes.length}단지)`);
   check(`한 칸 위 ${foundCount}쌍 narrow(quarters 생략) 100% 일치`, badNarrowNoQ === 0, firstNoQBad);
 }
 
-console.log('\n[서울 시총 50 기준 스키마 · 배지]');
+console.log('\n[몇분컷 55 기준 스키마 · 배지]');
 {
   const b = idx.base || {};
-  check('base.label="서울 시총 50" 및 구 필드(names/display_names/kaptCodes/ids) 제거',
-    b.label === '서울 시총 50'
+  check('base.label="몇분컷 55" · size=55 · 구 필드(names/display_names/kaptCodes/ids) 제거',
+    b.label === '몇분컷 55'
+    && b.size === 55
+    && typeof b.as_of === 'string' && /^\d{4}-12$/.test(b.as_of)
+    && typeof b.apply_year === 'number'
+    && typeof b.gukpyeong_n === 'number'
     && !('names' in b) && !('display_names' in b) && !('kaptCodes' in b) && !('ids' in b),
     JSON.stringify(Object.keys(b)));
 
   const startY = parseInt(String(idx.basis.from).slice(0, 4), 10);
   const endY = parseInt(String(idx.basis.to).slice(0, 4), 10);
   const allYearsOk = b.years && Array.from({ length: endY - startY + 1 }, (_, i) => String(startY + i))
-    .every(y => Array.isArray(b.years[y]) && b.years[y].length === 50
-      && b.years[y].every(it => it && typeof it.id === 'string' && typeof it.display_name === 'string'));
-  check(`base.years(${startY}~${endY}) 연도별 50곳 {id, display_name}`, !!allYearsOk);
+    .every(y => Array.isArray(b.years[y]) && b.years[y].length === 55
+      && b.years[y].every(it => it && typeof it.id === 'string' && typeof it.display_name === 'string'
+        && typeof it.sgg === 'string' && typeof it.rank === 'number'
+        && typeof it.cap_eok === 'number' && typeof it.qualified === 'boolean'));
+  check(`base.years(${startY}~${endY}) 연도별 55곳 6필드 {id, display_name, sgg, rank, cap_eok, qualified}`, !!allYearsOk);
 
-  const curOk = Array.isArray(b.current) && b.current.length === 50
+  const curOk = Array.isArray(b.current) && b.current.length === 55
     && b.current.every(it => it && typeof it.id === 'string' && typeof it.display_name === 'string'
-      && typeof it.sgg === 'string' && typeof it.cap_eok === 'number');
-  check('base.current 50곳 {id, display_name, sgg, cap_eok} 및 now/now_n 존재',
-    curOk && typeof b.now === 'number' && b.now > 0 && typeof b.now_n === 'number' && b.now_n >= 25,
+      && typeof it.sgg === 'string' && typeof it.rank === 'number'
+      && typeof it.cap_eok === 'number' && typeof it.qualified === 'boolean');
+  check('base.current 55곳 6필드 및 now/now_n(≥28) 존재',
+    curOk && typeof b.now === 'number' && b.now > 0 && typeof b.now_n === 'number' && b.now_n >= 28,
     `now=${b.now} now_n=${b.now_n}`);
 
   const curIds = new Set((b.current || []).map(x => x.id));
-  const flagOk = complexes.every(c => typeof c.leader50 === 'boolean' && c.leader50 === curIds.has(c.id));
-  check('모든 complexes[].leader50 boolean 일치', flagOk);
+  const flagOk = complexes.every(c => typeof c.leader55 === 'boolean' && c.leader55 === curIds.has(c.id));
+  check('모든 complexes[].leader55 boolean 일치', flagOk);
 
   check('baseLabel · 금지어("대장" 허용)',
-    LC.baseLabel(b) === '서울 시총 50(시가총액 상위 50단지)'
-    && LC.checkCopy('서울 시총 50').ok && LC.checkCopy('시총 50').ok);
+    LC.baseLabel(b) === '몇분컷 55(시가총액 상위 55단지)'
+    && LC.checkCopy('몇분컷 55').ok);
 }
 
 console.log('\n[기본 단지 & 위 단지 직접 고르기]');
@@ -354,19 +361,21 @@ console.log('\n[화면·서비스워커·카드 저장 연결]');
   check('ladder-page.js: 시계열은 지연 로딩 구조 (ensureSeries)',
     /data\/ladder-series-seoul\.json/.test(pageJs) && /function ensureSeries/.test(pageJs));
 
-  check('station-share.js: drawLadder · saveLadder · 서울 시총 50 기준 줄 · 고지 문구 존재',
+  check('station-share.js: drawLadder · saveLadder · drawLadder55Changes · 몇분컷 55 기준 줄 · 고지 문구 존재',
     /function drawLadder/.test(shareJs)
     && /function saveLadder/.test(shareJs)
-    && shareJs.includes('시가총액 상위 50단지')
+    && /function drawLadder55Changes/.test(shareJs)
+    && /function saveLadder55Changes/.test(shareJs)
+    && shareJs.includes('시가총액 상위 55단지')
     && !shareJs.includes('base_names')
     && shareJs.includes('과거 실거래 관측 기록 · 투자 권유·가격 예측 아님'));
 
-  check('ladder.html · ladder-page.js: 서울 시총 50 기준 줄 · [?] 설명 · 명단 접힘 · 배지',
-    html.includes('서울 시총 50(시가총액 상위 50단지) = 100%')
-    && html.includes('KB 선도아파트 50과 같은 방식을 국토부 실거래로 계산 — KB 자료 아님')
-    && html.includes('왜 50곳?')
-    && html.includes('leader50-list')
-    && pageJs.includes('시총 50')
+  check('ladder.html · ladder-page.js: 몇분컷 55 기준 줄 · [?] 설명 · 명단 접힘 · 배지 · 변동 영역',
+    html.includes('몇분컷 55(시가총액 상위 55단지) = 100%')
+    && html.includes('서울 아파트 시가총액(평형별 세대수×실거래가) 상위 55곳')
+    && html.includes('leader55-list')
+    && html.includes('sec-y55')
+    && pageJs.includes('몇분컷 55')
     && !pageJs.includes('display_names'));
 
   check('sw.js: APP_SHELL에 ladder.html · ladder-core.js · ladder-page.js 등록',

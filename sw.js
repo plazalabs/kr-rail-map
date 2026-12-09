@@ -4,7 +4,7 @@
  *  - GeoJSON 데이터: Cache First (최초 로드 후 캐시)
  *  - 지도 타일: Network First (오프라인이면 캐시된 타일만, 최대 200개)
  */
-const APP_CACHE = 'kr-rail-map-app-v363';
+const APP_CACHE = 'kr-rail-map-app-v364';
 // 실거래 자료 달 — 매달 자동 갱신(.github/workflows/data-refresh.yml)이 바꾼다. 데이터는 캐시 우선이라
 // 이름이 바뀌어야 다시 찾은 사람도 새 시세를 받는다.
 const DATA_REV = '202609';

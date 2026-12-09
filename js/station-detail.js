@@ -149,6 +149,9 @@
     '.sd-empty{margin-top:14px;color:var(--muted,#5b6470);font-size:var(--fs-sm)}' +
     '#sd-body .sd-actions.sd-foot{position:sticky;bottom:0;margin:16px -16px -14px;padding:10px 16px 12px;' +
       'background:var(--panel-bg,#fff);border-top:1px solid var(--border,#e5e7eb);z-index:1}' +
+    '@media (min-width:981px){' +
+    '#sd-panel{top:58px;height:calc(100% - 58px);z-index:35;border-top:1px solid var(--border,#eee);border-radius:12px 0 0 0}' +
+    '}' +
     '@media (max-width:980px){' +
     '#sd-panel{top:auto;bottom:calc(56px + env(safe-area-inset-bottom));left:0;right:0;width:100%;max-width:100%;height:auto;' +
     'max-height:62vh;border-radius:14px 14px 0 0;box-shadow:var(--shadow-lg,0 -2px 12px rgba(0,0,0,.18));' +

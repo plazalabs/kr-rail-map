@@ -1,11 +1,11 @@
-/* 몇분컷 바로가기 — 역 상세·랭킹 카드·첫 방문 안내 카드가 같이 쓴다.
+/* 우리 역 몇분 바로가기 — 역 상세·랭킹 카드·첫 방문 안내 카드가 같이 쓴다.
  * 바로가기는 data/gtx-card.json 에 카드가 있는 역에만 붙인다(없는 역에 붙이면 빈 화면으로 간다).
  * 주소는 gtx.html?st=역id(동명역도 id 로 한 곳) + ?ref=entry-…(들어온 곳 표시, js/track.js 가 '몇분컷 입구'로 센다).
  * 카드 자료는 처음 필요할 때 한 번만 받는다 — 지도 첫 화면에서는 받지 않는다.
  */
 (function (global) {
   'use strict';
-  var TEXT = '몇분컷 카드로 보기 →';
+  var TEXT = '우리 역 몇분 카드로 보기 →';
   var ids = null, wait = null;
 
   function load() {

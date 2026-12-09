@@ -1,4 +1,4 @@
-/* 한국철도맵 — 통계 대시보드 (RailStats)
+/* 몇분컷 — 통계 대시보드 (RailStats)
  * 완전 독립 모듈: RailStats.init(lines, stations) → RailStats.show()/hide()
  * CSS는 <style id="rs-style"> 동적 삽입, 앱 CSS 변수 사용
  */

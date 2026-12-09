@@ -438,8 +438,8 @@ def main():
                          '<br><span>마지막 확인 ' + esc(p.get("plan_checked") or "") + ' · 계획은 바뀔 수 있습니다. 앱의 연도별 순위는 &lsquo;그해까지 개통한다고 가정&rsquo;한 값입니다.</span></div>')
         if p.get("status") == "open" and p.get("opened"):
             plan_html = '<p class="opened"><b>운행 중</b> · 개통: ' + esc(re.sub(r"\s*개통$", "", p["opened"])) + '</p>'
-        title = (f"{p['name_ko']} 노선도 · {slbl} · {km:.1f}km | 한국철도맵" if slbl
-                 else f"{p['name_ko']} 노선도 · 역 {len(seq)}곳 · {km:.1f}km | 한국철도맵")
+        title = (f"{p['name_ko']} 노선도 · {slbl} · {km:.1f}km | 몇분컷" if slbl
+                 else f"{p['name_ko']} 노선도 · 역 {len(seq)}곳 · {km:.1f}km | 몇분컷")
         if p.get("stations_label"):
             h2_st = "정거장 " + esc(slbl)
         elif slbl:
@@ -492,12 +492,12 @@ def main():
             "@context": "https://schema.org",
             "@graph": [
                 {"@type": "BreadcrumbList", "itemListElement": [
-                    {"@type": "ListItem", "position": 1, "name": "한국철도맵", "item": SITE + "/"},
+                    {"@type": "ListItem", "position": 1, "name": "몇분컷", "item": SITE + "/"},
                     {"@type": "ListItem", "position": 2, "name": f"{p['name_ko']} 노선도",
                      "item": f"{SITE}/line/{lid}.html"}]},
                 {"@type": "WebPage", "@id": f"{SITE}/line/{lid}.html",
                  "url": f"{SITE}/line/{lid}.html", "name": title, "description": desc,
-                 "inLanguage": "ko", "isPartOf": {"@type": "WebSite", "name": "한국철도맵", "url": SITE + "/"},
+                 "inLanguage": "ko", "isPartOf": {"@type": "WebSite", "name": "몇분컷", "url": SITE + "/"},
                  "about": {"@type": "Thing", "name": p["name_ko"]}},
                 {"@type": "ItemList", "name": f"{p['name_ko']} {slbl}" if slbl else f"{p['name_ko']} 정차역",
                  "numberOfItems": len(seq),
@@ -519,7 +519,7 @@ def main():
 <link rel="icon" type="image/png" href="../icons/icon-192.png">
 <link rel="canonical" href="{SITE}/line/{esc(lid)}.html">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="한국철도맵">
+<meta property="og:site_name" content="몇분컷">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{SITE}/line/{esc(lid)}.html">
@@ -534,7 +534,7 @@ def main():
 <script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="plazalabs.github.io" data-exclude-hash="true" data-exclude-search="true"></script>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="../"><i></i>한국철도맵</a>
+<header><div class="wrap"><a class="logo" href="../"><i></i>몇분컷</a>
 <nav>수도권 전철 노선도</nav></div></header>
 <main class="wrap">
 <nav aria-label="위치" style="font-size:12px;color:var(--muted);margin-top:18px">

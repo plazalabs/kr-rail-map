@@ -9,8 +9,8 @@ const UIJ = 'st-7777463060';          // 의정부 (카드 자료에 있음)
 const SINCHON2 = 'st-l2-sinchon';     // 신촌(2호선) — 동명역 신촌(경의선) st-2346858838 과 다른 카드
 const DONGNAE = 'st-289245376';       // 동래(부산) — 랭킹에는 있고 카드 자료에는 없음
 const SEOMYEON = 'st-5782717000';     // 서면(부산) — 카드 자료에 없음
-const NAV = [['지도', './'], ['몇분컷', 'gtx.html?ref=entry-nav'], ['축지법 랭킹', 'rank.html'], ['게시판', 'board.html'], ['자료', 'data.html']];
-const LABEL = '몇분컷 — 역별 개통 전후 걸리는 시간';
+const NAV = [['지도', './'], ['우리 역 몇분', 'gtx.html?ref=entry-nav'], ['축지법 랭킹', 'rank.html'], ['게시판', 'board.html'], ['자료', 'data.html']];
+const LABEL = '우리 역 몇분 — 역별 개통 전후 걸리는 시간';
 
 async function prep(page, { seen = true } = {}) {
   const errs = [];
@@ -33,7 +33,7 @@ async function cameFrom(page, where) {
 }
 
 test('[R-93] 머리 메뉴 네 화면 + 지도 입구: 글자·순서·주소가 같고 지금 화면은 aria-current', async ({ page }) => {
-  for (const [file, cur] of [['rank.html', '축지법 랭킹'], ['board.html', '게시판'], ['data.html', '자료'], ['gtx.html', '몇분컷']]) {
+  for (const [file, cur] of [['rank.html', '축지법 랭킹'], ['board.html', '게시판'], ['data.html', '자료'], ['gtx.html', '우리 역 몇분']]) {
     await page.goto('./' + file);
     const items = await page.locator('header nav').first().locator('a').evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href'), a.getAttribute('aria-current')]));
     expect(items.map(x => [x[0], x[1]]), file).toEqual(NAV);
@@ -48,7 +48,7 @@ test('[R-93] 머리 메뉴 네 화면 + 지도 입구: 글자·순서·주소가
   // 지도는 머리 메뉴가 없다 — 같은 이름의 입구가 머리 메뉴와 같은 화면(경로)으로 가는지 본다. ?ref= 는 들어온 곳 표시라 다르다
   const path = h => h.split('?')[0];
   const tb = page.locator('#toolbar .tb-gtx');
-  await expect(tb).toHaveText(/^몇분컷/);
+  await expect(tb).toHaveText(/^우리 역 몇분/);
   expect(path(await tb.getAttribute('href'))).toBe(path(NAV[1][1]));
   expect(path(await page.locator('#m-gtx').getAttribute('href'))).toBe(path(NAV[1][1]));
   await expect(page.locator('#m-gtx')).toHaveText(NAV[1][0]);
@@ -85,7 +85,7 @@ for (const w of [360, 390, 768, 1280, 1920]) {
 test('[R-93] 머리 메뉴 몇분컷 → 들어온 곳 entry-nav', async ({ page }) => {
   await prep(page);
   await page.goto('./data.html');
-  await page.locator('header nav a', { hasText: '몇분컷' }).click();
+  await page.locator('header nav a', { hasText: '우리 역 몇분' }).click();
   await gtxReady(page);
   await cameFrom(page, 'entry-nav');
 });

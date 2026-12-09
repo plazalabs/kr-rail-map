@@ -5,26 +5,26 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://server.arcgisonline.com; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org https://server.arcgisonline.com https://cloud.umami.is https://api-gateway.umami.dev https://gateway.umami.is https://*.supabase.co wss://*.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>한국철도맵 — 전국 철도 노선도 · 역 검색 · 길찾기</title>
+<title>몇분컷 — 전국 철도 노선도 · 역 검색 · 길찾기</title>
 <meta name="description" content="수도권 1~9호선과 GTX-A·B·C, 경의중앙선·수인분당선부터 부산·대구·대전·광주 도시철도와 전국 KTX까지 104개 노선 1,279개 역을 한 장의 지도에서. 역 검색, 최단 경로·환승·요금 계산, 45도 개략 노선도까지.">
 <meta name="keywords" content="수도권 전철, 지하철 노선도, 서울 지하철, 전철 노선도, 역 검색, 지하철 길찾기, GTX 노선도, 환승, 요금">
-<meta name="author" content="한국철도맵">
+<meta name="author" content="몇분컷">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#1b64da">
 <link rel="canonical" href="https://plazalabs.github.io/kr-rail-map/">
 
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="한국철도맵">
+<meta property="og:site_name" content="몇분컷">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://plazalabs.github.io/kr-rail-map/">
-<meta property="og:title" content="한국철도맵 — 전국 철도 노선도 · 역 검색 · 길찾기">
+<meta property="og:title" content="몇분컷 — 전국 철도 노선도 · 역 검색 · 길찾기">
 <meta property="og:description" content="104개 노선, 1,279개 역을 한 장의 지도에서. 역 검색부터 최단 경로·요금 계산, 45도 개략 노선도까지.">
 <meta property="og:image" content="https://plazalabs.github.io/kr-rail-map/image/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="한국철도맵 — 전국 철도 노선도">
+<meta property="og:image:alt" content="몇분컷 — 전국 철도 노선도">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="한국철도맵 — 전국 철도 노선도">
+<meta name="twitter:title" content="몇분컷 — 전국 철도 노선도">
 <meta name="twitter:description" content="104개 노선, 1,279개 역. 역 검색 · 길찾기 · 개략 노선도.">
 <meta name="twitter:image" content="https://plazalabs.github.io/kr-rail-map/image/og.png">
 
@@ -43,8 +43,8 @@
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"WebApplication","name":"한국철도맵","url":"https://plazalabs.github.io/kr-rail-map/","applicationCategory":"TravelApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"수도권 전철과 GTX, 전국 KTX·도시철도 노선도에 역 검색, 최단 경로·요금 계산, 45도 개략 노선도를 제공하는 웹 앱.","featureList":["노선별 지도 보기","역 검색","최단 경로·환승·요금 계산","45도 개략 노선도","노선 통계","개통 타임라인"]},
-{"@type":"WebSite","name":"한국철도맵","url":"https://plazalabs.github.io/kr-rail-map/","inLanguage":"ko"}
+{"@type":"WebApplication","name":"몇분컷","url":"https://plazalabs.github.io/kr-rail-map/","applicationCategory":"TravelApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"수도권 전철과 GTX, 전국 KTX·도시철도 노선도에 역 검색, 최단 경로·요금 계산, 45도 개략 노선도를 제공하는 웹 앱.","featureList":["노선별 지도 보기","역 검색","최단 경로·환승·요금 계산","45도 개략 노선도","노선 통계","개통 타임라인"]},
+{"@type":"WebSite","name":"몇분컷","url":"https://plazalabs.github.io/kr-rail-map/","inLanguage":"ko"}
 ]}
 </script>
 <!-- 방문 통계: Umami(쿠키 없음, 실제 사이트에서만 셈 — data-domains). 자료 페이지 '방문 통계' 참고 -->
@@ -56,7 +56,7 @@
 <div id="app">
   <aside id="sidebar" aria-label="노선 및 검색 패널">
     <div class="sb-head">
-      <h1 class="brand">한국철도맵</h1>
+      <h1 class="brand">몇분컷</h1>
       <a id="beta-badge" class="beta-badge" target="_blank" rel="noopener noreferrer" title="시험판이에요 — 틀린 곳을 알려 주세요" aria-label="시험판이에요 — 틀린 곳을 알려 주세요" hidden>베타</a>
       <button id="sidebar-close" class="icon-btn mob-only" aria-label="패널 닫기"><i data-ic="close"></i></button>
     </div>
@@ -131,11 +131,11 @@
     </button>
     <!-- 휴대폰 맨 위 검색 칸 (시안 C) — 누르면 서랍 안 검색창으로 (js/tabbar.js) -->
     <button id="m-search" type="button" class="mob-only" aria-label="역 검색 열기"><i data-ic="search"></i><span>역 이름 검색</span></button>
-    <!-- 몇분컷 입구: 휴대폰 = 검색 칸 옆 알약, PC = 툴바 맨 앞 (gtx.html 로 가는 링크) -->
-    <a id="m-gtx" href="gtx.html?ref=entry-map" aria-label="몇분컷 — 역별 개통 전후 걸리는 시간"><i data-ic="clock"></i><span>몇분컷</span></a>
+    <!-- 우리 역 몇분 입구: 휴대폰 = 검색 칸 옆 알약, PC = 툴바 맨 앞 (gtx.html 로 가는 링크) -->
+    <a id="m-gtx" href="gtx.html?ref=entry-map" aria-label="우리 역 몇분 — 역별 개통 전후 걸리는 시간"><i data-ic="clock"></i><span>우리 역 몇분</span></a>
 
     <div id="toolbar" role="toolbar" aria-label="지도 도구">
-      <a class="tb-gtx" href="gtx.html?ref=entry-map" title="몇분컷 — 역별 개통 전후 걸리는 시간" aria-label="몇분컷 — 역별 개통 전후 걸리는 시간"><i data-ic="clock"></i><span>몇분컷</span><i data-ic="arrow"></i></a>
+      <a class="tb-gtx" href="gtx.html?ref=entry-map" title="우리 역 몇분 — 역별 개통 전후 걸리는 시간" aria-label="우리 역 몇분 — 역별 개통 전후 걸리는 시간"><i data-ic="clock"></i><span>우리 역 몇분</span><i data-ic="arrow"></i></a>
       <button id="rocket-btn" class="tb-rocket j7-off" data-rocket-open aria-pressed="false" title="GTX 개통하면 우리 역은 몇 등이 될까 — 지도 안 개통 효과 순위"><i data-ic="trend"></i> GTX 개통 효과</button>
       <div class="tb-dropdown" id="map-dropdown">
         <button id="map-menu-btn" class="tb-dropbtn" aria-haspopup="true" aria-expanded="false" aria-controls="tb-dropmenu-map">지도</button>

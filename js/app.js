@@ -1,4 +1,4 @@
-/* 한국철도맵 v1 — 앱 셸: 베이스맵 3종 + 해시 상태 + 노선 토글 + 한/영 검색 */
+/* 몇분컷 v1 — 앱 셸: 베이스맵 3종 + 해시 상태 + 노선 토글 + 한/영 검색 */
 'use strict';
 
 const STYLES = {
@@ -1486,7 +1486,7 @@ document.getElementById('save-btn').addEventListener('click', () => {
     if (!blob) { setStatus('이미지 저장에 실패했습니다'); return; }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = '한국철도맵.png';
+    a.download = '몇분컷.png';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     setStatus('이미지 저장됨');
@@ -2031,7 +2031,7 @@ function refitLastRoute() { if (lastRouteFit) { try { map.fitBounds(lastRouteFit
     }
     let lift = Math.round(h);
     if (lift > 0 && ctrls.length) {
-      // 시트가 크게 펼쳐졌을 때 범례·지도 단추가 맨 위 [몇분컷] 단추와 겹치지 않도록 상한을 둔다
+      // 시트가 크게 펼쳐졌을 때 범례·지도 단추가 맨 위 [우리 역 몇분] 단추와 겹치지 않도록 상한을 둔다
       const topBar = document.getElementById('m-gtx') || document.getElementById('m-search');
       const barRect = topBar ? topBar.getBoundingClientRect() : null;
       const minTop = (barRect && barRect.height > 0 ? Math.ceil(barRect.bottom) : 54) + 8;

@@ -48,7 +48,7 @@ test('[R-84] gtx.html 제목·og 제목에 GTX 없음, 몇분컷 있음 · og �
   assert.deepEqual(t.filter(v => /GTX/.test(v)), []);
   assert.match(title, /몇분컷/);
   assert.match(meta('property', 'og:title'), /몇분컷/);
-  assert.equal(meta('property', 'og:site_name'), '한국철도맵');
+  assert.equal(meta('property', 'og:site_name'), '몇분컷');   // v360: 앱 이름 = 몇분컷
   const og = readFileSync(join(ROOT, 'data/build_og_gtx.js'), 'utf8').split(/\r?\n/).filter(l => /fillText/.test(l)).join(' ');
   assert.ok(og.includes('몇분컷'), 'og 그림에 몇분컷');
   assert.ok(!og.includes('GTX 입구'), 'og 그림에 GTX 입구 없음');

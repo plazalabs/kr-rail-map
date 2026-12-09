@@ -155,7 +155,7 @@
       return;
     }
     var ac = A.of(sid), best = A.biggestGain(sid), html;
-    // 몇분컷 바로가기 — 답 한 줄 끝. 카드 자료(gtx-card.json)에 있는 역만, 자료가 오면 채운다
+    // 우리 역 몇분 바로가기 — 답 한 줄 끝. 카드 자료(gtx-card.json)에 있는 역만, 자료가 오면 채운다
     var G = global.GtxLink, gtxSlot = '<span class="gd-gtx-slot"></span>';
     if (!ac) {
       html = '<b>' + escHtml(nm) + '</b>은(는) 수도권 밖이라 도심까지 시간 비교 자료가 아직 없어요.';

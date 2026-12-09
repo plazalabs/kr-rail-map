@@ -11,8 +11,8 @@ test('[R-359a] index.html 브랜드 바로 오른쪽에 「베타」 딱지 링�
   const html = read('index.html');
   assert.match(
     html,
-    /<h1 class="brand">한국철도맵<\/h1>\s*<a[^>]*id="beta-badge"[^>]*>베타<\/a>/,
-    'index.html 의 <h1 class="brand">한국철도맵</h1> 바로 오른쪽에 #beta-badge 링크가 없음'
+    /<h1 class="brand">몇분컷<\/h1>\s*<a[^>]*id="beta-badge"[^>]*>베타<\/a>/,
+    'index.html 의 <h1 class="brand">몇분컷</h1> 바로 오른쪽에 #beta-badge 링크가 없음'
   );
   const tag = html.match(/<a[^>]*id="beta-badge"[^>]*>베타<\/a>/)[0];
   assert.match(tag, /class="beta-badge"/, 'beta-badge 클래스 없음');

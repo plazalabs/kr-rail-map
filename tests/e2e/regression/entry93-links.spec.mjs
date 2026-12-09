@@ -9,8 +9,8 @@ const UIJ = 'st-7777463060';          // 의정부 (카드 자료에 있음)
 const SINCHON2 = 'st-l2-sinchon';     // 신촌(2호선) — 동명역 신촌(경의선) st-2346858838 과 다른 카드
 const DONGNAE = 'st-289245376';       // 동래(부산) — 랭킹에는 있고 카드 자료에는 없음
 const SEOMYEON = 'st-5782717000';     // 서면(부산) — 카드 자료에 없음
-const NAV = [['지도', './'], ['몇분컷', 'gtx.html?ref=entry-nav'], ['축지법 랭킹', 'rank.html'], ['게시판', 'board.html'], ['자료', 'data.html']];
-const LABEL = '몇분컷 — 역별 개통 전후 걸리는 시간';
+const NAV = [['지도', './'], ['우리 역 몇분', 'gtx.html?ref=entry-nav'], ['축지법 랭킹', 'rank.html'], ['게시판', 'board.html'], ['자료', 'data.html']];
+const LABEL = '우리 역 몇분 — 역별 개통 전후 걸리는 시간';
 
 async function prep(page, { seen = true } = {}) {
   const errs = [];
@@ -46,7 +46,7 @@ test('[R-93] 역 상세 바로가기: 의정부 → 몇분컷 의정부 카드 �
   await openSt(UIJ);
   const a = page.locator('.sd-gtx');
   await expect(a).toHaveAttribute('href', `gtx.html?st=${UIJ}&ref=entry-station`);
-  await expect(a).toHaveText('몇분컷 카드로 보기 →');
+  await expect(a).toHaveText('우리 역 몇분 카드로 보기 →');
   await a.click();
   await gtxReady(page);
   await expect(page.locator('#card')).toHaveAttribute('data-st', UIJ);
@@ -71,7 +71,7 @@ test('[R-93] 랭킹 카드 바로가기: 의정부 있음 → 카드 · 동래(�
   await page.goto(`./rank.html?open=${UIJ}`);
   const a = page.locator(`#card-${UIJ} .gtx-go`);
   await expect(a).toHaveAttribute('href', `gtx.html?st=${UIJ}&ref=entry-rank`);
-  await expect(a).toHaveText('몇분컷 카드로 보기 →');
+  await expect(a).toHaveText('우리 역 몇분 카드로 보기 →');
   await a.click();
   await gtxReady(page);
   await expect(page.locator('#card')).toHaveAttribute('data-st', UIJ);
@@ -95,7 +95,7 @@ test('[R-93] 첫 방문 안내 카드: 의정부 → 답 끝 링크 → 몇분�
   await expect(card.locator('.gd-num')).toBeVisible({ timeout: 30_000 });
   const a = card.locator('.gd-gtx');
   await expect(a).toHaveAttribute('href', `gtx.html?st=${UIJ}&ref=entry-guide`);
-  await expect(a).toHaveText('몇분컷 카드로 보기 →');
+  await expect(a).toHaveText('우리 역 몇분 카드로 보기 →');
   expect(await card.locator('.gd-q, .gd-sub, .gd-list, .gd-foot').evaluateAll(es => es.map(e => e.textContent))).toEqual(before);
   await a.click();
   await gtxReady(page);

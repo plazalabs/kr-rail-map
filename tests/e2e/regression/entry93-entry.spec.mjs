@@ -9,8 +9,8 @@ const UIJ = 'st-7777463060';          // 의정부 (카드 자료에 있음)
 const SINCHON2 = 'st-l2-sinchon';     // 신촌(2호선) — 동명역 신촌(경의선) st-2346858838 과 다른 카드
 const DONGNAE = 'st-289245376';       // 동래(부산) — 랭킹에는 있고 카드 자료에는 없음
 const SEOMYEON = 'st-5782717000';     // 서면(부산) — 카드 자료에 없음
-const NAV = [['지도', './'], ['몇분컷', 'gtx.html?ref=entry-nav'], ['축지법 랭킹', 'rank.html'], ['게시판', 'board.html'], ['자료', 'data.html']];
-const LABEL = '몇분컷 — 역별 개통 전후 걸리는 시간';
+const NAV = [['지도', './'], ['우리 역 몇분', 'gtx.html?ref=entry-nav'], ['축지법 랭킹', 'rank.html'], ['게시판', 'board.html'], ['자료', 'data.html']];
+const LABEL = '우리 역 몇분 — 역별 개통 전후 걸리는 시간';
 
 async function prep(page, { seen = true } = {}) {
   const errs = [];

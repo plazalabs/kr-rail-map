@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://server.arcgisonline.com; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org https://server.arcgisonline.com https://cloud.umami.is https://api-gateway.umami.dev https://gateway.umami.is https://*.supabase.co wss://*.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>데이터 출처와 이용 조건 | 한국철도맵</title>
-<meta name="description" content="한국철도맵이 쓰는 노선·역·출구 데이터의 출처와 라이선스, 정확성의 한계, 상업적 이용 시 확인해야 할 사항을 밝힙니다.">
+<title>데이터 출처와 이용 조건 | 몇분컷</title>
+<meta name="description" content="몇분컷이 쓰는 노선·역·출구 데이터의 출처와 라이선스, 정확성의 한계, 상업적 이용 시 확인해야 할 사항을 밝힙니다.">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="canonical" href="https://plazalabs.github.io/kr-rail-map/data.html">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="한국철도맵">
-<meta property="og:title" content="데이터 출처와 이용 조건 | 한국철도맵">
+<meta property="og:site_name" content="몇분컷">
+<meta property="og:title" content="데이터 출처와 이용 조건 | 몇분컷">
 <meta property="og:description" content="노선·역·출구 데이터의 출처와 라이선스, 정확성의 한계, 상업적 이용 시 확인해야 할 사항.">
 <meta property="og:url" content="https://plazalabs.github.io/kr-rail-map/data.html">
 <meta property="og:image" content="https://plazalabs.github.io/kr-rail-map/image/og.png">
@@ -36,7 +36,7 @@ header .wrap{padding:14px 20px;display:flex;align-items:center;gap:10px}
 background:linear-gradient(180deg,#0052a4 0 33%,#00a84d 33% 66%,#ef7c1c 66% 100%)}
 header nav{margin-left:auto;display:flex;gap:14px;font-size:13px}
 header nav a{text-decoration:none;color:var(--text2);white-space:nowrap}
-/* 머리 메뉴 — 지도·몇분컷·축지법 랭킹·게시판·자료 다섯 칸, 네 화면(rank·board·data·gtx) 같은 규칙. 누르는 자리 44px, 좁으면 메뉴가 로고 아래 줄 */
+/* 머리 메뉴 — 지도·우리 역 몇분·축지법 랭킹·게시판·자료 다섯 칸, 네 화면(rank·board·data·gtx) 같은 규칙. 누르는 자리 44px, 좁으면 메뉴가 로고 아래 줄 */
 header.top .wrap{padding-top:2px;padding-bottom:2px;flex-wrap:wrap;column-gap:10px;row-gap:0}
 header.top .logo{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
 header.top nav{gap:2px}
@@ -79,8 +79,8 @@ padding:1px 5px;border-radius:4px}
 <script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="plazalabs.github.io" data-exclude-hash="true" data-exclude-search="true"></script>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="logo" href="./"><i></i>한국철도맵</a>
-<nav><a href="./">지도</a><a href="gtx.html?ref=entry-nav">몇분컷</a><a href="rank.html">축지법 랭킹</a><a href="board.html">게시판</a><a href="data.html" aria-current="page">자료</a></nav></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="./"><i></i>몇분컷</a>
+<nav><a href="./">지도</a><a href="gtx.html?ref=entry-nav">우리 역 몇분</a><a href="rank.html">축지법 랭킹</a><a href="board.html">게시판</a><a href="data.html" aria-current="page">자료</a></nav></div></header>
 <main class="wrap">
 <nav aria-label="위치" style="font-size:12px;color:var(--muted);margin-top:18px">
 <a href="./" style="text-decoration:none">홈</a> › 데이터 출처와 이용 조건</nav>
@@ -377,8 +377,8 @@ ODbL이 말하는 결과물(Produced Work)이라 지켜야 할 것은 출처 표
 </tbody></table></div>
 <!-- plans:end -->
 
-<h2 id="gtx-card">몇분컷 카드 계산 방법</h2>
-<p><a href="gtx.html">몇분컷</a> 카드는 교통 접근성과 시세 흐름을 <b>따로</b> 보여 줍니다. 둘을 한 점수로 합치지 않으며 집값 예측이 아닙니다. 값은 data/gtx-card.json 에 있습니다.</p>
+<h2 id="gtx-card">우리 역 몇분 카드 계산 방법</h2>
+<p><a href="gtx.html">우리 역 몇분</a> 카드는 교통 접근성과 시세 흐름을 <b>따로</b> 보여 줍니다. 둘을 한 점수로 합치지 않으며 집값 예측이 아닙니다. 값은 data/gtx-card.json 에 있습니다.</p>
 <ul class="plain">
 <li><b>큰 숫자</b> — 도심(CBD)·여의도(YBD)·강남(GBD) 세 업무지구 중 지금보다 개통 후 가장 많이 줄어드는 곳 하나를 씁니다. 줄어든 분이 같으면 개통 후가 더 짧은 곳, 그래도 같으면 도심 → 여의도 → 강남 순입니다.
 지금 철도로 못 가는 역은 개통 후 가장 가까운 곳, 줄어드는 곳이 없으면 지금 가장 가까운 곳을 씁니다. 시간은 순위표와 같은 값(2031년까지 개통 가정, 배차 넣기 끔)입니다.</li>
@@ -416,7 +416,7 @@ ODbL이 말하는 결과물(Produced Work)이라 지켜야 할 것은 출처 표
 
 <h2 id="copyright">저작권 · 무단 이용 금지</h2>
 <div class="warn">
-<p><b>한국철도맵은 플라자랩스의 저작물입니다. 허락 없이 가져가 쓰지 마세요. 허락하지 않습니다.</b></p>
+<p><b>몇분컷은 플라자랩스의 저작물입니다. 허락 없이 가져가 쓰지 마세요. 허락하지 않습니다.</b></p>
 <ul class="plain">
 <li><b>플라자랩스 소유 (© 2026 플라자랩스, 모든 권리 보유):</b> 사이트 코드, 화면 디자인, 개략 노선도 그림,
 직접 그린 계획 노선 개략선, 역 순서·노선 구성 정리, 소요 시간·환승·도심 접근성 계산, 요금 계산,

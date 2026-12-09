@@ -139,5 +139,5 @@ test('[R-84] gtx.html 제목·og·twitter 에 GTX 없음, 몇분컷 있음 · �
   await openSt(page, 'st-7777463060');
   await expect(page).toHaveTitle(/몇분컷/);
   const src = readFileSync(join(ROOT, 'js/gtx-page.js'), 'utf8');
-  expect(src).toContain("'몇분컷 · 한국철도맵 · plazalabs.github.io/kr-rail-map/gtx.html'");
+  expect(src).toContain("'우리 역 몇분 · 몇분컷 · plazalabs.github.io/kr-rail-map/gtx.html'");
 });

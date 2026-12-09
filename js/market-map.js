@@ -1035,7 +1035,7 @@
     var g = c.getContext('2d');
     var font = function (px, w) { return (w || 'normal') + ' ' + px + 'px "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif'; };
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
-    g.fillStyle = '#1565c0'; g.font = font(18, '700'); g.fillText('RAIL MARKET MAP · 한국철도맵', 24, 34);
+    g.fillStyle = '#1565c0'; g.font = font(18, '700'); g.fillText('RAIL MARKET MAP · 몇분컷', 24, 34);
     g.fillStyle = '#111827'; g.font = font(30, '800'); g.fillText('개통하면 어느 역이 얼마나 빨라지나', 24, 72);
     g.fillStyle = '#5b6470'; g.font = font(16);
     var cond = (st.y === 'all' ? '모든 계획 노선 개통 가정' : st.y + '년까지 개통 가정') + ' · ' + WLABEL[st.w] + ' 기준 · ' +
@@ -1148,7 +1148,7 @@
     var c = pngCanvas(); if (!c) return;
     c.toBlob(function (blob) {
       if (!blob) { note('이미지를 만들지 못했습니다'); return; }
-      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '한국철도맵_타일지도_' + (st.y === 'all' ? '전체' : st.y) + '.png'; a.click();
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '몇분컷_타일지도_' + (st.y === 'all' ? '전체' : st.y) + '.png'; a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
       note('타일 지도 이미지를 저장했습니다');
     }, 'image/png');

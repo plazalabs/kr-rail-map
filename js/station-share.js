@@ -67,7 +67,7 @@
   /* ── 카톡·인스타 공유 카드 (회장님 11-14: 사진이 곧 광고 — 3→1→4→2→5 순서) ──
    * 모두 세로 1080×1350(4:5, 카톡·인스타에서 가장 크게 보임) + 같은 아래 띠(슬로건·주소·'추정·집값 예측 아님·기준일').
    * 앱 이름은 BRAND 한 곳만 — 이름이 정해지면 여기만 바꾼다. */
-  var BRAND = '한국철도맵';   // TODO(앱 이름 확정 후): 새 이름으로
+  var BRAND = '몇분컷';
   var SITE = 'plazalabs.github.io/kr-rail-map';
   var FONT = '"Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
   function cardBase(H) {

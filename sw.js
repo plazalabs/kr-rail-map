@@ -4,11 +4,11 @@
  *  - GeoJSON 데이터: Cache First (최초 로드 후 캐시)
  *  - 지도 타일: Network First (오프라인이면 캐시된 타일만, 최대 200개)
  */
-const APP_CACHE = 'kr-rail-map-app-v369';
+const APP_CACHE = 'kr-rail-map-app-v371';
 // 실거래 자료 달 — 매달 자동 갱신(.github/workflows/data-refresh.yml)이 바꾼다. 데이터는 캐시 우선이라
 // 이름이 바뀌어야 다시 찾은 사람도 새 시세를 받는다.
 const DATA_REV = '202609';
-const DATA_CACHE = 'kr-rail-map-data-v369-r' + DATA_REV;
+const DATA_CACHE = 'kr-rail-map-data-v371-r' + DATA_REV;
 const TILE_CACHE = 'kr-rail-map-tiles-v1';
 const MAX_TILE_ENTRIES = 200;
 
@@ -88,7 +88,9 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(APP_CACHE).then((cache) => cache.addAll(APP_SHELL))
+    // v371: cache 'reload' — 브라우저 HTTP 캐시(GitHub Pages max-age=600)를 건너뛰고 서버에서 새로 받는다.
+    // 전엔 새 판 캐시에 옛 파일이 담겨, 업데이트한 사람도 다음 판까지 옛 화면을 봤다(로컬 v370 실패: gtx.html 8,745B 옛 판).
+    caches.open(APP_CACHE).then((cache) => cache.addAll(APP_SHELL.map((u) => new Request(u, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });

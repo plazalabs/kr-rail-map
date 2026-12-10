@@ -32,3 +32,11 @@ test('[R-371b] gtx.html 주 단추 글자(--on-accent) / 바탕(--accent) 밝은
     assert.ok(ratio(acc, on) >= 4.5, `${on} on ${acc} = ${ratio(acc, on).toFixed(2)}`);
   }
 });
+
+test('[R-373] 캐시에 없을 때 부르는 fetch 도 HTTP 캐시 다시 확인(no-cache) · 내비게이션은 redirect manual · 404.html 앱 셸에', () => {
+  const sw = read('sw.js');
+  assert.doesNotMatch(sw, /return fetch\(request\)\.then/);
+  assert.match(sw, /new Request\(url\.href, \{ cache: 'no-cache', credentials: 'same-origin', redirect: 'manual' \}\)/);
+  assert.match(sw, /return fetch\(new Request\(request, \{ cache: 'no-cache' \}\)\)\.then/);
+  assert.match(sw, /'\.\/404\.html',\n\];/);
+});

@@ -165,6 +165,20 @@ footer.foot strong{color:var(--text2)}
   .leader-list{grid-template-columns:1fr}
   .y55-cols{grid-template-columns:1fr}
 }
+
+/* v372 디자인(12-10 회장 지시: v370 몇분컷 입구 모양을 랭킹·게시판·자료·계보·404 로 넓힘) — 그림자 없음·1px 선·카드 8px·단추 6px·딱지 4px·아주 굵은(800) 숫자 700 */
+:root{color-scheme:light dark;--r-card:8px;--r-chip:6px;--shadow:none;--shadow-lg:none;--line:#cdd3da}
+@media(prefers-color-scheme:dark){:root{--shadow:none;--shadow-lg:none;--line:#3a414b}}
+header.top{background:var(--bg);box-shadow:none;border-bottom:1px solid var(--border)}
+header.top nav a{padding:0 9px;min-width:44px;justify-content:center}
+header.top nav a[aria-current]{color:var(--text);font-weight:700;box-shadow:inset 0 -2px 0 var(--accent)}
+.base-bar,.help-box,.y55-col,.pick-list,.range-box,.up-stat,.summary-txt,.up-empty,.status-msg.err{border-radius:var(--r-card)}
+.search-in,.btn-sub{border-radius:6px;border-color:var(--line)}
+.pick-list{box-shadow:none}
+.range-dot{box-shadow:0 0 0 1px var(--line)}
+.leader-badge,.up-scope,.y55-tag{border-radius:4px}
+.sec-kicker{color:var(--muted);font-weight:600}
+.apt-title,.big-num,.up-target,.up-stat .v,.y55-col-title{font-weight:700}
 </style>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="plazalabs.github.io" data-exclude-hash="true" data-exclude-search="true"></script>
 <script type="application/ld+json">

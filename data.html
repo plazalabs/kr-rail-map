@@ -74,6 +74,15 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;back
 padding:1px 5px;border-radius:4px}
 @media(max-width:560px){h1{font-size:20px}.stats li{padding:8px 11px}
 .tbl th,.tbl td{padding:8px 6px;font-size:13px}.tbl td:first-child{white-space:normal}}
+
+/* v372 디자인(12-10 회장 지시: v370 몇분컷 입구 모양을 랭킹·게시판·자료·계보·404 로 넓힘) — 그림자 없음·1px 선·카드 8px·단추 6px·딱지 4px·아주 굵은(800) 숫자 700 */
+:root{color-scheme:light dark;--r-card:8px;--r-chip:6px;--shadow:none;--shadow-lg:none;--line:#cdd3da}
+@media(prefers-color-scheme:dark){:root{--shadow:none;--shadow-lg:none;--line:#3a414b}}
+header.top{background:var(--bg);box-shadow:none;border-bottom:1px solid var(--border)}
+header.top nav a{padding:0 9px;min-width:44px;justify-content:center}
+header.top nav a[aria-current]{color:var(--text);font-weight:700;box-shadow:inset 0 -2px 0 var(--accent)}
+.stats li{border-radius:var(--r-card);border:1px solid var(--border)}
+.badge{border-radius:4px}
 </style>
 <!-- 방문 통계: Umami(쿠키 없음, 실제 사이트에서만 셈 — data-domains). 자료 페이지 '방문 통계' 참고 -->
 <script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="plazalabs.github.io" data-exclude-hash="true" data-exclude-search="true"></script>
@@ -446,7 +455,7 @@ ODbL이 말하는 결과물(Produced Work)이라 지켜야 할 것은 출처 표
 지도 © OpenStreetMap · OpenFreeMap · 위성 © Esri<br>
 표시된 연장은 선형 데이터 기준이며 실제 영업거리와 다를 수 있습니다.</p>
 
-<a class="cta" href="./" style="display:inline-flex;align-items:center;gap:8px;margin:30px 0 0;background:var(--accent);color:var(--on-accent,#fff);text-decoration:none;font-weight:600;font-size:15px;padding:13px 22px;border-radius:11px">지도로 돌아가기 →</a>
+<a class="cta" href="./" style="display:inline-flex;align-items:center;gap:8px;margin:30px 0 0;background:var(--accent);color:var(--on-accent,#fff);text-decoration:none;font-weight:600;font-size:15px;padding:13px 22px;border-radius:6px">지도로 돌아가기 →</a>
 </main>
 <script src="js/page-keys.js"></script>
 </body>

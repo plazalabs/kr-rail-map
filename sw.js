@@ -4,11 +4,11 @@
  *  - GeoJSON 데이터: Cache First (최초 로드 후 캐시)
  *  - 지도 타일: Network First (오프라인이면 캐시된 타일만, 최대 200개)
  */
-const APP_CACHE = 'kr-rail-map-app-v371';
+const APP_CACHE = 'kr-rail-map-app-v373';
 // 실거래 자료 달 — 매달 자동 갱신(.github/workflows/data-refresh.yml)이 바꾼다. 데이터는 캐시 우선이라
 // 이름이 바뀌어야 다시 찾은 사람도 새 시세를 받는다.
 const DATA_REV = '202609';
-const DATA_CACHE = 'kr-rail-map-data-v371-r' + DATA_REV;
+const DATA_CACHE = 'kr-rail-map-data-v373-r' + DATA_REV;
 const TILE_CACHE = 'kr-rail-map-tiles-v1';
 const MAX_TILE_ENTRIES = 200;
 
@@ -84,6 +84,7 @@ const APP_SHELL = [
   './js/panel-fold.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './404.html',
 ];
 
 self.addEventListener('install', (event) => {
@@ -173,7 +174,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached;
-        return fetch(request).then((res) => {
+        // v373: 데이터도 같은 이유로 HTTP 캐시 다시 확인
+        return fetch(new Request(request, { cache: 'no-cache' })).then((res) => {
           if (res.ok) {
             const copy = res.clone();
             caches.open(DATA_CACHE).then((cache) => cache.put(request, copy));
@@ -194,7 +196,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       (nav ? caches.match(docKey) : caches.match(request)).then((cached) => {
         if (cached) return cached;
-        return fetch(request).then((res) => {
+        // v373: 캐시에 없을 때도 브라우저 HTTP 캐시를 다시 확인(no-cache) — 안 그러면 판이 바뀐 직후 옛 파일이 새 캐시에 들어간다(로컬 v372: 옛 404.html).
+        // 내비게이션 요청은 init 을 붙여 다시 만들 수 없어서(TypeError) 주소로 새 요청을 만든다. redirect 'manual' = 원래 내비게이션과 같게
+        // (follow 로 받은 '돌려보낸 응답'을 내비게이션에 주면 크롬이 오류 화면을 낸다, 예: /kr-rail-map → /kr-rail-map/).
+        const fresh = nav ? new Request(url.href, { cache: 'no-cache', credentials: 'same-origin', redirect: 'manual' }) : new Request(request, { cache: 'no-cache' });
+        return fetch(fresh).then((res) => {
           // 내비게이션 응답은 **그 요청 주소로** 저장한다 (IMPL12 건 3).
           // 예전엔 고정 키 './index.html' 에 넣어서, 노선 상세(line/*.html)를 본 뒤 index.html 로 오면
           // 메인 대신 상세 페이지가 떴다 (온라인에서도 — 앱 셸은 Cache First 다).

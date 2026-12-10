@@ -37,8 +37,9 @@ const cur = t => `document.querySelector('#tabbar [data-tab="${t}"]').getAttribu
   R.check('평소엔 툴바 숨김', lay.tb === 'none', lay.tb);
 
   // 맨 위 검색 칸 (시안 C): 보이고, 누르면 서랍이 열리고 진짜 검색창에 커서
-  const ms = await b.evaluate(`(() => { const r = document.getElementById('m-search').getBoundingClientRect(); return { top: Math.round(r.top), w: Math.round(r.width), vis: getComputedStyle(document.getElementById('m-search')).display !== 'none' }; })()`);
-  R.check('휴대폰 맨 위 검색 칸 보임', ms.vis && ms.top <= 12 && ms.w > 200, ms);
+  // v360(12-09): 옆 알약이 '우리 역 몇분'(98→124px)으로 넓어져 검색 칸 390px 에서 186px — 로컬 v368 화면 통과. 폭 200 대신 160 + 글자 안 잘림으로 본다(12-10)
+  const ms = await b.evaluate(`(() => { const e = document.getElementById('m-search'), r = e.getBoundingClientRect(), s = e.querySelector('span'); return { top: Math.round(r.top), w: Math.round(r.width), vis: getComputedStyle(e).display !== 'none', clip: !!s && s.scrollWidth > s.clientWidth + 1, sr: s ? Math.round(s.getBoundingClientRect().right) : 0, br: Math.round(r.right) }; })()`);
+  R.check('휴대폰 맨 위 검색 칸 보임', ms.vis && ms.top <= 12 && ms.w >= 160 && !ms.clip && ms.sr <= ms.br, ms);
   await tap(b, '#m-search'); await sleep(400);
   R.check('검색 칸 누르면 서랍 열리고 검색창에 커서', await b.evaluate(`document.body.classList.contains('drawer-open') && document.activeElement === document.getElementById('search')`));
   await b.evaluate(`window.UI && UI.closeDrawer(); document.activeElement && document.activeElement.blur(); true`); await sleep(400); await settle(b);

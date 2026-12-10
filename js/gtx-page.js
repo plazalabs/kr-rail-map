@@ -73,7 +73,9 @@
     var acts = el('div', 'actions');
     var sh = el('button', 'primary', '카드 공유'); sh.type = 'button'; sh.addEventListener('click', function () { share(id, x); });
     var mp = el('a', null, '지도에서 자세히'); mp.href = 'index.html?st=' + encodeURIComponent(id) + '&mode=invest';
-    acts.append(sh, mp); card.appendChild(acts);
+    var bd = el('a', null, '이 역 이야기'); bd.href = 'board.html?kind=station&station=' + encodeURIComponent(x.n) + '&sid=' + encodeURIComponent(id);
+    bd.addEventListener('click', function () { tr('board_entry', { 위치: 'gtx' }); });
+    acts.append(sh, mp, bd); card.appendChild(acts);
     var shMsg = el('p', 'small'); shMsg.id = 'share-msg'; shMsg.setAttribute('role', 'status'); card.appendChild(shMsg);
 
     var det = el('details'), sum = el('summary', null, '자세히 보기'); det.appendChild(sum);

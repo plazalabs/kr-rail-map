@@ -12,7 +12,14 @@
 
   const qs = new URLSearchParams(location.search);
   let kind = KrBoard.KINDS[qs.get('kind')] ? qs.get('kind') : '';
-  if (qs.get('station')) { $('station').value = qs.get('station').slice(0, 30); $('kind').value = 'station'; }
+  const sid = /^st-[0-9]+$/.test(qs.get('sid') || '') ? qs.get('sid') : '';
+  let prefillName = '';
+  if (qs.get('station')) {
+    const stVal = qs.get('station').slice(0, 30);
+    $('station').value = stVal;
+    $('kind').value = 'station';
+    if (sid) prefillName = stVal.trim();
+  }
   let last = null;
 
   // 글 한 개 — 사용자 글은 textContent 로만 넣는다
@@ -53,7 +60,10 @@
   $('f').addEventListener('submit', async e => {
     e.preventDefault();
     $('send').disabled = true; $('msg').className = 'msg'; $('msg').textContent = '올리는 중…';
-    const res = await KrBoard.post({ kind: $('kind').value, nick: $('nick').value, station: $('station').value, body: $('body').value, honeypot: $('hp').value })
+    const stVal = $('station').value;
+    const station = ($('kind').value === 'station' && sid && prefillName && stVal.trim() === prefillName)
+      ? KrBoard.stationKey(prefillName, sid) : stVal;
+    const res = await KrBoard.post({ kind: $('kind').value, nick: $('nick').value, station, body: $('body').value, honeypot: $('hp').value })
       .catch(() => ({ ok: false, why: '올리지 못했어요. 인터넷 연결을 확인해 주세요.' }));
     $('send').disabled = false;
     if (!res.ok) { $('msg').className = 'msg err'; $('msg').textContent = res.why; return; }

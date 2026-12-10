@@ -36,6 +36,7 @@
       '.hc-up{margin-left:auto;font-weight:700;color:var(--text);font-size:var(--fs-xs);white-space:nowrap;font-variant-numeric:tabular-nums}' +
       '.hc-post{display:block;padding:7px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none}' +
       '.hc-post:hover{background:var(--hover)}' +
+      '.hc-empty{color:var(--accent)}' +
       '.hc-tag{display:inline-block;font-size:var(--fs-xs);font-weight:700;color:var(--accent);background:var(--accent-weak);border-radius:6px;padding:0 6px;margin-bottom:2px}' +
       '.hc-body{display:block;font-size:var(--fs-sm);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '.hc-meta{display:block;font-size:var(--fs-xs);color:var(--muted)}';
@@ -71,17 +72,26 @@
   }
 
   function renderFeed(box, posts) {
-    if (!posts || !posts.length) return;
+    var list = posts || [];
+    var track = function () { try { if (global.KRTrack && global.KRTrack.task) global.KRTrack.task('home_board'); } catch (e) { /* 무시 */ } };
     var sec = el('div', 'hc-sec hc-feed');
     var head = el('div', 'hc-head'); head.appendChild(el('b', null, '지금 커뮤니티에서'));
-    var more = el('a', null, '더 보기 →'); more.href = 'board.html'; head.appendChild(more); sec.appendChild(head);
+    var more = el('a', null, '더 보기 →'); more.href = 'board.html'; more.addEventListener('click', track); head.appendChild(more); sec.appendChild(head);
+    if (!list.length) {
+      var empty = el('a', 'hc-post hc-empty', '아직 글이 없어요 · 첫 글 남기기 →'); empty.href = 'board.html';
+      empty.addEventListener('click', track);
+      sec.appendChild(empty);
+      box.appendChild(sec);
+      return;
+    }
     var KIND = { free: '자유', station: '우리 역', dev: '의견' };
-    posts.slice(0, 2).forEach(function (p) {
+    list.slice(0, 2).forEach(function (p) {
       var a = el('a', 'hc-post'); a.href = 'board.html#' + encodeURIComponent(p.id || '');
       var st = (p.station || '').split('·')[0];
       a.appendChild(el('span', 'hc-tag', st || KIND[p.kind] || '글'));
       a.appendChild(el('span', 'hc-body', String(p.body || '').replace(/\s+/g, ' ').slice(0, 80)));
       a.appendChild(el('span', 'hc-meta', (p.nick || '익명') + ' · ' + ago(p.created_at)));
+      a.addEventListener('click', track);
       sec.appendChild(a);
     });
     box.appendChild(sec);

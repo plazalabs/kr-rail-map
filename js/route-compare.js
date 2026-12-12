@@ -810,7 +810,7 @@ const RouteCompare = (() => {
   function basisHtml(r) {
     if (!r || !r.legs || !r.legs.length) return '';
     const s = r.officialShare;
-    // 한 줄로 짧게 — '시간표·급행·지연 안 넣음' 은 바로 아래 rp-note 가 늘 보여 준다(되풀이하면 작은 화면에서 창이 넘친다, route-fit e2e)
+    // 한 줄로 짧게 — '시간표·지연 안 넣음 · 급행은 9호선만' 은 바로 아래 rp-note 가 늘 보여 준다(되풀이하면 작은 화면에서 창이 넘친다, route-fit e2e)
     const timePart = (s == null || s <= 0.005) ? '시간: 평균 속도 어림'
       : s >= 0.995 ? '시간: 공식 운행시간'
       : `시간: ${Math.round(s * 100)}% 공식·나머지 어림`;
@@ -827,7 +827,7 @@ const RouteCompare = (() => {
     const links = [];
     if (pt(a) && pt(b)) links.push(`<a href="https://map.kakao.com/link/by/traffic/${pt(a)}/${pt(b)}" target="_blank" rel="noopener">카카오맵</a>`);
     if (rail) links.push('<a href="https://www.korail.com/" target="_blank" rel="noopener">코레일</a>');
-    return `<p class="rc-basis" title="공식 운행시간 = 서울교통공사 역간 소요시간·레일포털 시각표. 열차 시간표·급행·첫 열차 기다리는 시간·지연은 넣지 않은 예상값입니다">${timePart}` +
+    return `<p class="rc-basis" title="공식 운행시간 = 서울교통공사 역간 소요시간·레일포털 시각표. 열차 시간표·첫 열차 기다리는 시간·지연은 넣지 않은 예상값입니다(급행은 9호선 급행만 넣음)">${timePart}` +
       (links.length ? ` · 확인: ${links.join(' · ')}` : '') + '</p>';
   }
 
@@ -885,9 +885,13 @@ const RouteCompare = (() => {
       }
       // 이 구간을 내린 뒤 갈아타는 시간 (역마다 다르다)
       if (leg.transferAfter > 0) {
-        html += leg.platform
+        // 9호선 일반↔급행은 같은 승강장 — 도보 대신 '급행으로 갈아타기' · 도보 분은 정수(1분 미만은 '1분 미만') (v377, 로컬 v376 A5)
+        const walkTxt = m => m < 1 ? '1분 미만' : `약 ${Math.round(m)}분`;
+        html += leg.swap
+        ? `<div class="leg leg-transfer leg-platform"><i data-ic="transfer"></i> <b>${b}</b>에서 ${leg.swap === 'express' ? '급행으로' : '일반 열차로'} 갈아타기 · 같은 승강장</div>`
+        : leg.platform
         ? `<div class="leg leg-transfer leg-platform"><i data-ic="transfer"></i> <b>${b}</b>역 같은 승강장 평면환승 · 약 10초</div>`
-        : `<div class="leg leg-transfer"><i data-ic="walk"></i> <b>${b}</b>역 내 환승 · 도보 약 ${leg.transferAfter}분</div>`;
+        : `<div class="leg leg-transfer"><i data-ic="walk"></i> <b>${b}</b>역 내 환승 · 도보 ${walkTxt(leg.transferAfter)}</div>`;
       }
     });
     return html;

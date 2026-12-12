@@ -35,9 +35,10 @@ const sg = RC.findAll(id('서울'), id('강남')).now;
 check('서울→강남: 달리는 시간 100% 공식', sg && sg.officialShare >= 0.995, sg && sg.officialShare);
 const hs = basis(sg);
 check('서울→강남: 근거 글에 공식 운행시간 기준', />시간: 공식 운행시간 · /.test(hs), hs);
-check('서울→강남: 출처·시간표/급행/지연 미반영은 설명(title)에', /title="[^"]*서울교통공사[^"]*시간표·급행·첫 열차 기다리는 시간·지연은 넣지 않은 예상값/.test(hs), hs);
+// v377: 9호선 급행을 넣어 '급행 미반영' → '급행은 9호선 급행만' (로컬 v376 A8)
+check('서울→강남: 출처·시간표/지연 미반영·급행은 9호선만은 설명(title)에', /title="[^"]*서울교통공사[^"]*시간표·첫 열차 기다리는 시간·지연은 넣지 않은 예상값입니다\(급행은 9호선 급행만 넣음\)/.test(hs), hs);
 const note = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-check('보이는 안내(rp-note)에 시간표·급행·지연 미반영', /class="rp-note"[^>]*>[^<]*시간표·급행·지연 미반영/.test(note));
+check('보이는 안내(rp-note)에 시간표·지연 미반영 · 급행은 9호선만', /class="rp-note"[^>]*>[^<]*시간표·지연 미반영 · 급행은 9호선만/.test(note));
 check('서울→강남: 카카오맵 대중교통 링크(공식 형식 by/traffic/이름,위도,경도)', hs.includes('https://map.kakao.com/link/by/traffic/' + encodeURIComponent('서울역') + ',37.5') &&
   hs.includes(',126.9') && hs.includes('/' + encodeURIComponent('강남역') + ',37.49') && hs.includes(',127.0'), hs);
 check('서울→강남: 전철만이면 코레일 링크 없음', !hs.includes('korail.com'), hs);

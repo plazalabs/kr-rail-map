@@ -45,3 +45,12 @@ test('[R-87] og-rank 그림 숫자 = rank-top.json = 홈 카드 (의정부 460�
   // 홈 카드는 rank-top.json 을 그대로 읽는다
   assert.match(read('js/home-cards.js'), /rank-top\.json/);
 });
+
+// v377 (로컬 v376 C2): rank.html 공유 설명 '지금 245위 → 개통 후 9위' 가 처음 랭킹 만들 때(aaaf922) 숫자 그대로였다 —
+// 공유 그림(og-rank.jpg) 1위와 같은 숫자여야 한다. rank.json 이 바뀌면 build_og_rank 뒤 이 문구도 같이 고친다.
+test('[R-377] rank.html og:description 숫자 = 공유 그림 1위 (지금 → 개통 후)', () => {
+  const og = json('data/og-rank.json'), html = read('rank.html');
+  const m = /property="og:description" content="지금 (\d+)위 → 개통 후 (\d+)위\./.exec(html);
+  assert.ok(m, 'og:description 형식');
+  assert.deepEqual([+m[1], +m[2]], [og.top[0].now, og.top[0].aft]);
+});

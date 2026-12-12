@@ -64,3 +64,26 @@ test('[R-376e] 개화는 급행 정차역이 아니다 · 이름은 "9호선 급
   assert.ok(!(RF.adjacency().get(id('개화')) || []).some(x => x.lineId === X));
   assert.ok(RF.extraLines().some(x => x.id === X && x.name_ko === '9호선 급행'));
 });
+
+// v377 (로컬 v376 A5·A8 실패): 염창 환승 줄에 '도보 약 0.16666666666666666분' 이 그대로 나왔다.
+test('[R-377a] 일반↔급행 갈아타기 구간에 swap 표시 — 화면은 도보 대신 "급행으로 갈아타기"', () => {
+  const r = go('등촌', '고속터미널');
+  assert.equal(r.legs[0].swap, 'express');
+  const back = go('고속터미널', '등촌');
+  assert.equal(back.legs[0].swap, 'local');
+  // 다른 노선 환승(9호선 → 다른 노선)엔 swap 없음
+  const sicheong = st.features.find(f => f.properties.name_ko === '시청' && (f.properties.lines || []).includes('seoul-subway-line-2')).properties.id;
+  const other = RF.findRoute(id('가양'), sicheong, { openOnly: true });
+  assert.ok(other.transfers >= 1);
+  assert.ok(other.legs.every(l => !l.swap));
+});
+test('[R-377b] 환승 줄 화면 글에 소수 분이 나오지 않는다 (app.js·route-compare.js)', () => {
+  for (const f of ['js/app.js', 'js/route-compare.js']) {
+    const s = readFileSync(join(ROOT, f), 'utf8');
+    assert.doesNotMatch(s, /도보 약 \$\{leg\.transferAfter\}분/, f);
+    assert.match(s, /const walkTxt = m => m < 1 \? '1분 미만' : `약 \$\{Math\.round\(m\)\}분`;/, f);
+    assert.match(s, /leg\.swap === 'express' \? '급행으로' : '일반 열차로'/, f);
+  }
+  const walkTxt = m => m < 1 ? '1분 미만' : `약 ${Math.round(m)}분`;
+  for (const v of [1 / 6, 0.9, 1.13, 2.5, 4]) assert.doesNotMatch(walkTxt(v), /\d\.\d/);
+});

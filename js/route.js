@@ -262,6 +262,13 @@ const RouteFinder = (() => {
   };
   // 급행 계통 → 같은 선로의 일반 노선 (환승 걷기·승강장 판단용). 급행이 아니면 그대로
   function expressBase(lid) { return (lid && EXPRESS[lid] && EXPRESS[lid].base) || lid; }
+  // 같은 역 같은 승강장에서 일반↔급행 갈아타기면 'express'(급행으로) / 'local'(일반으로), 아니면 null — 화면은 도보 대신 '급행으로 갈아타기'
+  function expressSwap(a, b) {
+    if (!a || !b) return null;
+    a = baseOf(a); b = baseOf(b);
+    if (a === b || expressBase(a) !== expressBase(b)) return null;
+    return EXPRESS[b] ? 'express' : EXPRESS[a] ? 'local' : null;
+  }
   // 급행 배차가 있는 계통(9호선 급행)에 탈 때 기다림 = 그 방향·시간대 급행 배차의 절반. 아니면 null
   function expressWait(lid, stationId, toId) {
     const x = lid && EXPRESS[baseOf(lid)];
@@ -1327,7 +1334,8 @@ const RouteFinder = (() => {
         const wt = transferWait(lid, prevRun, path[i], path[i - 1], path[i + 1]) + bw;
         legs.push({ lineId: baseOf(curLine), run: shownRun(curLine), branch: branchOf(shownRun(curLine)), startRun: legStartRun, endRun: prevRun, from: path[legStart], to: path[i],
                     walk: curLine === null, distKm: legKm, transferAfter: tm, waitAfter: wt, segs,
-                    platform: !!(prevRun && lid && isPlatformTransfer(path[i], prevRun, lid, path[i - 1], path[i + 1])) });
+                    platform: !!(prevRun && lid && isPlatformTransfer(path[i], prevRun, lid, path[i - 1], path[i + 1])),
+                    swap: expressSwap(prevRun, lid) });
         if (tm) minutes += tm;
         minutes += wt;
         minutes += accessMinutes(lid);

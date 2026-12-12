@@ -2231,9 +2231,14 @@ document.getElementById('route-go').addEventListener('click', () => {
     }
     // 이 구간을 내린 뒤 갈아타는 시간. 역마다 다르다 (data/transfer-times.json).
     if (leg.transferAfter > 0) {
-      html += leg.platform
+      // 9호선 일반↔급행은 같은 승강장에서 바로 갈아탄다 — 도보 시간 대신 '급행으로 갈아타기' (v377, 로컬 v376 A5 '0.1666…분' 실패)
+      // 도보 분은 정수로 (1분 미만은 '1분 미만')
+      const walkTxt = m => m < 1 ? '1분 미만' : `약 ${Math.round(m)}분`;
+      html += leg.swap
+        ? `<div class="leg leg-transfer leg-platform"><i data-ic="transfer"></i> <b>${b}</b>에서 ${leg.swap === 'express' ? '급행으로' : '일반 열차로'} 갈아타기 · 같은 승강장</div>`
+        : leg.platform
         ? `<div class="leg leg-transfer leg-platform"><i data-ic="transfer"></i> <b>${b}</b>역 같은 승강장 평면환승 · 약 10초</div>`
-        : `<div class="leg leg-transfer"><i data-ic="walk"></i> <b>${b}</b>역 내 환승 · 도보 약 ${leg.transferAfter}분</div>`;
+        : `<div class="leg leg-transfer"><i data-ic="walk"></i> <b>${b}</b>역 내 환승 · 도보 ${walkTxt(leg.transferAfter)}</div>`;
     }
   });
   box.innerHTML = html;

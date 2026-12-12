@@ -47,7 +47,7 @@
     g.fillStyle = '#fff'; g.fillText(bt, 108, 724 + D);
     var plan = planLines(o.doc, r);
     if (plan.length) { g.font = '600 30px ' + F; g.fillStyle = '#c8d3e6'; g.fillText('새 노선 ' + plan.join(' · '), 80, 812 + D); }
-    g.fillStyle = '#ffd166'; g.font = '700 26px ' + F; g.fillText('예상 소요 시간 (노선별 평균 속도 추정 · 시간표·급행·지연 미반영)', 80, 870 + D);
+    g.fillStyle = '#ffd166'; g.font = '700 26px ' + F; g.fillText('예상 소요 시간 (추정 · 시간표·지연 미반영, 급행은 9호선만)', 80, 870 + D);
     ['도심권 CBD', '여의도권 YBD', '강남권 GBD'].forEach(function (d, j) {
       var y = 930 + D + j * 80, n = r.now.times ? r.now.times[j] : null, a = r.aft.times ? r.aft.times[j] : null;
       g.fillStyle = '#9fb3d1'; g.font = '600 32px ' + F; g.fillText(d, 80, y);
@@ -206,7 +206,7 @@
   }
 
   // ② 출퇴근 비교 카드 (회장님 11-14: A) — info: { from, to, status: better|new|same|worse, now:{min,tr}, aft:{min,tr}, lines:[이름] }
-  // 길찾기 '지금 → 개통 후' 상자와 같은 값(RouteCompare.compareNowFuture). 시간 = 타는 시간 + 갈아탈 때 걷기·기다림, 처음 열차 기다림·시간표·급행·지연 뺌
+  // 길찾기 '지금 → 개통 후' 상자와 같은 값(RouteCompare.compareNowFuture). 시간 = 타는 시간 + 갈아탈 때 걷기·기다림, 처음 열차 기다림·시간표·지연 뺌(급행은 9호선만 넣음)
   function commuteSummary(info) {
     var n = info.now, a = info.aft, st = info.status;
     var save = (n && a) ? n.min - a.min : 0;
@@ -271,7 +271,7 @@
       bar(by, '지금', nm, 'rgba(200,211,230,.45)');
       bar(by + 60, '개통 후', am, s.good ? '#5fe39a' : 'rgba(200,211,230,.45)');
     }
-    cardFooter(k, '타는 시간 + 갈아탈 때 걷기·기다림 · 처음 열차 기다림·시간표·급행·지연 미반영', info.asof || linesAsof());
+    cardFooter(k, '타는 시간 + 갈아탈 때 걷기·기다림 · 처음 열차 기다림·시간표·지연 미반영(급행은 9호선만)', info.asof || linesAsof());
     return k.c;
   }
   function saveCommute(info, o) {
@@ -345,7 +345,7 @@
     }
     ly += 46; g.fillStyle = '#ffd166'; g.font = '600 26px ' + F;
     g.fillText('점선 = 아직 없는 노선(공사·계획·구상) — 바뀌거나 늦어질 수 있어요', 72, ly);
-    cardFooter(k, o.wait ? '타는 시간 + 갈아탈 때 걷기 + 출퇴근 배차 기다림 · 시간표·급행·지연 미반영' : '타는 시간 + 갈아탈 때 걷기·기다림 · 처음 열차 기다림·시간표·급행·지연 미반영', info.asof || linesAsof());
+    cardFooter(k, o.wait ? '타는 시간 + 갈아탈 때 걷기 + 출퇴근 배차 기다림 · 시간표·지연 미반영(급행은 9호선만)' : '타는 시간 + 갈아탈 때 걷기·기다림 · 처음 열차 기다림·시간표·지연 미반영(급행은 9호선만)', info.asof || linesAsof());
     return k.c;
   }
   // 맞벌이 통근권 카드 (11-15 킬러 아이디어 '둘 다 출근 가능한 동네') — 지도 한 칸: 두 직장 + 둘 다 N분 안인 역(색 = 둘 중 긴 쪽)

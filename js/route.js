@@ -85,6 +85,8 @@ const RouteFinder = (() => {
   function transferWait(nl, line, stationId, fromId, toId) {
     if (!nl || !line || line === START || nl === line) return 0;
     if (sameService(nl, line)) return 0;
+    const xw = expressWait(nl, stationId, toId);   // 9호선 급행으로 갈아탈 때 = 급행 배차의 절반 (같은 승강장이라도 급행을 기다린다)
+    if (xw != null) return xw;
     if (stationId && baseOf(nl) !== baseOf(line) && isPlatformTransfer(stationId, line, nl, fromId, toId)) return 0;
     const hw = headwayAt(nl, stationId, toId);
     if (hw != null) return Math.min(hw, 120) / 2;
@@ -162,6 +164,8 @@ const RouteFinder = (() => {
     lineId = baseOf(lineId);
     const hw0 = headwayAt(lineId, stationId, toId);
     if (hw0 != null) return Math.min(hw0, 120) / 2;
+    const xw = expressWait(lineId, stationId, toId);   // 9호선 급행 — 공식 급행 배차의 절반
+    if (xw != null) return xw;
     const cat = lineCat.get(lineId);
     if (cat === 'ktx' || (typeof EXPRESS !== 'undefined' && EXPRESS[lineId])) return 0;   // KTX·급행은 접근 시간으로 따로
     // 일반열차(무궁화 등)도 접근 시간(RAIL_ACCESS_MIN 12분 — 표·개찰·드문 배차)에 기다림이 들어 있다. 배차 자료가 없는데
@@ -237,7 +241,36 @@ const RouteFinder = (() => {
       stops: ['용산', '왕십리', '청량리', '평내호평', '청평', '가평', '강촌', '남춘천', '춘천'],
       spans: [['용산', '청량리', 18], ['청량리', '춘천', 60]],
     },
+    // 9호선 급행 (2026-12-13, 회장 결정: 베타 전 · 급행은 9호선만).
+    // 정차역: 서울시메트로9호선 열차이용안내(metro9.co.kr/kor/sub01_04.do) — "김포공항~중앙보훈병원 사이 급행열차는 16개역만 정차".
+    //   개화는 시각표에 급행 출발이 없다(개화에서는 일반열차 → 김포공항에서 급행).
+    // 역 사이 분: 서울시메트로9호선 열차시각표(평일, 2026-11-15 적용 — 11-16 급행 확대 반영)의 급행(*) 출발 시각을 역마다 받아,
+    //   앞 역 급행 출발 → 다음 급행역 같은 열차 출발까지 걸린 분을 양방향 열차 전부(약 240대)로 평균한 값(분 단위 시각이라 평균으로 0.1분까지).
+    //   서 있는 시간 포함(출발→출발). 합계 김포공항→중앙보훈병원 56분.
+    // hw: 같은 시각표의 급행 배차(분) — up = 중앙보훈병원 방면, dn = 김포공항 방면, peak = 평일 07~09시, off = 10~16시, 급행역 15곳 평균.
+    'line9-express': {
+      name_ko: '9호선 급행', color: '#BDB092', category: 'metro', accessMin: 0,
+      via: ['seoul-subway-line-9'], base: 'seoul-subway-line-9', official: 'metro9-timetable-20261115',
+      stops: ['김포공항', '마곡나루', '가양', '염창', '당산', '여의도', '노량진', '동작', '고속터미널',
+        '신논현', '선정릉', '봉은사', '종합운동장', '석촌', '올림픽공원', '중앙보훈병원'],
+      spans: [['김포공항', '마곡나루', 3.61], ['마곡나루', '가양', 3.78], ['가양', '염창', 4.26], ['염창', '당산', 4.71],
+        ['당산', '여의도', 3.5], ['여의도', '노량진', 3.15], ['노량진', '동작', 4.98], ['동작', '고속터미널', 3.86],
+        ['고속터미널', '신논현', 3.21], ['신논현', '선정릉', 2.98], ['선정릉', '봉은사', 2.95], ['봉은사', '종합운동장', 2.65],
+        ['종합운동장', '석촌', 4.26], ['석촌', '올림픽공원', 4.12], ['올림픽공원', '중앙보훈병원', 4.01]],
+      hw: { up: { peak: 6.39, off: 10.96 }, dn: { peak: 7.85, off: 10.05 } },
+    },
   };
+  // 급행 계통 → 같은 선로의 일반 노선 (환승 걷기·승강장 판단용). 급행이 아니면 그대로
+  function expressBase(lid) { return (lid && EXPRESS[lid] && EXPRESS[lid].base) || lid; }
+  // 급행 배차가 있는 계통(9호선 급행)에 탈 때 기다림 = 그 방향·시간대 급행 배차의 절반. 아니면 null
+  function expressWait(lid, stationId, toId) {
+    const x = lid && EXPRESS[baseOf(lid)];
+    if (!x || !x.hw) return null;
+    const i = x.stops.indexOf(nameOfId(stationId)), j = x.stops.indexOf(nameOfId(toId));
+    const dir = (i >= 0 && j >= 0 && j < i) ? 'dn' : 'up';
+    const band = (headwayOff && headwayDoc === headwayOff) ? 'off' : 'peak';
+    return x.hw[dir][band] / 2;
+  }
 
   // 같은 열차가 이어 달리는 노선 묶음. 지도에서는 개통 상태가 달라 노선을 나눠 그리지만
   // (GTX-A 서울역~수서 = 공사 중, 평택 연장 = 계획), 개통하면 갈아타지 않고 그대로 간다.
@@ -436,6 +469,11 @@ const RouteFinder = (() => {
     return ls.includes(base) ? base : lid;
   }
   function transferMinutes(stationId, a0, b0, fromId, toId) {
+    // 9호선 급행 ↔ 9호선 일반: 같은 방향 열차가 한 승강장 양쪽에 선다 → 걷기는 PLATFORM_MIN 만 (기다림은 transferWait 가 급행 배차로).
+    // 급행 ↔ 다른 노선 환승 걷기는 9호선 일반과 같은 값을 쓴다 (환승 통로가 같다).
+    const xa = expressBase(a0), xb = expressBase(b0);
+    if (a0 && b0 && a0 !== b0 && xa === xb && (xa !== a0 || xb !== b0)) return PLATFORM_MIN;
+    a0 = xa; b0 = xb;
     if (a0 && b0 && a0 !== b0 && (a0.includes('#') || b0.includes('#')) && sameService(a0, b0)) return 0;   // 갈림목 방향 표시 ↔ 본선 = 이어 달림
     if (a0 && b0 && a0 !== b0 && baseOf(a0) === baseOf(b0)) {   // 같은 노선의 갈래 - 본선 (성수·신도림·금천구청)
       const br = BRANCH_RUNS.find(x => x.tag === (branchOf(a0) || branchOf(b0)));
@@ -971,17 +1009,37 @@ const RouteFinder = (() => {
         const p = stationsById.get(a).geometry.coordinates, q = stationsById.get(b).geometry.coordinates;
         return hav(p[0], p[1], q[0], q[1]);
       };
+      // 같은 선로의 일반 노선(base)이 있으면 거리는 그 노선 간선을 따라 잰다 — 요금(거리 비례)이 일반열차와 같아야 한다.
+      // 직선거리를 쓰면 급행을 탔다고 요금이 싸게 나온다. 일반 노선 길을 못 찾으면 직선거리.
+      const lineKm = (a, b) => {
+        if (!x.base) return null;
+        const best = new Map([[a, 0]]), q = [a];
+        while (q.length) {
+          q.sort((p, r) => best.get(p) - best.get(r));
+          const u = q.shift();
+          if (u === b) return best.get(u);
+          (adj.get(u) || []).forEach(e => {
+            if (e.walk || e.lineId !== x.base) return;
+            const d = best.get(u) + e.distKm;
+            if (!best.has(e.to) || d < best.get(e.to)) { best.set(e.to, d); q.push(e.to); }
+          });
+        }
+        return null;
+      };
+      const segKm = [];
+      for (let i = 0; i < ids.length - 1; i++) segKm.push(lineKm(ids[i], ids[i + 1]) ?? km(ids[i], ids[i + 1]));
       x.spans.forEach(([from, to, total]) => {
         const i0 = x.stops.indexOf(from), i1 = x.stops.indexOf(to);
         const seg = [];
         for (let i = i0; i < i1; i++) seg.push(km(ids[i], ids[i + 1]));
         const sum = seg.reduce((s, v) => s + v, 0) || 1;
         for (let i = i0; i < i1; i++) {
-          const a = ids[i], b = ids[i + 1], d = seg[i - i0], min = total * d / sum;
+          const a = ids[i], b = ids[i + 1], d = x.base ? segKm[i] : seg[i - i0], min = total * seg[i - i0] / sum;
           if (!adj.has(a)) adj.set(a, []);
           if (!adj.has(b)) adj.set(b, []);
-          adj.get(a).push({ to: b, lineId: lid, distKm: d, officialMin: min, open: true });
-          adj.get(b).push({ to: a, lineId: lid, distKm: d, officialMin: min, open: true });
+          const extra = x.official ? { official: x.official } : {};
+          adj.get(a).push({ to: b, lineId: lid, distKm: d, officialMin: min, open: true, ...extra });
+          adj.get(b).push({ to: a, lineId: lid, distKm: d, officialMin: min, open: true, ...extra });
         }
       });
     });

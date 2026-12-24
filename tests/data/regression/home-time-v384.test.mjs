@@ -110,3 +110,9 @@ test('[v386] 정문을 주소로 짐작한 단지는 "정문 근처에서"라고
   assert.match(rd('js/home-page.js'), /H\.apt\[5\] === 1 \? ' 정문에서' : ' 정문 근처에서'/);
   assert.ok(apts.every(a => [0, 1, 2].includes(a[5])) && apts.filter(a => a[5] === 2).length > 0);
 });
+test('[v387] 청산·야목은 바른 역 자리에서 잰다: 역이 선 칸은 걸어서 6분 안', () => {
+  for (const n of ['청산', '야목']) {
+    const f = st.find(x => x.properties.name_ko === n && x.geometry.coordinates[1] > 37 && x.geometry.coordinates[0] < 127.8), q = W.toCell(...f.geometry.coordinates), c = W.near(q[0], q[1], 3);
+    assert.ok(c >= 0, n); const e = W.cellPlace(c).ends.find(x => ALL[x[0]].includes(f.properties.id)); assert.ok(e && e[1] <= 6, n + ' ' + (e && e[1]));
+  }
+});

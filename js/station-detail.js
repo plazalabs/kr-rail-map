@@ -644,6 +644,7 @@
 
     var html = '<div><b style="font-size:var(--fs-lg)">' + esc(nameKo) + '</b>' +
       (nameEn ? '<div class="sd-en">' + esc(nameEn) + '</div>' : '') +
+      (LineStatus.posNote(st.properties) ? '<div class="sd-en sd-est">' + esc(LineStatus.posNote(st.properties)) + '</div>' : '') +
       // J10 (2026-11-14): 같은 역을 45도 노선도에서 — 노선도가 그 역을 가운데·강조
       (typeof DiagramMode !== 'undefined' && DiagramMode.focusStation
         ? '<button type="button" class="sd-dg" title="45도 노선도에서 이 역 보기"><i data-ic="map"></i> 노선도에서 보기</button>' : '') +
@@ -682,13 +683,13 @@
     if (typeof StationAccess !== 'undefined' && StationAccess.isReady()) {
       var ac = StationAccess.of(sid);
       var gb = ac && ac.rows.find(function (r) { return r.id === 'gbd'; });
-      // '강남까지'라고 쓰면 강남역으로 읽힌다 — 실제 값은 강남·역삼·선릉·삼성 중 가장 빠른 역이라 '강남권'으로 쓰고 기준 역을 밝힌다 (감사 이전1, 2026-11-13)
+      // '강남까지'라고 쓰면 강남역으로 읽힌다 — 실제 값은 강남·역삼·선릉·삼성·신논현·언주·선정릉 중 가장 빠른 역이라 '강남권'으로 쓰고 기준 역을 밝힌다 (감사 이전1, 2026-11-13)
       if (gb && gb.now != null && gb.now > 0) {
         chips.push(['강남권까지', gb.now + '분' + (gb.save > 0 ? ' → ' + gb.after + '분' : '')]);
         var vn = function (k) { var id = gb.via && gb.members && gb.members[gb.via[k]]; var f = id && typeof STATIONS !== 'undefined' && STATIONS.find(function (x) { return x.properties.id === id; }); return f ? f.properties.name_ko + '역' : null; };
         var v0 = vn(0), v1 = vn(1);
         var aftWord = ac.year ? ac.year + '년 개통 후' : '개통 후';
-        glanceNote = '강남권 = 강남·역삼·선릉·삼성 중 가장 빠른 역' +
+        glanceNote = '강남권 = 강남·역삼·선릉·삼성·신논현·언주·선정릉 중 가장 빠른 역' +
           (v0 ? ' · 지금 ' + v0 + (gb.save > 0 && v1 && v1 !== v0 ? ' → ' + aftWord + ' ' + v1 : (gb.save > 0 && ac.year ? ' (' + ac.year + '년 기준)' : '')) : '');
       }
     }

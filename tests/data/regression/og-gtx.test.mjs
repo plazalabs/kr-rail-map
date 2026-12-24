@@ -8,7 +8,7 @@ import { join } from 'node:path';
 const ROOT = process.env.KR_RAIL_ROOT || process.cwd();
 const html = readFileSync(join(ROOT, 'gtx.html'), 'utf8');
 const meta = (attr, key) => { const m = new RegExp(`<meta ${attr}="${key}" content="([^"]*)"`).exec(html); return m ? m[1] : null; };
-const SITE = 'https://plazalabs.github.io/kr-rail-map/';
+const SITE = 'https://mincut.pages.dev/';
 const BANNED = ['떡상', '계단', '때문에', '오를', '사세요', '매수', '매도', '투자 추천'];
 
 test('[R-83] gtx.html og·twitter 태그 (rank.html 과 같은 형식)', () => {

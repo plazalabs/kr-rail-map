@@ -114,7 +114,7 @@
     var k = marketOf(x); if (k) line('시세는 대표 동 ' + k.dong + ' 기준');
     line('접근성 순위와 시세는 다른 지표 · 집값 예측 아님');
     line('기준일 순위 ' + D.updated + ' · 시세 ' + half(D.market.from) + ' → ' + half(D.market.to));
-    g.fillStyle = '#9fb3d1'; fit('우리 역 몇분 · 몇분컷 · plazalabs.github.io/kr-rail-map/gtx.html', S - 160, 28, '700'); g.fillText('우리 역 몇분 · 몇분컷 · plazalabs.github.io/kr-rail-map/gtx.html', 80, 1030);
+    g.fillStyle = '#9fb3d1'; fit('우리 역 몇분 · 몇분컷 · mincut.pages.dev/gtx.html', S - 160, 28, '700'); g.fillText('우리 역 몇분 · 몇분컷 · mincut.pages.dev/gtx.html', 80, 1030);
     return c;
   }
   function share(id, x) {

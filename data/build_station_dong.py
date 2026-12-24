@@ -275,7 +275,7 @@ def build():
                 "name": name,
                 "line": (r.get("선명") or "").strip(),
                 "sido": sido or "",
-                "sgg": sgg or "",
+                "sgg": {"만악구": "만안구", "부편구": "부평구"}.get(sgg, sgg) or "",  # 원자료 오타 (2026-12-24)
                 "lawd": code or "",
                 "dong": dong or "",
                 "jibun": jibun,

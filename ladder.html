@@ -7,14 +7,14 @@
 <title>아파트 계보(서울 국평) | 몇분컷</title>
 <meta name="description" content="서울 350세대 이상 아파트 국평(전용 80~86㎡) 실거래 관측 기록으로 내 단지 위치와 사다리 한 칸 위 단지를 비교합니다. 과거 실거래 관측 기록 · 투자 권유·가격 예측 아님.">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="canonical" href="https://plazalabs.github.io/kr-rail-map/ladder.html">
+<link rel="canonical" href="https://mincut.pages.dev/ladder.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="몇분컷">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="아파트 계보(서울 국평) | 몇분컷">
 <meta property="og:description" content="서울 국평 실거래 관측 기록으로 내 단지 순위표와 사다리 한 칸 위 단지를 확인합니다. 과거 실거래 관측 기록 · 투자 권유·가격 예측 아님.">
-<meta property="og:url" content="https://plazalabs.github.io/kr-rail-map/ladder.html">
-<meta property="og:image" content="https://plazalabs.github.io/kr-rail-map/image/og.png">
+<meta property="og:url" content="https://mincut.pages.dev/ladder.html">
+<meta property="og:image" content="https://mincut.pages.dev/image/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -180,9 +180,9 @@ header.top nav a[aria-current]{color:var(--text);font-weight:700;box-shadow:inse
 .sec-kicker{color:var(--muted);font-weight:600}
 .apt-title,.big-num,.up-target,.up-stat .v,.y55-col-title{font-weight:700}
 </style>
-<script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="plazalabs.github.io" data-exclude-hash="true" data-exclude-search="true"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="mincut.pages.dev" data-exclude-hash="true" data-exclude-search="true"></script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"아파트 계보(서울 국평)","url":"https://plazalabs.github.io/kr-rail-map/ladder.html","inLanguage":"ko","description":"서울 아파트 시가총액 상위 55곳 '몇분컷 55' 기준과 350세대 이상 아파트 국평(80~86㎡) 실거래 관측 기록으로 내 단지 순위표와 사다리 한 칸 위 단지를 비교합니다. 과거 실거래 관측 기록 · 투자 권유·가격 예측 아님.","isPartOf":{"@type":"WebSite","name":"몇분컷","url":"https://plazalabs.github.io/kr-rail-map/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"몇분컷","item":"https://plazalabs.github.io/kr-rail-map/"},{"@type":"ListItem","position":2,"name":"아파트 계보(서울 국평)"}]}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"아파트 계보(서울 국평)","url":"https://mincut.pages.dev/ladder.html","inLanguage":"ko","description":"서울 아파트 시가총액 상위 55곳 '몇분컷 55' 기준과 350세대 이상 아파트 국평(80~86㎡) 실거래 관측 기록으로 내 단지 순위표와 사다리 한 칸 위 단지를 비교합니다. 과거 실거래 관측 기록 · 투자 권유·가격 예측 아님.","isPartOf":{"@type":"WebSite","name":"몇분컷","url":"https://mincut.pages.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"몇분컷","item":"https://mincut.pages.dev/"},{"@type":"ListItem","position":2,"name":"아파트 계보(서울 국평)"}]}]}
 </script>
 </head>
 <body>
@@ -197,7 +197,7 @@ header.top nav a[aria-current]{color:var(--text);font-weight:700;box-shadow:inse
   <button type="button" class="help-btn" id="base-help-btn" aria-expanded="false" aria-controls="base-help" aria-label="몇분컷 55 선정 규칙 설명">?</button>
 </div>
 <div class="help-box" id="base-help" hidden>
-  <p>서울 아파트 시가총액(평형별 세대수×실거래가) 상위 55곳 · 매년 12월 기준으로 다시 고름. 기준선 100%는 55곳 중 국평(80~86㎡) 실거래가 있는 단지의 중위값입니다.</p>
+  <p>서울 아파트 시가총액(면적대별 세대수×실거래가) 상위 55곳 · 매년 12월 기준으로 다시 고름. 기준선 100%는 55곳 중 국평(80~86㎡) 실거래가 있는 단지의 중위값입니다. 면적대 자료가 없는 일부 단지는 전체 전용면적×㎡당 가격으로 추정했습니다.</p>
   <details class="leader-details" id="leader55-details">
     <summary class="leader-summary" id="leader55-summary">지금 명단 55곳 보기</summary>
     <ol class="leader-list" id="leader55-list"></ol>
@@ -212,6 +212,7 @@ header.top nav a[aria-current]{color:var(--text);font-weight:700;box-shadow:inse
   </div>
   <div class="y55-pills" id="y55-pills" role="group" aria-label="적용 연도 선택"></div>
   <p class="y55-sub" id="y55-sub"></p>
+  <p class="y55-sub" id="y55-note">지금 남아 있는 단지 기준이에요 — 철거된 옛 재건축 단지(예: 반포주공1단지)는 빠져 있어요.</p>
   <p class="share-msg" id="y55-share-msg" role="status"></p>
   <div class="y55-cols">
     <div class="y55-col">
@@ -292,5 +293,6 @@ header.top nav a[aria-current]{color:var(--text);font-weight:700;box-shadow:inse
 <script src="js/station-share.js"></script>
 <script src="js/ladder-core.js"></script>
 <script src="js/ladder-page.js"></script>
+<script src="js/sw-register.js"></script>
 </body>
 </html>

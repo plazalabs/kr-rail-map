@@ -7,21 +7,21 @@
 <title>우리 역 몇분 | 몇분컷</title>
 <meta name="description" content="역 이름이나 동 이름을 넣으면 업무지구까지 지금과 개통 후 걸리는 시간, 교통 접근성 변화, 그 동네 시세 흐름을 카드 한 장으로 보여 줍니다. 집값 예측이 아닙니다.">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="canonical" href="https://plazalabs.github.io/kr-rail-map/gtx.html">
+<link rel="canonical" href="https://mincut.pages.dev/gtx.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="몇분컷">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:url" content="https://plazalabs.github.io/kr-rail-map/gtx.html">
+<meta property="og:url" content="https://mincut.pages.dev/gtx.html">
 <meta property="og:title" content="개통 후 우리 역에서 업무지구까지 몇 분컷? | 몇분컷">
 <meta property="og:description" content="역이나 동 이름을 넣으면 도심·여의도·강남까지 지금과 개통 후 시간, 접근성 변화, 동네 시세 흐름을 카드 한 장으로. 접근성과 시세는 다른 지표 · 집값 예측 아님.">
-<meta property="og:image" content="https://plazalabs.github.io/kr-rail-map/image/og-gtx.jpg">
+<meta property="og:image" content="https://mincut.pages.dev/image/og-gtx.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="몇분컷 카드 예시 — 업무지구까지 지금과 개통 후 시간">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="개통 후 우리 역에서 업무지구까지 몇 분컷? | 몇분컷">
 <meta name="twitter:description" content="업무지구까지 지금 → 개통 후 시간, 접근성 변화, 시세 흐름 — 집값 예측 아님.">
-<meta name="twitter:image" content="https://plazalabs.github.io/kr-rail-map/image/og-gtx.jpg">
+<meta name="twitter:image" content="https://mincut.pages.dev/image/og-gtx.jpg">
 <meta name="theme-color" content="#1b64da">
 <link rel="stylesheet" href="vendor/pretendard/pretendard.css">
 <style>
@@ -102,7 +102,7 @@ footer a{display:inline-block;padding:13px 0;margin:-13px 0}
 header.top nav a{padding:0 9px;min-width:44px;justify-content:center}
 :root{color-scheme:light dark}
 </style>
-<script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="plazalabs.github.io" data-exclude-hash="true" data-exclude-search="true"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="mincut.pages.dev" data-exclude-hash="true" data-exclude-search="true"></script>
 </head>
 <body>
 <header class="top"><div class="wrap"><a class="logo" href="./"><i></i>몇분컷</a>
@@ -116,6 +116,7 @@ header.top nav a{padding:0 9px;min-width:44px;justify-content:center}
   <input id="q" type="search" autocomplete="off" placeholder="역 이름이나 동 이름 (예: 의정부, 운정)" aria-describedby="msg">
 </div>
 <p class="msg" id="msg" role="status"></p>
+<p class="msg"><a href="home.html?ref=entry-gtx" style="display:inline-flex;align-items:center;min-height:44px">역 말고 우리 집 정문에서부터 재기</a></p>
 <ul class="pick" id="pick" hidden></ul>
 <section class="top3" id="top3" hidden><h2>개통 후 교통 접근성 변화 TOP3</h2><p id="top3-sub"></p><ol id="top3-list"></ol></section>
 <section class="card" id="card" hidden aria-live="polite"></section>
@@ -126,5 +127,6 @@ header.top nav a{padding:0 9px;min-width:44px;justify-content:center}
 <script src="js/line-status.js"></script>
 <script src="js/gtx-card.js"></script>
 <script src="js/gtx-page.js"></script>
+<script src="js/sw-register.js"></script>
 </body>
 </html>

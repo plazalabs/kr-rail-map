@@ -33,6 +33,7 @@
     'seoul-subway-line-7': '서울 지하철 7호선',
     'seoul-subway-line-8': '서울 지하철 8호선',
     'seoul-subway-line-9': '서울 지하철 9호선',
+    'line9-express': '9호선 급행',
     'seoul-metropolitan-subway-shinbundang-line': '신분당선',
     'seoul-metropolitan-subway-gyeongchun-line': '경춘선',
     'seoul-metropolitan-subway-gyeonggang-line': '경강선',
@@ -122,7 +123,14 @@
     return count != null ? count + '역' : '';
   }
   var NO_STATIONS = '정거장 위치 확인 중';
-  var api = { WORDS: WORDS, word: word, label: label, name: name, register: register, lengthKm: lengthKm, stationLabel: stationLabel, NO_STATIONS: NO_STATIONS };
+  /* v383: 아직 안 연 역 가운데 자리가 추정인 역의 한 줄 (말풍선·역 정보·노선 페이지가 같은 말). 자리가 확인된 역은 빈 글.
+   * pos_estimated = 발표 주소·거리를 공사 선로 위에 맞춘 역, '미확정' = 지명 자리에 둔 계획 역 */
+  function posNote(p) {
+    if (!p || !(p.pos_estimated || /미확정/.test(p.coord_source || ''))) return '';
+    return '역 자리는 추정' + (p.name_note === '가칭' ? ' · 이름은 가칭' : '');
+  }
+
+  var api = { posNote: posNote, WORDS: WORDS, word: word, label: label, name: name, register: register, lengthKm: lengthKm, stationLabel: stationLabel, NO_STATIONS: NO_STATIONS };
   if (typeof globalThis !== 'undefined') globalThis.LineStatus = api;
   if (typeof window !== 'undefined') window.LineStatus = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

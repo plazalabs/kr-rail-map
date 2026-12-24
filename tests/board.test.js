@@ -69,7 +69,7 @@ check('DB 안내(한국어)를 그대로 보여 줌 — 글쓰기·신고', /\/\
 console.log('\n[연결]');
 check('지도 메뉴에 게시판 링크', /href="board\.html"/.test(read('index.html')));
 check('서비스워커 앱 셸에 board.html·board.js·board-config.js', ['board.html', 'js/board.js', 'js/board-config.js'].every(f => read('sw.js').includes("'./" + f + "'")));
-check('사이트맵에 board.html', /kr-rail-map\/board\.html/.test(read('sitemap.xml')));
+check('사이트맵에 board.html', /mincut\.pages\.dev\/board\.html/.test(read('sitemap.xml')));
 
 console.log('\n[역 이야기] station 칸 = 역이름·역ID (2026-11-12)');
 check("stationKey('광운대','st-355172776')", B.stationKey('광운대', 'st-355172776') === '광운대·st-355172776');

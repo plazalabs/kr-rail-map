@@ -100,7 +100,9 @@ check('출구 수', dataPage.includes('<b>' + fmt(exits.features.length) + '</b>
 section('한계를 숨기지 않는다');
 // 숫자는 2026-10-27 에 남은 32개 노선의 선형을 OSM 선로와 대조해 잰 값이다.
 // 선형을 옮길 때마다 줄어들므로, 줄면 이 테스트도 같이 고쳐야 한다.
-check('계획 노선 개략선임을 적는다', /계획 노선 6개의 선형은 개략선입니다/.test(dataPage));
+// 12-13 교차 검증 B21: lines.geojson coord_source 'own' 7개(GTX-D~H·동부선·우이신설 방학 연장)와 같게
+check('계획 노선 개략선임을 적는다', /계획·공사 노선 7개의 선형은 개략선입니다/.test(dataPage));
+check('개략선 수 = lines.geojson own 수', (() => { const n = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'lines.geojson'), 'utf8')).features.filter(f => f.properties.coord_source === 'own').length; return new RegExp('노선 ' + n + '개의 선형은 개략선').test(dataPage); })());
 check('저작권 안내 절이 있다', /id="copyright"/.test(dataPage) && /허락하지 않습니다/.test(dataPage));
 check('인천공항철도 연장 초과를 적는다', /69\.5km[\s\S]{0,60}63\.8km/.test(dataPage));
 check('미개통 노선 포함을 적는다', /미개통/.test(dataPage));
@@ -199,7 +201,7 @@ check('서비스워커 앱 셸에 data.html', /'\.\/data\.html'/.test(sw));
   check('데이터 캐시 버전 일치', dv === (sw.match(/APP_CACHE = 'kr-rail-map-app-v(\d+)'/) || [])[1],
     'v' + dv);
 }
-check('사이트맵에 data.html', /kr-rail-map\/data\.html/.test(sitemap));
+check('사이트맵에 data.html', /mincut\.pages\.dev\/data\.html/.test(sitemap));
 
 section('정적 페이지 기본 요건');
 check('data.html 에 title', /<title>[^<]{4,}<\/title>/.test(dataPage));

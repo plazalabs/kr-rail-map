@@ -12,7 +12,7 @@
 
   const qs = new URLSearchParams(location.search);
   let kind = KrBoard.KINDS[qs.get('kind')] ? qs.get('kind') : '';
-  const sid = /^st-[0-9]+$/.test(qs.get('sid') || '') ? qs.get('sid') : '';
+  const sid = /^st-[a-z0-9-]+$/i.test(qs.get('sid') || '') ? qs.get('sid') : '';
   let prefillName = '';
   if (qs.get('station')) {
     const stVal = qs.get('station').slice(0, 30);
@@ -37,7 +37,7 @@
       meta.append(s);
     }
     const t = document.createElement('time'); t.dateTime = p.created_at; t.textContent = KrBoard.ago(p.created_at); t.title = new Date(p.created_at).toLocaleString('ko-KR'); meta.append(t);
-    const r = document.createElement('button'); r.className = 'rep'; r.type = 'button'; r.textContent = '신고'; r.dataset.id = p.id; meta.append(r);
+    const r = document.createElement('button'); r.className = 'rep'; r.type = 'button'; r.textContent = '신고'; r.dataset.id = p.id; r.setAttribute('aria-label', (p.nick || '익명') + ' 글 신고'); meta.append(r);
     const b = document.createElement('div'); b.className = 'body'; b.textContent = p.body;
     li.append(meta, b);
     return li;
@@ -62,7 +62,7 @@
     $('send').disabled = true; $('msg').className = 'msg'; $('msg').textContent = '올리는 중…';
     const stVal = $('station').value;
     const station = ($('kind').value === 'station' && sid && prefillName && stVal.trim() === prefillName)
-      ? KrBoard.stationKey(prefillName, sid) : stVal;
+      ? (KrBoard.stationKey(prefillName, sid) || (prefillName + '·' + sid)) : stVal;
     const res = await KrBoard.post({ kind: $('kind').value, nick: $('nick').value, station, body: $('body').value, honeypot: $('hp').value })
       .catch(() => ({ ok: false, why: '올리지 못했어요. 인터넷 연결을 확인해 주세요.' }));
     $('send').disabled = false;

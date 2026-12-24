@@ -372,7 +372,7 @@ console.log('\n[화면·서비스워커·카드 저장 연결]');
 
   check('ladder.html · ladder-page.js: 몇분컷 55 기준 줄 · [?] 설명 · 명단 접힘 · 배지 · 변동 영역',
     html.includes('몇분컷 55(시가총액 상위 55단지) = 100%')
-    && html.includes('서울 아파트 시가총액(평형별 세대수×실거래가) 상위 55곳')
+    && html.includes('서울 아파트 시가총액(면적대별 세대수×실거래가) 상위 55곳')
     && html.includes('leader55-list')
     && html.includes('sec-y55')
     && pageJs.includes('몇분컷 55')

@@ -561,6 +561,7 @@ console.log('\n[노선 이름 한 곳] LineStatus.name 예비 이름표 = 자료
   const rank = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/rank.json'), 'utf8'));
   Object.keys(rank.lines || {}).forEach(id => { if (!(id in truth) && rank.lines[id].n) truth[id] = rank.lines[id].n; });
   truth['itx-cheongchun'] = 'ITX-청춘';   // js/route.js EXPRESS name_ko
+  truth['line9-express'] = '9호선 급행';   // js/route.js EXPRESS name_ko (v376)
   const bad = Object.keys(fb).filter(id => truth[id] !== fb[id]).map(id => id + ': ' + fb[id] + ' ≠ ' + truth[id]);
   check('예비 이름표의 모든 이름이 lines.geojson·rank.json·route.js 이름과 글자까지 같음', bad.length === 0, bad.join(' / '));
   check("name('gtx-c-sangnoksu') = 자료 이름(등록 전에도)", LineStatusLib.name('gtx-c-sangnoksu') === truth['gtx-c-sangnoksu']);

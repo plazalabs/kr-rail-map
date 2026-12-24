@@ -7,7 +7,7 @@
 
 const MinuteValue = (() => {
   const WORK_DAYS = 250;
-  const GBD_TITLE = '강남·역삼·선릉·삼성 중 가장 빠른 역';
+  const GBD_TITLE = '강남·역삼·선릉·삼성·신논현·언주·선정릉 중 가장 빠른 역';
 
   let doc = null;
   let loadP = null;

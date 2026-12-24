@@ -7,13 +7,13 @@
 <title>GTX 축지법 랭킹 | 몇분컷</title>
 <meta name="description" content="GTX 개통 후 우리 역은 몇 등? 3대 업무지구(CBD·YBD·GBD)까지 걸리는 시간으로 지금 순위와 개통 후 순위를 비교하고, 가장 많이 오르는 역을 한눈에 보여 줍니다.">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="canonical" href="https://plazalabs.github.io/kr-rail-map/rank.html">
+<link rel="canonical" href="https://mincut.pages.dev/rank.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="몇분컷">
 <meta property="og:title" content="GTX 축지법 랭킹 — 개통 후 우리 역은 몇 등? | 몇분컷">
 <meta property="og:description" content="지금 460위 → 개통 후 129위. 3대 업무지구까지 시간으로 매긴 역 순위와 가장 많이 오르는 역.">
-<meta property="og:url" content="https://plazalabs.github.io/kr-rail-map/rank.html">
-<meta property="og:image" content="https://plazalabs.github.io/kr-rail-map/image/og-rank.jpg">
+<meta property="og:url" content="https://mincut.pages.dev/rank.html">
+<meta property="og:image" content="https://mincut.pages.dev/image/og-rank.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="GTX 축지법 랭킹 — 많이 오르는 역 TOP 5">
@@ -21,7 +21,7 @@
 <meta name="theme-color" content="#1b64da">
 <link rel="stylesheet" href="vendor/pretendard/pretendard.css">
 <style>
-:root{--bg:#fff;--surface:#f6f7f9;--card:#fff;--text:#16191d;--text2:#4a5158;--muted:#5b6470;--border:#e3e6ea;
+:root{--fs-xs:12px;--bg:#fff;--surface:#f6f7f9;--card:#fff;--text:#16191d;--text2:#4a5158;--muted:#5b6470;--border:#e3e6ea;
 --accent:#1b64da;--accentbg:#e8f0fe;--accent-text:#fff;
 /* 지도 화면(css/style.css)과 같은 모양 토큰 — 카드 18, 칩 999, 선 대신 그림자 (작업 5) */
 --r-card:18px;--r-chip:999px;--shadow:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06);--shadow-lg:0 12px 32px rgba(16,24,40,.14);
@@ -187,6 +187,14 @@ color:var(--tierink);background:var(--tierbg)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .t-rocket{--tier:var(--t-rocket);--tierbg:var(--t-rocket-bg);--tierink:var(--i-rocket)}.t-up{--tier:var(--t-up);--tierbg:var(--t-up-bg);--tierink:var(--i-up)}
 .t-flat{--tier:var(--t-flat);--tierbg:var(--t-flat-bg);--tierink:var(--i-flat)}.t-down{--tier:var(--t-down);--tierbg:var(--t-down-bg);--tierink:var(--i-down)}.t-new{--tier:var(--t-new);--tierbg:var(--t-new-bg);--tierink:var(--i-new)}
+/* 폰 누르는 자리 44px (로컬 v381 14번) */
+@media(max-width:600px){
+.seg button,.tchip,.wait-tg,select,input[type=search],.share{min-height:44px}
+.go{display:inline-flex;align-items:center;min-height:44px}
+.yr .play{width:44px;height:44px}
+.yr input[type=range]{height:44px;margin:0}
+#tiers:empty{min-height:44px}
+}
 @media(max-width:600px){
 h1{font-size:20px}
 .podium{grid-template-columns:1fr;gap:8px}
@@ -220,10 +228,10 @@ select,input[type=search]{border-radius:6px;border-color:var(--line)}
 .pod .nm,.pod .sc,.rk b,.scr b,.big .b,.yr .now,.slope .gn,.badge,.yr .ticks span[aria-current]{font-weight:700}
 </style>
 <!-- 방문 통계: Umami(쿠키 없음, 실제 사이트에서만 셈 — data-domains). 자료 페이지 '방문 통계' 참고 -->
-<script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="plazalabs.github.io" data-exclude-hash="true" data-exclude-search="true"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="mincut.pages.dev" data-exclude-hash="true" data-exclude-search="true"></script>
 <!-- 검색엔진용 페이지 설명(11-15) — 실행되지 않는 자료라 CSP 에 걸리지 않음 -->
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "GTX 축지법 랭킹", "url": "https://plazalabs.github.io/kr-rail-map/rank.html", "inLanguage": "ko", "description": "GTX 개통 후 우리 역은 몇 등? 3대 업무지구(CBD·YBD·GBD)까지 걸리는 시간으로 지금 순위와 개통 후 순위를 비교하고, 가장 많이 오르는 역을 한눈에 보여 줍니다.", "isPartOf": {"@type": "WebSite", "name": "몇분컷", "url": "https://plazalabs.github.io/kr-rail-map/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "몇분컷", "item": "https://plazalabs.github.io/kr-rail-map/"}, {"@type": "ListItem", "position": 2, "name": "GTX 축지법 랭킹"}]}]}
+{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "GTX 축지법 랭킹", "url": "https://mincut.pages.dev/rank.html", "inLanguage": "ko", "description": "GTX 개통 후 우리 역은 몇 등? 3대 업무지구(CBD·YBD·GBD)까지 걸리는 시간으로 지금 순위와 개통 후 순위를 비교하고, 가장 많이 오르는 역을 한눈에 보여 줍니다.", "isPartOf": {"@type": "WebSite", "name": "몇분컷", "url": "https://mincut.pages.dev/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "몇분컷", "item": "https://mincut.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "GTX 축지법 랭킹"}]}]}
 </script>
 </head>
 <body>
@@ -231,7 +239,7 @@ select,input[type=search]{border-radius:6px;border-color:var(--line)}
 <nav><a href="./">지도</a><a href="gtx.html?ref=entry-nav">우리 역 몇분</a><a href="rank.html" aria-current="page">축지법 랭킹</a><a href="board.html">게시판</a><a href="data.html">자료</a></nav></div></header>
 <main class="wrap">
 <h1>GTX 개통 후, 우리 역은 <em>몇 등</em>?</h1>
-<p class="lede"><b>교통 접근성 순위이며, 집값·투자수익 예측이 아닙니다.</b><!-- Q3 (11-15): 지도 축지법 패널 첫 줄과 같은 말 --><br>역에서 <b>CBD</b>(시청·광화문·종각·서울역)·<b>YBD</b>(여의도)·<b>GBD</b>(강남·역삼·선릉·삼성)까지 걸리는 시간으로
+<p class="lede"><b>교통 접근성 순위이며, 집값·투자수익 예측이 아닙니다.</b><!-- Q3 (11-15): 지도 축지법 패널 첫 줄과 같은 말 --><br>역에서 <b>CBD</b>(시청·광화문·종각·서울역·을지로입구)·<b>YBD</b>(여의도·여의나루·국회의사당·샛강)·<b>GBD</b>(강남·역삼·선릉·삼성·신논현·언주·선정릉)까지 걸리는 시간으로
 <b>지금 순위</b>와 <b>개통 후 순위</b>를 매겼습니다. 점수는 100점에서 평균 분을 뺀 값 — 1분 빠르면 1점 높습니다.</p>
 
 <div class="ctl" role="region" aria-label="순위 기준">
@@ -307,5 +315,6 @@ select,input[type=search]{border-radius:6px;border-color:var(--line)}
 <script src="js/line-status.js"></script>
 <script src="js/gtx-link.js"></script>
 <script src="js/rank-page.js"></script>
+<script src="js/sw-register.js"></script>
 </body>
 </html>

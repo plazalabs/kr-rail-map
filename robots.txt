@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://plazalabs.github.io/kr-rail-map/sitemap.xml
+Sitemap: https://mincut.pages.dev/sitemap.xml

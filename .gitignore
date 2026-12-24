@@ -61,3 +61,6 @@ data/_rtms_dev/
 docs/TODO.md
 docs/RUN-LOG.md
 docs/log/
+
+# 듀엣이 준 칸·역 걷기 원자료(11M) — build_walk_cells.js 가 읽는다. 드라이브 몇분컷_합치기 에 원본
+data/_walk/

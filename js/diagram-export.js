@@ -26,7 +26,7 @@
 
   function fileName() {
     var d = new Date();
-    return 'kr-rail-map-diagram-' +
+    return '몇분컷_노선도_' +
       d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' +
       pad(d.getHours()) + pad(d.getMinutes()) + '.png';
   }

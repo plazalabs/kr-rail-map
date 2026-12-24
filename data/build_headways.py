@@ -104,8 +104,10 @@ def seoul_metro(path):
             else:
                 local_next[(ln, st, d)][nxt] += 1
     # 급행은 일반 열차가 서는 다음 역을 지나쳐 같은 방향으로 간다 → 그 방향(일반 열차 다음 역) 배차에도 더한다.
-    # (예: 9호선 여의도 노량진 방면 — 일반 '여의도>샛강' 에 급행도 더해야 '그 방향으로 가는 열차' 수가 된다)
+    # 단 9호선(seoul-subway-line-9)은 js/route.js EXPRESS('line9-express') 로 급행을 따로 다루므로 일반 배차에 더하지 않는다 (A4).
     for (ln, st, d, enxt), n in exp_day.items():
+        if SM_LINES.get(ln) == 'seoul-subway-line-9':
+            continue
         for nxt in local_next.get((ln, st, d), {}):
             if nxt != enxt:   # 급행이 그 역에 서면 이미 셌다
                 cnt[(ln, st, nxt)] += exp_cnt.get((ln, st, d, enxt), 0)
@@ -196,8 +198,11 @@ def main():
         lines[lid] = {'min': 6.25, 'src': 'estimate', 'source': est}
     for lid, why in [('gtx-a-pyeongtaek', '연장 구간 — 본선 열차의 절반으로 가정 (추정)'), ('gtx-c-sangnoksu', '4호선 선로를 같이 씀 — 본선 열차의 절반으로 가정 (추정)')]:
         lines[lid] = {'min': 12.5, 'src': 'estimate', 'source': why}
-    for lid in ['dongbuk-line', 'dongbu-line', 'daejeon-metro-line-2', 'gwangju-metro-line-2-inner-circle-line', 'daegusaneop-line']:
+    for lid in ['dongbu-line', 'daejeon-metro-line-2', 'gwangju-metro-line-2-inner-circle-line', 'daegusaneop-line']:
         lines[lid] = {'min': 5, 'src': 'estimate', 'source': '개통 전 — 공식 배차 없음 (추정)'}
+    # 개통 전이지만 발표된 운행 계획이 있는 노선 (2026-12-24) — (출퇴근, 평시, 출처)
+    for lid, (pk, off, why) in {'dongbuk-line': (3, 5, '개통 전 계획값 — 서울시 2019-09-27: 출퇴근 2분 30초~3분, 평시 3분 30초~5분 (긴 쪽)'), 'wirye-line': (7.5, 12.5, '개통 전 계획값 — 서울교통공사 업무보고(한국경제 2025-06-27): 출퇴근 5~10분, 그 외 10~15분 (가운데)')}.items():
+        lines[lid] = {'min': off if BAND == 'off' else pk, 'src': 'estimate', 'source': why}
     doc = {
         'schema': 'kr-rail-map/headways/3', 'updated': '2026-11-15',
         'band': BAND,

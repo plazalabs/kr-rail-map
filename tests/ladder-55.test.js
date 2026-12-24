@@ -56,7 +56,10 @@ console.log('\n[1. 몇분컷 55 기본 스키마 · 55곳 · years 6필드]');
     for (let i = 0; i < arr.length; i++) {
       const it = arr[i];
       const ks = Object.keys(it || {}).sort();
-      if (JSON.stringify(ks) !== JSON.stringify(REQ_KEYS)
+      // 12-13 F2(회장 결정 Q1·Q2): 선택 표시 few_deals_new(신축 예외)·cap_est(면적대 없어 추정)는 true 일 때만 붙는다
+      const OPT_KEYS = ['cap_est', 'few_deals_new'];
+      if (OPT_KEYS.some(k => k in it && it[k] !== true)
+        || JSON.stringify(ks.filter(k => !OPT_KEYS.includes(k))) !== JSON.stringify(REQ_KEYS)
         || it.rank !== i + 1
         || typeof it.id !== 'string' || !it.id
         || typeof it.display_name !== 'string' || !it.display_name

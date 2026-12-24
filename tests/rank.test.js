@@ -63,7 +63,7 @@ check('설명 글에서 연도 읽는 함수가 없음 (개통 연도는 rank.js
   // 2026-11-15: 2028 = GTX-A 삼성역 정차(2027 개통 땐 무정차 통과 — 국토부 11-03). 수도권 순위를 실제로 바꾸는 단계라 단추가 생긴다
   // 2026-12-04: 수도권 공사 중 노선 10개 추가 — 2029 단계(신분당 광교~호매실)가 생기고, 2028 에 신안산·9호선 4단계·월판·인덕원동탄, 2031 에 대장홍대선
   check('연도 단계 2026·2027·2028·2029·2030·2031·2032·2035 (GTX-D 1단계 2035 — K13, 삼성 정차 2028, 신분당 호매실 2029, v349 인천발 KTX 2026·우이신설 방학 연장 2032)', JSON.stringify(doc.years) === '[2026,2027,2028,2029,2030,2031,2032,2035]', JSON.stringify(doc.years));
-  check('2028 단계 = GTX-A 삼성역 정차 (이름 칩 있음) + 공사 중 노선 4개', ((doc.year_stages || {})['2028'] || []).join() === 'gtx-a-samseong-stop' && (doc.year_lines['2028'] || []).slice().sort().join() === 'indeogwon-dongtan-line,seoul-subway-line-9-phase4,sinansan-line,wolgot-pangyo-line' && /삼성역 정차/.test((doc.lines['gtx-a-samseong-stop'] || {}).n || ''), JSON.stringify(doc.year_stages) + ' ' + JSON.stringify(doc.year_lines['2028']));
+  check('2028 단계 = GTX-A 삼성역 정차 (이름 칩 있음) + 공사 중 노선 3개 (월판·인동선은 2029 로, 2026-12-25)', ((doc.year_stages || {})['2028'] || []).join() === 'gtx-a-samseong-stop' && (doc.year_lines['2028'] || []).slice().sort().join() === 'dongbuk-line,seoul-subway-line-9-phase4,sinansan-line' && /삼성역 정차/.test((doc.lines['gtx-a-samseong-stop'] || {}).n || ''), JSON.stringify(doc.year_stages) + ' ' + JSON.stringify(doc.year_lines['2028']));
   check('2031년 개통 노선 = GTX-B·C·C 상록수 갈래·대장홍대선', (doc.year_lines['2031'] || []).sort().join() === 'daejang-hongdae-line,gtx-b,gtx-c,gtx-c-sangnoksu', JSON.stringify(doc.year_lines['2031']));
   check('시기 미정 노선은 연도 단계에 없음 (평택 연장·동부선·GTX-G·H)', ['gtx-a-pyeongtaek', 'dongbu-line', 'gtx-g', 'gtx-h'].every(x => doc.undated_lines.includes(x)));
   const at = y => RT.compute(doc, { weight: 'avg', region: 'capital', at: y }).rows.find(r => r.name === '광운대');
@@ -71,7 +71,8 @@ check('설명 글에서 연도 읽는 함수가 없음 (개통 연도는 rank.js
   // 2026-11-12 코레일 구간 공식 시각표 시간: 광운대 지금 25/42/28분 (전엔 추정 26/44/24)
   // 2026-11-15: 순위에 환승 기다림을 넣자 2027 동북선(광운대→월계 1호선 → 동북선 → 왕십리 → 수인분당 선릉)이
   // 지금 길(회기 경의중앙 → 왕십리)보다 1분 빨라짐 — GTX-C 전이라 도심·여의도는 그대로, 강남권만 40→39
-  check('광운대 2027년: 아직 GTX-C 전 — 도심·여의도 그대로, 강남권은 동북선으로 1분', k27 && k27.aft.times[0] === k27.now.times[0] && k27.aft.times[1] === k27.now.times[1] && k27.aft.times[2] === k27.now.times[2] - 1, k27 && k27.aft.times.join() + ' / 지금 ' + k27.now.times.join());
+  // 2026-12-24: 동북선 준공 목표가 2028년 8월로 밀림(서울시) → 2027 에는 지금과 같다
+  check('광운대 2027년: GTX-C·동북선 전 — 세 곳 모두 지금 그대로', k27 && k27.aft.times.join() === k27.now.times.join(), k27 && k27.aft.times.join() + ' / 지금 ' + k27.now.times.join());
   check('광운대 2031년: GTX-C 개통 — 9/15/9분, 10위 안', k31 && k31.aft.times.join() === '9,15,9' && k31.aft.rank <= 10, k31 && k31.aft.rank);
   const kRow = doc.rows.find(r => r.n === '광운대');
   // 개통은 길을 더할 뿐 — 단, 새 역 정차 단계(창릉 2030·삼성 2028)가 들어온 해에는 그 구간을 지나던 열차가 서므로
@@ -103,7 +104,8 @@ console.log('\n[⏱ 출퇴근 배차] data/headways.json — 공식 시간표로
   const c0 = RT.compute(doc, { weight: 'avg', region: 'capital' }), c1 = RT.compute(doc, { weight: 'avg', region: 'capital', wait: true });
   const k0 = c0.rows.find(r => r.name === '광운대'), k1 = c1.rows.find(r => r.name === '광운대');
   check('배차 포함하면 시간이 늘기만 한다 (광운대 9/15/9 → 12/19/12)', k1 && k1.aft.times.join() === '12,19,12' && k1.aft.times.every((t, i) => t >= k0.aft.times[i]), k1 && k1.aft.times.join());
-  check('배차 포함 광운대 수도권 10위 안', k1 && k1.aft.rank <= 10, k1 && k1.aft.rank);
+  // 2026-12-24: 강남·여의도 묶음을 넓히자 광운대 시간은 그대로(12/19/12)인데 9호선 쪽 역들이 앞서 13위가 됨
+  check('배차 포함 광운대 수도권 15위 안', k1 && k1.aft.rank <= 15, k1 && k1.aft.rank);
   check('모든 역이 배차 포함 값을 가짐 (now_w·aft_w·y_w)', doc.rows.every(r => Array.isArray(r.now_w) && Array.isArray(r.aft_w) && r.y_w && Object.keys(r.y_w).length === doc.years.length));
   const html2 = fs.readFileSync(path.join(ROOT, 'rank.html'), 'utf8') + fs.readFileSync(path.join(ROOT, 'js/rank-page.js'), 'utf8');
   check('순위표에 ⏱ 배차 포함 스위치 (기본 꺼짐, 주소 wait=1)', /id="wait" aria-pressed="false"/.test(html2) && /qs\.get\('wait'\) === '1'/.test(html2));

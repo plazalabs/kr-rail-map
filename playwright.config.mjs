@@ -1,5 +1,5 @@
 // Playwright 설정. 기본은 로컬 정적 서버(4173 포트)에서 검사한다.
-// 배포본을 검사하려면: BASE_URL=https://plazalabs.github.io/kr-rail-map/ npx playwright test
+// 배포본을 검사하려면: BASE_URL=https://mincut.pages.dev/ npx playwright test
 import { defineConfig, devices } from '@playwright/test';
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:4173/';

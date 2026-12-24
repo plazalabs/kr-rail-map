@@ -23,6 +23,15 @@ const L9 = 'seoul-subway-line-9', X = 'line9-express';
 const id = n => st.features.find(f => f.properties.name_ko === n && (f.properties.lines || []).includes(L9)).properties.id;
 const go = (a, b, band = 'peak') => RF.withBand(band, () => RF.findRoute(id(a), id(b), { openOnly: true }));
 const near = (v, want, tol = 1) => Math.abs(v - want) <= tol;
+// 9호선 일반 열차만 탔을 때의 분 (갈아타지 않으니 기다림 없음)
+const localOnly = (a, b) => {
+  const q = [[id(a), 0]], seen = new Set([id(a)]);
+  for (const [u, m] of q) {
+    if (u === id(b)) return m;
+    for (const e of RF.adjacency().get(u) || []) if (e.lineId === L9 && !seen.has(e.to)) { seen.add(e.to); q.push([e.to, m + RF.edgeMinutes(e)]); }
+  }
+  return null;
+};
 
 test('[R-376a] 급행역끼리는 급행 한 번, 시간 = 공식 시각표 합', () => {
   const cases = [['김포공항', '신논현', 35], ['여의도', '고속터미널', 12], ['가양', '여의도', 12],
@@ -41,9 +50,12 @@ test('[R-376b] 일반역 → 급행 갈아타기는 급행 배차 절반을 기�
   assert.ok(r.minutes < 31 && r.minutes > 20, `${r.minutes}분`);
   assert.ok(near(RF.transferWait(X, L9, id('염창'), id('등촌'), id('당산')), 6.39 / 2, 0.01));
   assert.ok(near(RF.transferWait(X, L9, id('염창'), id('신목동'), id('가양')), 7.85 / 2, 0.01));   // 김포공항 방면
-  // 평시에는 급행이 드물어(10~11분) 갈아타는 게 손해 → 일반 그대로
+  // 평시(급행 기다림 5.5분)에도 '더 빠른 쪽' 을 고른다. 전엔 급행 옮겨 타기에 부담 4분을 얹어 일반만 31분을 골랐는데,
+  // 기다림을 다 넣어도 급행이 28분이라 빠르다 (v382, 2026-12-24 실측)
   const off = go('등촌', '고속터미널', 'off');
-  assert.ok(off.legs.every(l => l.lineId === L9), off.legs.map(l => l.lineId).join(','));
+  const local = localOnly('등촌', '고속터미널');
+  assert.ok(near(local, 31.3, 0.5), `일반만 ${local}분`);
+  assert.ok(off.legs.some(l => l.lineId === X) && off.minutes < local, `${off.minutes}분 (일반만 ${local})`);
 });
 
 test('[R-376c] 급행↔일반은 같은 승강장(걷기 10초), 처음 탈 때 기다림 0 (탄 순간부터)', () => {
@@ -69,7 +81,9 @@ test('[R-376e] 개화는 급행 정차역이 아니다 · 이름은 "9호선 급
 test('[R-377a] 일반↔급행 갈아타기 구간에 swap 표시 — 화면은 도보 대신 "급행으로 갈아타기"', () => {
   const r = go('등촌', '고속터미널');
   assert.equal(r.legs[0].swap, 'express');
-  const back = go('고속터미널', '등촌');
+  // 12-13 교차 검증 A4: 9호선 일반 배차에서 급행을 빼자 염창 서쪽 방향 일반 대기가 출근 6.8→10.9분(옳은 값) —
+  // 그때 더 먼 쌍으로 바꿨다 (v382 뒤로는 고속터미널→등촌도 급행 갈아타기 28분).
+  const back = go('종합운동장', '등촌');
   assert.equal(back.legs[0].swap, 'local');
   // 다른 노선 환승(9호선 → 다른 노선)엔 swap 없음
   const sicheong = st.features.find(f => f.properties.name_ko === '시청' && (f.properties.lines || []).includes('seoul-subway-line-2')).properties.id;

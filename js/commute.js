@@ -6,9 +6,9 @@
  *   '같은 통근 시간이면 어디가 싼가' 를 바로 비교할 수 있게 한다.
  *
  * 시간 계산
- *   RouteFinder.allTimesFrom() 을 그대로 쓴다 — 길찾기·도심 접근성과 같은 규칙(운행 속도·환승 도보·
- *   접근 시간)이라 같은 두 역이면 같은 분이 나온다. 철도 그래프는 양방향이라 '목적지에서 모든 역까지'
- *   를 '모든 역에서 목적지까지' 로 읽는다. 추정값이다(시각표·배차 대기 미반영) — 화면에도 적는다.
+ *   RouteFinder.allTimesTo() 를 그대로 쓴다 — 길찾기·도심 접근성과 같은 규칙(운행 속도·환승 도보·
+ *   접근 시간·진행 방향 배차)이라 같은 두 역이면 같은 분이 나온다. 목적지 기준 역방향 탐색이되
+ *   배차·급행 대기·한 방향 고리는 실제 출발→목적지 진행 방향 값을 쓴다. 추정값이다(시각표 미반영) — 화면에도 적는다.
  *   개통 예정 노선은 기본으로 빼고, 켠 사람만 넣는다 (2026-11-09 결정 1 과 같은 규칙).
  *
  * 시세
@@ -36,6 +36,7 @@
   }
   if (typeof window !== 'undefined') window.__cmWaitCopy = waitCopy;   // I2: 출퇴근 배차 자료를 받으려 했는지·실패했는지
   let lastRows = [];
+  let showAll = false;   // 로컬 v379 B1: 목록 '더 보기' — 150역 넘을 때 끝까지 펼침(목적지·시간 바뀌면 다시 접음)
   const BANDS = [
     [15, '#1b7f3b', '15분'], [30, '#43a047', '30분'], [45, '#f9a825', '45분'],
     [60, '#ef6c00', '60분'], [90, '#c62828', '90분'],
@@ -78,14 +79,15 @@
 
   /* 계산 — 지도 없이도 돈다 (테스트용) */
   function compute(destStationId, limitMin, opts) {
-    if (typeof RouteFinder === 'undefined' || !RouteFinder.allTimesFrom) return [];
+    if (typeof RouteFinder === 'undefined' || (!RouteFinder.allTimesTo && !RouteFinder.allTimesFrom)) return [];
     // 공통 '출퇴근 배차 넣기'(D9): 켜면 처음 탈 때·갈아탈 때 출퇴근 배차의 절반, 끄면 예전처럼 갈아탈 때만
     const peak = !!(opts && opts.peakWait) || (opts && opts.peakWait === undefined && typeof window !== 'undefined' && window.KR_WAIT && window.KR_WAIT.isPeak());
     const withUn = !!(opts && opts.withUnopened);
-    const times = RouteFinder.allTimesFrom(destStationId, { openOnly: !withUn, peakWait: peak });
+    const allTimes = RouteFinder.allTimesTo || RouteFinder.allTimesFrom;
+    const times = allTimes(destStationId, { openOnly: !withUn, peakWait: peak });
     // 개통 후에도 지금 길은 그대로 있다 — '최적'(시간+환승 부담)이 갈아타기 적은 새 길을 골라 표시 분이 더 길어지면
     // 지금 길의 분을 쓴다 (11-14 reach-card e2e: 삼성 45분, 대치 지금 18분 → 개통 후 20분으로 나오던 것)
-    if (withUn) RouteFinder.allTimesFrom(destStationId, { openOnly: true, peakWait: peak }).forEach((m, id) => {
+    if (withUn) allTimes(destStationId, { openOnly: true, peakWait: peak }).forEach((m, id) => {
       const a = times.get(id);
       if (a == null || m < a) times.set(id, m);
     });
@@ -147,7 +149,7 @@ border-bottom:1px solid var(--border,#ddd)}
 #cm-body{padding:10px 12px}
 .cm-row{margin-bottom:10px}
 .cm-row label{display:block;font-size:var(--fs-xs);color:var(--muted,#888);margin-bottom:4px}
-#cm-dest,#cm-limit,#cm-sort{width:100%;padding:6px;border-radius:6px;border:1px solid var(--border,#ddd);
+#cm-dest,#cm-dest2,#cm-limit,#cm-sort{width:100%;padding:6px;border-radius:6px;border:1px solid var(--border,#ddd);
 background:var(--bg,#fff);color:var(--text,#222);font-size:var(--fs-sm);box-sizing:border-box}
 .cm-check{display:flex;gap:6px;align-items:center;font-size:var(--fs-xs)}
 .cm-legend{display:flex;flex-wrap:wrap;gap:8px;font-size:var(--fs-xs);margin:6px 0}
@@ -163,7 +165,17 @@ border-bottom:1px solid var(--border,#eee);background:none;color:inherit;font:in
 #cm-list .cm-pp{color:var(--muted,#666);white-space:nowrap;font-size:var(--fs-xs)}
 .cm-def{font-size:var(--fs-xs);color:var(--muted,#5b6470);margin:0 0 8px;line-height:1.5}
 .cm-note{font-size:var(--fs-xs);color:var(--muted,#888);margin-top:8px;line-height:1.5}
+.cm-more-all{padding:2px 8px;border:1px solid var(--border,#ddd);border-radius:6px;background:var(--input,#fff);color:inherit;font-weight:600;cursor:pointer;font-size:inherit}
 @media(max-width:768px){#cm-panel{top:auto;bottom:calc(70px + env(safe-area-inset-bottom));right:12px;left:12px;width:auto;max-height:55%}}
+@media(max-width:980px){
+#cm-close{min-width:44px;min-height:44px;margin:-8px -10px -8px 0}
+#cm-panel input:not([type=checkbox]),#cm-panel select,.cm-reach-share,.cm-two-share,#cm-list li button{min-height:44px}
+#cm-list li button{align-items:center}
+.cm-check input,.cm-check label{min-height:44px}
+.cm-check label{display:flex;align-items:center;flex:1}
+.cm-check.cm-row{margin-bottom:0}
+.cm-more-all{min-width:64px}
+}
 `;
     document.head.appendChild(st);
   }
@@ -243,6 +255,7 @@ border-bottom:1px solid var(--border,#eee);background:none;color:inherit;font:in
         const f = panel.querySelector('#cm-list button'); if (f) f.focus();
         return;
       }
+      if (e.target.closest('button[data-all]')) { showAll = true; renderList(); return; }
       const un = e.target.closest('button[data-unopened]');
       if (un) {
         withUnopened = true; panel.querySelector('#cm-unopened').checked = true;
@@ -295,6 +308,7 @@ border-bottom:1px solid var(--border,#eee);background:none;color:inherit;font:in
     const d2in = panel.querySelector('#cm-dest2');
     if (d2in) { if (d2) d2in.value = optionLabel(d2); else if (document.activeElement !== d2in) { d2in.value = ''; delete d2in.dataset.sid; } }
     lastRows = computeBoth(maxMin, { withUnopened });
+    if (fit) showAll = false;
     try {
       ensureLayers();
       map.getSource('cm-stations').setData({
@@ -302,13 +316,6 @@ border-bottom:1px solid var(--border,#eee);background:none;color:inherit;font:in
         features: lastRows.map(r => ({ type: 'Feature', properties: { id: r.id, min: r.min, color: bandOf(r.min)[1] }, geometry: { type: 'Point', coordinates: r.coord } }))
       });
       map.getSource('cm-dest').setData({ type: 'FeatureCollection', features: [dest].concat(d2 ? [d2] : []).map(s => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: s.geometry.coordinates } })) });
-      if (fit && lastRows.length) {
-        let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
-        for (const r of lastRows.concat([{ coord: dest.geometry.coordinates }], d2 ? [{ coord: d2.geometry.coordinates }] : [])) {
-          a = Math.min(a, r.coord[0]); b = Math.min(b, r.coord[1]); c = Math.max(c, r.coord[0]); d = Math.max(d, r.coord[1]);
-        }
-        map.fitBounds([[a, b], [c, d]], { padding: 60, duration: 500, maxZoom: 13 });
-      }
     } catch (e) { /* 스타일 교체 중이면 style.load 에서 다시 그린다 */ }
     const per = BANDS.filter(b => b[0] <= maxMin).map(b => {
       const n = lastRows.filter(r => r.min <= b[0]).length;
@@ -328,6 +335,28 @@ border-bottom:1px solid var(--border,#eee);background:none;color:inherit;font:in
       (d2 && typeof StationShareImage !== 'undefined' && StationShareImage.saveTwo ? '<button type="button" class="cm-two-share"><i data-ic="camera"></i> 둘 다 출근 지도 카드로 공유</button>' : '') +
       (!d2 && typeof StationShareImage !== 'undefined' && StationShareImage.saveReach ? '<button type="button" class="cm-reach-share"><i data-ic="camera"></i> 개통 전/후 지도 카드로 공유</button>' : '');
     renderList();
+    if (fit && lastRows.length) fitMap(dest, d2);   // 목록까지 그려 창 높이가 정해진 뒤에
+  }
+
+  // 지도 맞추기. 폰에서는 창이 아래 절반을 덮어 목적지가 창 뒤로 갔다(로컬 v381, 2026-12-24) —
+  // 검색 칸과 창 사이 '보이는 지도' 안에 목적지와 30분 안 역이 들어오게 한다. PC 는 예전 그대로.
+  function fitPad() {
+    if (window.innerWidth > 768) return 60;
+    const mr = map.getContainer().getBoundingClientRect(), pr = panel.getBoundingClientRect();
+    const sb = document.getElementById('m-search'), sr = sb ? sb.getBoundingClientRect() : null;
+    const top = Math.max(16, Math.round((sr && sr.height > 0 ? sr.bottom : 54) - mr.top) + 14);
+    let bottom = Math.max(16, Math.round(mr.bottom - pr.top) + 14);
+    if (mr.height - top - bottom < 60) bottom = Math.max(16, Math.round(mr.height - top - 60));   // 아주 낮은 화면 — 최소 60px 은 남긴다
+    return { top, bottom, left: 24, right: 24 };
+  }
+  function fitMap(dest, d2) {
+    const phone = window.innerWidth <= 768;
+    const near = phone ? lastRows.filter(r => r.min <= 30) : lastRows;
+    let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+    for (const r of near.concat([{ coord: dest.geometry.coordinates }], d2 ? [{ coord: d2.geometry.coordinates }] : [])) {
+      a = Math.min(a, r.coord[0]); b = Math.min(b, r.coord[1]); c = Math.max(c, r.coord[0]); d = Math.max(d, r.coord[1]);
+    }
+    try { map.fitBounds([[a, b], [c, d]], { padding: fitPad(), duration: 500, maxZoom: 13 }); } catch (e) { /* 무시 */ }
   }
 
   function renderList() {
@@ -351,14 +380,14 @@ border-bottom:1px solid var(--border,#eee);background:none;color:inherit;font:in
       ul.innerHTML = emptyHint();
       return syncSort(pOn);
     }
-    const shown = rows.slice(0, 150);
+    const shown = showAll ? rows : rows.slice(0, 150);
     ul.innerHTML = shown.map(r => {
       const reg = regionLabel(r.id);
       const pp = pOn ? `<span class="cm-pp">${r.pp != null ? '평당 ' + StationPrice.pp(r.pp) : '시세 —'}` +
         (r.jr != null ? ` · 전세가율 ${Math.round(r.jr * 100)}%${r.jr >= 0.8 ? ' (주의)' : ''}` : '') + `</span>` : '';
       return `<li><button type="button" data-id="${esc(r.id)}"><span>${esc(r.name)}${reg ? ' <small>· ' + esc(reg) + '</small>' : ''}</span>` +
         `<span>${pp} <span class="cm-min">${r.min}분</span>${r.m1 != null ? ` <small class="cm-both" title="첫째·둘째 직장까지">${r.m1}·${r.m2}</small>` : ''}</span></button></li>`;
-    }).join('') + (rows.length > shown.length ? `<li class="cm-note">외 ${rows.length - shown.length}역 — 시간을 줄이면 목록이 짧아집니다</li>` : '');
+    }).join('') + (rows.length > shown.length ? `<li class="cm-note">외 ${rows.length - shown.length}역 <button type="button" class="cm-more-all" data-all="1">더 보기</button> · 지도에서 역을 눌러도 분이 나와요</li>` : '');
     syncSort(pOn);
   }
 
@@ -447,5 +476,13 @@ border-bottom:1px solid var(--border,#eee);background:none;color:inherit;font:in
       q: shareQuery() + (window.KR_WAIT ? '&wait=' + (window.KR_WAIT.isPeak() ? '1' : '0') : '') };
   }
   function shareQuery() { return destId ? 'cm=' + encodeURIComponent(destId) + (dest2Id ? '&cm2=' + encodeURIComponent(dest2Id) : '') + '&t=' + maxMin : ''; }
-  window.CommuteMap = { init, show, hide, isActive, compute, computeBoth, reachCardInfo, twoCardInfo, shareQuery, dest2: () => dest2Id, _debug: { bandOf, optionLabel, findByLabel } };
+  // 로컬 v379 B1: 지도 역 말풍선용 — 통근권이 켜져 있으면 '목적지까지 N분'(화면 목록과 같은 lastRows 값)
+  function minOf(id) {
+    if (!active || !destId) return null;
+    const r = lastRows.find(x => x.id === id);
+    const a = byId.get(destId), b = dest2Id ? byId.get(dest2Id) : null;
+    if (!r || !a) return null;
+    return { dest: a.properties.name_ko + (b ? '·' + b.properties.name_ko : ''), min: r.min, both: !!b };
+  }
+  window.CommuteMap = { init, show, hide, isActive, compute, computeBoth, reachCardInfo, twoCardInfo, shareQuery, minOf, dest2: () => dest2Id, _debug: { bandOf, optionLabel, findByLabel } };
 })();

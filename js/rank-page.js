@@ -345,7 +345,7 @@
     g.fillText(st.wait ? '추정값 · 타고 가는 시간 + 갈아타며 걷는 시간 + 출퇴근 배차 기다림' : '추정값 · 타는 시간 + 갈아탈 때 걷기·기다림 (처음 열차 대기 제외)', 80, 1020);
     // 28px 이면 끝의 'rank.html' 이 카드 밖으로 잘렸다(11-15 사진 확인) — 폭에 맞게 줄인다
     g.fillStyle = '#c8d3e6'; g.font = '700 28px ' + F;
-    const brand = '몇분컷 · 개통 후 교통 접근성 순위 · plazalabs.github.io/kr-rail-map/rank.html';
+    const brand = '몇분컷 · 개통 후 교통 접근성 순위 · mincut.pages.dev/rank.html';
     for (let fs = 28; fs > 18 && g.measureText(brand).width > S - 160; fs--) g.font = '700 ' + (fs - 1) + 'px ' + F;
     g.fillText(brand, 80, 1056);
     return c;

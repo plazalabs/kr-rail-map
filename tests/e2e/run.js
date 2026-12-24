@@ -10,7 +10,7 @@
  *
  * 환경 변수:
  *   E2E_PORT    정적 서버 포트 (기본 8124)
- *   E2E_BASE    이미 떠 있는 주소를 쓸 때 (예: https://plazalabs.github.io/kr-rail-map/index.html). 주면 서버를 띄우지 않는다
+ *   E2E_BASE    이미 떠 있는 주소를 쓸 때 (예: https://mincut.pages.dev/index.html). 주면 서버를 띄우지 않는다
  *   E2E_OUT     스크린샷·결과 JSON 폴더 (기본: 저장소 scratch/e2e-out)
  *   CHROME_PATH 크롬 실행 파일 (기본: 자동 탐색)
  *   E2E_RETRY   실패한 점검을 다시 돌릴 횟수 (기본 0). 재시도로 통과하면 'flaky' 로 따로 표시한다

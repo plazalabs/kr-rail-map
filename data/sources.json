@@ -1,6 +1,6 @@
 {
   "schema": "kr-rail-map/sources/1",
-  "updated": "2026-12-10",
+  "updated": "2026-12-25",
   "generated_by": "data/build_sources.py",
   "note": "이 사이트가 쓰는 모든 원천과 그 이용 조건. 사람이 읽는 표는 data.html 이고, 이 파일이 원본이다. 표는 이 파일에서 자동으로 만들어진다 — 둘이 어긋나면 테스트가 실패한다.",
   "licences": {
@@ -88,7 +88,7 @@
       "licence": "own",
       "obtained": "자체 작성 (플라자랩스)",
       "snapshot": "2026-11-10",
-      "used_for": "아직 선로가 없는 계획 노선의 개략선 (GTX-D~H, 동부선)",
+      "used_for": "아직 선로가 없는 계획·공사 노선의 개략선 (GTX-D~H, 동부선, 우이신설선 방학 연장)",
       "feeds": [
         "data/lines.geojson"
       ],
@@ -613,6 +613,30 @@
       "caveat": "자료 페이지에 이용허락(공공누리) 표시가 없고, 레일포털(KRIC) 이용약관에 상업적 이용 금지 조항이 있다(2026-11-15 확인). 유료 서비스 전에 공공데이터포털의 이용허락 명시 판으로 바꾸거나 허락을 받아야 한다."
     },
     {
+      "id": "metro9-express-timetable",
+      "title": "9호선 급행 정차역·시각표",
+      "provider": "서울시메트로9호선 — 열차이용안내·열차시각표(평일, 2026-11-15 적용)",
+      "attribution": "서울시메트로9호선 열차이용안내·열차시각표(평일, 2026-11-15 적용)",
+      "url": "https://www.metro9.co.kr/kor/sub01_04.do",
+      "licence": "site-terms-unverified",
+      "obtained": "서울시메트로9호선 열차이용안내(metro9.co.kr/kor/sub01_04.do) · 평일 열차시각표(2026-11-15 적용)",
+      "snapshot": "2026-11-15",
+      "used_for": "9호선 급행 정차역(16곳)·역 사이 소요시간·출퇴근/평시 급행 배차",
+      "feeds": [],
+      "affects": [
+        "js/route.js",
+        "data/access.json",
+        "data/rank.json",
+        "data/rank-top.json",
+        "data/og-rank.json",
+        "data/rank-station.json",
+        "data/gtx-card.json",
+        "data/minute-value.json"
+      ],
+      "commercial": "unverified",
+      "caveat": "서울시메트로9호선 누리집 공개 시각표에서 추출한 값이며, 누리집 이용약관의 상업적 재사용 조건은 별도 확인 전이다."
+    },
+    {
       "id": "derived",
       "title": "소요 시간·환승·도심 접근성·연장",
       "provider": "자체 계산",
@@ -652,6 +676,44 @@
       "affects": [],
       "commercial": "unverified",
       "caveat": "공청회 초안(확정 고시 전)이며 보도 기준이다. 개략선은 시·종점을 이은 참고선으로 실제 선로·역 위치와 다르다."
+    },
+    {
+      "id": "osm-walk",
+      "title": "서울·경기 100m 칸·서울 아파트 정문에서 역까지 걷는 시간",
+      "provider": "OpenStreetMap contributors, Overture Maps Foundation",
+      "attribution": "© OpenStreetMap contributors, Overture Maps Foundation",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "licence": "ODbL-1.0",
+      "obtained": "© OpenStreetMap contributors, Overture Maps Foundation. 비탈은 Copernicus DEM GLO-30",
+      "snapshot": "OpenStreetMap 2026-12-23 · Overture 2026-12-16",
+      "used_for": "우리 집에서 몇 분 — 칸·아파트에서 역 출구까지 걷는 분(1분 67m, 비탈 가산)",
+      "feeds": [
+        "data/walk-cells.json",
+        "data/walk-cells.bin",
+        "data/walk-gg.json",
+        "data/walk-gg.bin",
+        "data/walk-apts.json"
+      ],
+      "affects": [],
+      "commercial": "allowed",
+      "caveat": "길 자료에 없는 단지 안길이 있으면 실제보다 길게 나온다."
+    },
+    {
+      "id": "seoul-apt-info",
+      "title": "서울 아파트 이름·주소·세대수",
+      "provider": "서울특별시 — 서울 열린데이터광장 (OA-15818 공동주택 아파트 정보, OA-22424 건축물대장 표제부)",
+      "attribution": "서울특별시, 서울 열린데이터광장",
+      "url": "https://data.seoul.go.kr/dataList/OA-15818/S/1/datasetView.do",
+      "licence": "data-go-kr-open",
+      "obtained": "서울 열린데이터광장 내려받기 (이용허락범위 제한 없음)",
+      "snapshot": "2026-12-24",
+      "used_for": "우리 집에서 몇 분 — 단지 찾기",
+      "feeds": [
+        "data/walk-apts.json"
+      ],
+      "affects": [],
+      "commercial": "allowed",
+      "caveat": "세대수는 공동주택 아파트 정보에 있는 단지만 적는다."
     }
   ],
   "not_used": [

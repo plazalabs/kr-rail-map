@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # 배포 도메인은 한 곳에서만 정의한다. canonical·og:url·JSON-LD·sitemap·robots 가
 # 전부 이 값에서 파생되므로, 손으로 고칠 곳이 없다.
 # 다른 도메인으로 배포할 때는 SITE_URL 환경변수로 덮어쓴다.
-SITE = os.environ.get("SITE_URL", "https://plazalabs.github.io/kr-rail-map").rstrip("/")
+SITE = os.environ.get("SITE_URL", "https://mincut.pages.dev").rstrip("/")
 OUT = os.path.join(HERE, "line")
 TODAY = date.today().isoformat()
 
@@ -311,6 +311,7 @@ ol.st li:last-child{border-bottom:0}
 ol.st li.br{display:block;padding:14px 0 6px 36px;font-size:12px;font-weight:600;color:var(--text2);border-bottom:1px solid var(--border)}
 ol.st .n{width:26px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;text-align:right}
 ol.st .dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px}
+ol.st .est{color:var(--muted);font-size:12px;margin-left:4px}
 ol.st .en{margin-left:auto;color:var(--muted);font-size:12px}
 .rel{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .rel a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:13px;
@@ -473,6 +474,8 @@ def main():
         def br_row(s):
             b = br_at.get(s["properties"]["name_ko"])
             return (f'<li class="br">갈래 · {esc(b[1])} 방면</li>\n') if b else ''
+        def est_mark(sp):   # v383: 자리가 추정인 역 (js/line-status.js posNote 와 같은 기준)
+            return ' <small class="est">자리 추정</small>' if sp.get("pos_estimated") or "미확정" in str(sp.get("coord_source") or "") else ""
         def clean_en(v):
             s = str(v or "").strip()
             return "" if re.search(r"[가-힣]", s) else s
@@ -480,7 +483,7 @@ def main():
             br_row(s) +
             f'<li><span class="n">{i + 1}</span>'
             f'<span class="dot" style="background:{color}"></span>'
-            f'<span>{esc(s["properties"]["name_ko"])}</span>'
+            f'<span>{esc(s["properties"]["name_ko"])}{est_mark(s["properties"])}</span>'
             f'<span class="en">{esc(clean_en(s["properties"].get("name_en")))}</span></li>'
             for i, s in enumerate(seq))
 
@@ -531,7 +534,7 @@ def main():
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <style>{STYLE}</style>
 <!-- 방문 통계: Umami(쿠키 없음, 실제 사이트에서만 셈 — data-domains). 자료 페이지 '방문 통계' 참고 -->
-<script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="plazalabs.github.io" data-exclude-hash="true" data-exclude-search="true"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="mincut.pages.dev" data-exclude-hash="true" data-exclude-search="true"></script>
 </head>
 <body>
 <header><div class="wrap"><a class="logo" href="../"><i></i>몇분컷</a>
@@ -570,12 +573,12 @@ def main():
 
     # sitemap
     # 메인·순위표·게시판·자료 페이지도 사이트맵에 (2026-11-13 — 예전엔 손으로 넣어 다시 만들면 빠졌다)
-    urls = [f"{SITE}/", f"{SITE}/rank.html", f"{SITE}/gtx.html", f"{SITE}/board.html", f"{SITE}/data.html"] + [f"{SITE}/line/{lid}.html" for lid, *_ in made]
+    urls = [f"{SITE}/", f"{SITE}/rank.html", f"{SITE}/gtx.html", f"{SITE}/home.html", f"{SITE}/board.html", f"{SITE}/data.html"] + [f"{SITE}/line/{lid}.html" for lid, *_ in made]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
         # 지금 사이트맵과 같은 우선순위 (메인 1.0 · 순위표 0.9 · 게시판 0.6 · 자료 0.5 · 노선 0.8)
-        pri = {f"{SITE}/": "1.0", f"{SITE}/rank.html": "0.9", f"{SITE}/gtx.html": "0.9", f"{SITE}/board.html": "0.6", f"{SITE}/data.html": "0.5"}.get(u, "0.8")
+        pri = {f"{SITE}/": "1.0", f"{SITE}/rank.html": "0.9", f"{SITE}/gtx.html": "0.9", f"{SITE}/home.html": "0.9", f"{SITE}/board.html": "0.6", f"{SITE}/data.html": "0.5"}.get(u, "0.8")
         sm.append(f"  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod><priority>{pri}</priority></url>")
     sm.append("</urlset>")
     open(os.path.join(HERE, "sitemap.xml"), "w", encoding="utf-8").write("\n".join(sm))

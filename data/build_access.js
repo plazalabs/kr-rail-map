@@ -1,6 +1,7 @@
 /* 역별 '도심 접근성' 생성 — data/access.json
  *
- * 실행: node data/build_access.js
+ * 실행: node data/build_access.js          (혼자 다 계산 — 10분 넘게 걸림)
+ *   빠르게: SHARD=0/3, 1/3, 2/3 을 동시에 돌린 뒤 MERGE=3 (역마다 따로 재는 계산이라 값은 같다. 2026-12-24)
  *
  * 왜 만드나
  *   이 사이트는 시세는 보여주지만 '그 역이 어디로 얼마나 빨리 닿는가'는
@@ -47,12 +48,14 @@ RF.loadHeadways(read('data/headways.json'));
 const DESTS = [
   // 업무지구는 역 하나가 아니라 묶음이다 (2026-11-11 회장님 결정). 묶음 안에서 '가장 빨리 가는 역'의 시간을 쓴다.
   //   도심 = 시청·광화문·종각·서울역(2026-11-12 회장님 결정), 여의도 = 여의도·여의나루, 강남(테헤란로) = 강남·역삼·선릉·삼성
-  { id: 'cbd',   name: '시청', label: 'CBD 도심(시청·광화문·종각·서울역)', lat: 37.5657, lng: 126.9770,
-    members: [['광화문', 37.5710, 126.9768], ['종각', 37.5702, 126.9831], ['서울', 37.5547, 126.9707]] },
-  { id: 'ybd',   name: '여의도', label: 'YBD 여의도(여의도·여의나루)', lat: 37.5219, lng: 126.9245,
-    members: [['여의나루', 37.5271, 126.9329]] },
-  { id: 'gbd',   name: '강남',  label: 'GBD 강남(강남·역삼·선릉·삼성)', lat: 37.4979, lng: 127.0276,
-    members: [['역삼', 37.5006, 127.0364], ['선릉', 37.5045, 127.0490], ['삼성', 37.5089, 127.0631]] },
+  //   2026-12-24 회장님 결정: 여의도에 국회의사당·샛강, 강남에 신논현·언주·선정릉을, 도심에 을지로입구를 더 넣는다. 새 역은 맨 뒤에 — g 번호가 안 밀리게
+  { id: 'cbd',   name: '시청', label: 'CBD 도심(시청·광화문·종각·서울역·을지로입구)', lat: 37.5657, lng: 126.9770,
+    members: [['광화문', 37.5710, 126.9768], ['종각', 37.5702, 126.9831], ['서울', 37.5547, 126.9707], ['을지로입구', 37.5660, 126.9826]] },
+  { id: 'ybd',   name: '여의도', label: 'YBD 여의도(여의도·여의나루·국회의사당·샛강)', lat: 37.5219, lng: 126.9245,
+    members: [['여의나루', 37.5271, 126.9329], ['국회의사당', 37.5280, 126.9180], ['샛강', 37.5174, 126.9283]] },
+  { id: 'gbd',   name: '강남',  label: 'GBD 강남(강남·역삼·선릉·삼성·신논현·언주·선정릉)', lat: 37.4979, lng: 127.0276,
+    members: [['역삼', 37.5006, 127.0364], ['선릉', 37.5045, 127.0490], ['삼성', 37.5089, 127.0631],
+      ['신논현', 37.5043, 127.0245], ['언주', 37.5073, 127.0339], ['선정릉', 37.5102, 127.0439]] },
   { id: 'seoul', name: '서울',  label: '서울역',    lat: 37.5547, lng: 126.9707 },
   { id: 'pangyo', name: '판교', label: '판교',      lat: 37.3948, lng: 127.1112 },
 ];
@@ -145,7 +148,26 @@ const STAGE_REASON = {
 const slowerReasons = {};
 const slowerReasons31 = {};
 const t0 = Date.now();
-for (const id of ids) {
+// SHARD=k/n: 역을 n 묶음으로 나눠 k 번째만 재고 조각 파일로 남긴다 · MERGE=n: 조각을 모아 아래 저장만 한다
+const SH = /^(\d+)\/(\d+)$/.exec(process.env.SHARD || '');
+const MERGE = +process.env.MERGE || 0;
+const partFile = (k, n) => path.join(require('os').tmpdir(), `kr-access-part-${k}-of-${n}.json`);
+const inputMark = require('crypto').createHash('sha1').update(['data/lines.geojson', 'data/stations.geojson', 'data/transfer-times.json', 'data/headways.json', 'js/route.js', 'data/build_access.js']
+  .map(p => fs.readFileSync(path.join(ROOT, p))).join('|')).digest('hex');   // 자료·코드가 다른 옛 조각을 섞지 않게
+if (MERGE) {
+  const a = {}, b = {};
+  for (let k = 0; k < MERGE; k++) {
+    const p = JSON.parse(fs.readFileSync(partFile(k, MERGE), 'utf8'));
+    if (p.mark !== inputMark) throw new Error('조각 ' + k + ' 이 지금 자료·코드로 만든 것이 아님 — SHARD 부터 다시');
+    Object.assign(out, p.out); Object.assign(a, p.slower); Object.assign(b, p.slower31);
+  }
+  ids.forEach(id => {
+    if (!out[id].w) throw new Error('계산 안 된 역: ' + id);
+    if (a[id]) slowerReasons[id] = a[id];
+    if (b[id]) slowerReasons31[id] = b[id];
+  });
+}
+for (const id of MERGE ? [] : SH ? ids.filter((_, i) => i % +SH[2] === +SH[1]) : ids) {
   // 두 번의 다익스트라로 5개 거점을 한꺼번에 얻는다.
   const nowMap = RF.allTimesFrom(id, { openOnly: true, noWait: false });
   const aftMap = RF.allTimesFrom(id, { openOnly: false, noWait: false });
@@ -254,8 +276,22 @@ for (const id of ids) {
     const v = coreOf(RF.allTimesFrom(id, { openOnly: true, allow: allowOf(y), peakWait: true })).map((t, k) => minOf(t, pw[k]));
     out[id].w.y[y] = v; pw = v;
   }
+  // '전체(2035 뒤·시기 미정까지)' 도 길을 더할 뿐 → 마지막 연도 값보다 길 수 없다 (2026-12-25, v383). 전엔 환승 적은 길을 고르느라
+  // 29칸이 거꾸로였다 (천마산→판교 2031년 60분, '그 뒤 노선까지' 68분). 시기 미정 정차 단계(청라 2단계)는 끝역이라 늦어지는 길이 없다.
+  out[id].after = out[id].after.map((t, i) => {
+    if (prev[i] == null || (t != null && t <= prev[i])) return t;
+    if (i === GBD_I && out[id].g) out[id].g[1] = gbdIdx;
+    return prev[i];
+  });
+  out[id].w.aft = wa.map((t, k) => minOf(t, pw[k]));
 }
 const secs = (Date.now() - t0) / 1000;
+if (SH) {
+  const mine = Object.fromEntries(ids.filter((_, i) => i % +SH[2] === +SH[1]).map(id => [id, out[id]]));
+  fs.writeFileSync(partFile(SH[1], SH[2]), JSON.stringify({ mark: inputMark, out: mine, slower: slowerReasons, slower31: slowerReasons31 }));
+  console.log('조각 ' + SH[0] + ' ' + Object.keys(mine).length + '역 ' + secs.toFixed(0) + '초');
+  process.exit(0);
+}
 
 // 도달 불가(=null)만 있는 역은 파일에서 뺀다. 지도에는 있지만 철도로 갈 수
 // 없는 역(미개통 노선만 있는 신설역)이라 접근성이라는 값이 성립하지 않는다.
@@ -272,8 +308,14 @@ Object.keys(out).forEach(id => {
   }
 });
 
+function kstYMD(now = new Date()) {
+  const p = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+  const g = t => p.find(x => x.type === t).value;
+  return `${g('year')}-${g('month')}-${g('day')}`;
+}
+
 const doc = {
-  updated: new Date().toISOString().slice(0, 10),
+  updated: kstYMD(),
   default_year: DEFAULT_YEAR,
   basis: '역에서 거점까지 걸리는 시간(분) — 지금과 개통 후. 공개 자료를 바탕으로 한 추정값.',
   destinations: dests.map(d => ({

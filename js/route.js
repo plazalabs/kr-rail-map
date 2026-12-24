@@ -34,6 +34,29 @@ const RouteFinder = (() => {
     'gangneung-line-ktx': 113,
     // 양산선 노포~북정 11.43km / 약 25분 = 27 (양산시 발표 인용 보도 2026-03, 공사 중 · 2026-12 개통 예정)
     'yangsan-line': 27,
+    // 경전철·트램은 정차 시간이 따로 안 더해지므로(category urban) 여기 속도는 '서는 시간 포함' 이어야 한다 (2026-12-24)
+    //   동북선   왕십리~상계 13.4km / 26분 = 31 (서울시 2019-09-27 발표, 개통 전 계획값 — 전엔 45 라 18분으로 나왔다)
+    //   위례선   마천~복정 14분 (서울시 2026-02 발표) → 우리 선로 4.6km 라 19.7 (전엔 역 순서가 뒤바뀌고 가짜 길이 있어 11분)
+    //   인천2호선 검단오류~운연 29.2km / 48분 = 36.5 (2016 개통 때 발표)
+    //   동부선   공식 값 없음 — 동북선과 같게 (추정)
+    'dongbuk-line': 31,
+    'wirye-line': 19.7,
+    'incheon-subway-line-2': 36.5,
+    'dongbu-line': 31,
+    // 공사 중 광역·도시철도 (2026-12-25, v383). 전엔 기본 33 이라 발표보다 1.5배쯤 길게 나왔다. 역마다 서는 0.5분은 따로 더해진다
+    //   발표에 맞춤: 인덕원~동탄 완행 45분 · 대장~홍대입구 27분(국토교통부 2024-06) · 도봉산~옥정 15분 10초(서울시 2026-10, 도봉산~장암 2.2분 뺌)
+    //                · 솔밭공원~방학 8분(서울시 2025-11) · 포천~도봉산 38분(→ 옥정~포천 22.8분)
+    //   발표 없음(추정): 신안산선·월곶판교선 완행 = 인덕원동탄선과 같게(급행 25·30분만 발표됨) · 청라 연장 = 7호선 온수~석남 표정속도 37.6km 와 같게
+    //                · 신분당선 호매실 = 신분당선과 같게
+    'indeogwon-dongtan-line': 54.6,
+    'daejang-hongdae-line': 53.6,
+    'dobongsan-okjeong-line': 69.3,
+    'okjeong-pocheon-line': 47.9,
+    'ui-sinseol-bangak': 24,
+    'sinansan-line': 54.6,
+    'wolgot-pangyo-line': 54.6,
+    'seoul-subway-line-7-cheongna': 49,
+    'shinbundang-line-homaesil': 54,
     // 경부선 일반철도(무궁화) 서울↔수원 41.5km 33~40분 (2026-11 시간표) → 68 (예전 일반철도 기본 55 는 45분)
     'gyeongbu-line': 68,
   };
@@ -266,9 +289,15 @@ const RouteFinder = (() => {
   function expressSwap(a, b) {
     if (!a || !b) return null;
     a = baseOf(a); b = baseOf(b);
-    if (a === b || expressBase(a) !== expressBase(b)) return null;
-    return EXPRESS[b] ? 'express' : EXPRESS[a] ? 'local' : null;
+    const isExpA = !!(EXPRESS[a] && EXPRESS[a].base);
+    const isExpB = !!(EXPRESS[b] && EXPRESS[b].base);
+    if (a === b || isExpA === isExpB || serviceOf(expressBase(a)) !== serviceOf(expressBase(b))) return null;
+    return isExpB ? 'express' : 'local';
   }
+  // 길을 '고를 때만' 환승마다 얹는 부담(분). 같은 승강장에서 일반↔급행으로 옮겨 타는 것은 다른 노선 환승과 달라 얹지 않는다
+  // (걷기 PLATFORM_MIN + 급행 배차 절반은 그대로 센다). 전엔 여기에도 4분을 얹어 국회의사당→신논현을 일반만 타는 25분으로 골라,
+  // 같은 급행의 다음 역 선정릉(24분)보다 늦었다 (로컬 v381, 2026-12-24)
+  function decisionExtra(line, next, base) { return expressSwap(line, next) ? 0 : base; }
   // 급행 배차가 있는 계통(9호선 급행)에 탈 때 기다림 = 그 방향·시간대 급행 배차의 절반. 아니면 null
   function expressWait(lid, stationId, toId) {
     const x = lid && EXPRESS[baseOf(lid)];
@@ -288,6 +317,7 @@ const RouteFinder = (() => {
     'gtx-c-sangnoksu': 'gtx-c',   // 상록수 갈래 — GTX-C 열차가 금정에서 갈라져 간다 (수원행↔상록수행 갈아타기 1분은 무시)
     'gtx-a-pyeongtaek': 'great-train-express-line-a',
     'gyeongui-line-seoul': 'gyeongui-jungang-line',   // 경의선 서울역 방면 — 가좌에서 문산 방면으로 이어 달린다 (2026-11-13)
+    'seoul-subway-line-9-phase4': 'seoul-subway-line-9',   // 9호선 4단계 연장(중앙보훈병원~고덕강일1지구) — 9호선 본선과 직결 운행 (B10)
   };
   function serviceOf(lineId) { return THROUGH[lineId] || lineId; }
   function sameService(a, b) {
@@ -406,6 +436,7 @@ const RouteFinder = (() => {
   }
 
   let adj = new Map();      // stationId -> [{to, lineId, distKm, walk}]
+  let radj = null;          // 역방향 인접표: toId -> [{from, edge}] (allTimesTo 도착지 기준 탐색용, 지연 생성)
   let lineCat = new Map();  // lineId -> category
   let lineStatus = new Map(); // lineId -> status (open / construction / planned / proposed)
   let stationsById = new Map();
@@ -476,10 +507,10 @@ const RouteFinder = (() => {
     return ls.includes(base) ? base : lid;
   }
   function transferMinutes(stationId, a0, b0, fromId, toId) {
-    // 9호선 급행 ↔ 9호선 일반: 같은 방향 열차가 한 승강장 양쪽에 선다 → 걷기는 PLATFORM_MIN 만 (기다림은 transferWait 가 급행 배차로).
+    // 9호선 급행 ↔ 9호선 일반(4단계 직결 포함): 쌍섬식(마곡나루·가양·동작)은 맞은편, 그 밖은 같은 방향 같은 승강장 → 걷기는 PLATFORM_MIN 만 (기다림은 transferWait 가 급행 배차로).
     // 급행 ↔ 다른 노선 환승 걷기는 9호선 일반과 같은 값을 쓴다 (환승 통로가 같다).
     const xa = expressBase(a0), xb = expressBase(b0);
-    if (a0 && b0 && a0 !== b0 && xa === xb && (xa !== a0 || xb !== b0)) return PLATFORM_MIN;
+    if (expressSwap(a0, b0)) return PLATFORM_MIN;
     a0 = xa; b0 = xb;
     if (a0 && b0 && a0 !== b0 && (a0.includes('#') || b0.includes('#')) && sameService(a0, b0)) return 0;   // 갈림목 방향 표시 ↔ 본선 = 이어 달림
     if (a0 && b0 && a0 !== b0 && baseOf(a0) === baseOf(b0)) {   // 같은 노선의 갈래 - 본선 (성수·신도림·금천구청)
@@ -612,7 +643,7 @@ const RouteFinder = (() => {
     return null;
   }
   function buildGraphNow(lines, stations) {
-    adj = new Map(); lineCat = new Map(); stationsById = new Map();
+    adj = new Map(); radj = null; lineCat = new Map(); stationsById = new Map();
     lineStatus = new Map(); geomAdjacent = new Set(); orderByLine = new Map();
     const activeIds = new Set();
     // 미개통(착공·계획·구상) 노선도 전부 그래프에 넣는다.
@@ -710,6 +741,7 @@ const RouteFinder = (() => {
     });
 
     applyOfficialTopology();
+    applyStopsTopology(lines);
     applyStopOrderFix();
     applyKricTopology();
     applyOfficialRuntimes();
@@ -735,6 +767,36 @@ const RouteFinder = (() => {
   // 2호선 왕십리→용답→한양대 등), 빠진 실제 연결(강동–둔촌동, 왕십리–한양대, 응암–역촌 등)을 공식 거리로 잇는다.
   // 두 역 이름이 모두 공식 목록에 있을 때만 지운다 — 목록 밖 역(이름이 다르거나 새 역)의 연결은 손대지 않는다.
   let officialTopologyFix = { removed: 0, added: 0 };
+  // 역 간격이 붙이기 거리(1.5km)보다 촘촘한 갈래 노선은 옆 갈래 역까지 선 조각에 붙어 가짜 길이 생긴다
+  // (위례선: 위례중앙광장→복정이 두 역을 건너뛴 1.4km 직선) → 노선 자료의 stops 순서만 잇는다 (2026-12-25, v383).
+  // 다른 미개통 노선은 전수 대조해 어긋남이 없었다. 거리는 그 역들에 가장 가까운 선 조각을 따라 잰다.
+  const STOPS_TOPOLOGY = ['wirye-line'];
+  function applyStopsTopology(lines) {
+    lines.forEach(f => {
+      const lid = f.properties.id;
+      if (!STOPS_TOPOLOGY.includes(lid)) return;
+      const idOf = new Map();
+      stationsById.forEach((s, id) => { if ((s.properties.lines || []).includes(lid)) idOf.set(s.properties.name_ko, id); });
+      const pieces = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
+      adj.forEach((list, u) => { if (list.some(e => e.lineId === lid)) adj.set(u, list.filter(e => e.lineId !== lid)); });
+      [...geomAdjacent].forEach(k => { if (k.startsWith(lid + ':')) geomAdjacent.delete(k); });
+      f.properties.stops.forEach(row => {
+        for (let i = 1; i < row.length; i++) {
+          const a = idOf.get(row[i - 1]), b = idOf.get(row[i]);
+          if (!a || !b) continue;
+          const ca = stationsById.get(a).geometry.coordinates, cb = stationsById.get(b).geometry.coordinates;
+          let best = null;
+          pieces.forEach(p => {
+            const x = project(ca, p), y = project(cb, p), off = x.distKm + y.distKm;
+            if (!best || off < best.off) best = { off, km: Math.abs(x.alongKm - y.alongKm) };
+          });
+          addEdge(a, b, lid, false, Math.max(best.km, hav(ca[0], ca[1], cb[0], cb[1])));
+          geomAdjacent.add(lid + ':' + pairKey(a, b));
+        }
+      });
+    });
+  }
+
   function applyOfficialTopology() {
     officialTopologyFix = { removed: 0, added: 0 };
     const nameOf = id => stationsById.get(id) && stationsById.get(id).properties.name_ko;
@@ -1120,10 +1182,11 @@ const RouteFinder = (() => {
     });
     STOP_STAGES.forEach(({ lid, stop, a: na, b: nb, expressMin, by }) => {
       if (activeIds && !activeIds.has(lid)) return;
-      const s = resolveOn(lid, stop), a = resolveOn(lid, na), b = resolveOn(lid, nb);
-      if (!s || !a || !b) return;
+      const s = resolveOn(lid, stop), a = na && resolveOn(lid, na), b = nb && resolveOn(lid, nb);
+      if (!s || (na && (!a || !b))) return;
       // 그 역에 닿는 이 노선 간선(양방향)에 표시
       adj.forEach((list, from) => list.forEach(e => { if (e.lineId === lid && (from === s || e.to === s)) e.stopBy = by; }));
+      if (!na) return;   // 노선 끝역이 늦게 열리는 단계 — 지나가는 직행이 없다
       const ca = stationsById.get(a).geometry.coordinates, cb = stationsById.get(b).geometry.coordinates;
       const gkm = hav(ca[0], ca[1], cb[0], cb[1]);
       const open = !isUnopened(lid);
@@ -1142,6 +1205,9 @@ const RouteFinder = (() => {
   // '개통 후(전체)' 와 길찾기 '개통 예정 포함' 은 최종 계획(삼성 정차) 그대로 — 직행은 거기서 안 쓴다.
   const STOP_STAGES = [
     { lid: 'gtx-a-seoul-suseo', stop: '삼성', a: '서울역', b: '수서', expressMin: 7.9, by: 'gtx-a-samseong-stop', year: 2028 },
+    // 7호선 청라 연장은 두 단계 — 끝역 청라국제도시(공항철도 환승, 6공구)는 2단계라 1단계(석남~스타필드청라)와 같이 못 연다.
+    // 인천시 2026-12-16 대책은 1단계만 날짜(공사 2028-09 끝)를 냈고 2단계 개통일은 미정(6월 인수위 예상 2033-04) → '전체' 계산에만.
+    { lid: 'seoul-subway-line-7-cheongna', stop: '청라국제도시', by: 'cheongna-stage2', year: null },
   ];
   // 들어 있는 노선(allow)에 단계 id 를 더해도 되는지 — 빌드 스크립트가 연도표를 만들 때 쓴다
   function stopStages() { return STOP_STAGES.map(s => ({ lid: s.lid, by: s.by, year: s.year })); }
@@ -1231,6 +1297,8 @@ const RouteFinder = (() => {
     if (!stationsById.has(fromId) || !stationsById.has(toId)) return null;
     if (fromId === toId) return { path: [fromId], legs: [], minutes: 0, transfers: 0 };
     const explicitPenalty = (opts && opts.transferPenalty != null) ? opts.transferPenalty : null;
+    // decisionExtra: 0 이면 환승 부담 없이 '표시 시간이 가장 짧은 길' (길찾기 '가장 빠름' 표시가 참말인지 확인용)
+    const extraBase = (opts && opts.decisionExtra != null) ? opts.decisionExtra : TRANSFER_DECISION_EXTRA;
     // openOnly: 지금 운행 중인 노선만 쓴다. '지금 vs 개통 후' 비교의 '지금' 쪽.
     // allow: openOnly 일 때 '지금 운행 중' 에 더해 탈 수 있는 노선 (Set) — 연도별 순위(그 해까지 개통한 노선)
     const openOnly = !!(opts && opts.openOnly);
@@ -1268,7 +1336,7 @@ const RouteFinder = (() => {
         if (line !== START && line !== null && nl !== null && !sameService(nl, line)) {
           cost += explicitPenalty != null
             ? explicitPenalty
-            : transferMinutes(u, line, nl, pu, e.to) + TRANSFER_DECISION_EXTRA;
+            : transferMinutes(u, line, nl, pu, e.to) + decisionExtra(line, nl, extraBase);
         }
         // KTX 로 새로 탈 때는 접근 시간이 든다. 탐색 비용에도 넣어야
         // '3.8km KTX' 같은 경로가 애초에 후보로 뽑히지 않는다.
@@ -1379,6 +1447,7 @@ const RouteFinder = (() => {
    * 반환: Map<stationId, 분>. 도달 불가(지금은 미개통 노선만 있는 역 등)는 없다.
    */
   function allTimesFrom(fromId, opts) {
+    const extraBase = (opts && opts.decisionExtra != null) ? opts.decisionExtra : TRANSFER_DECISION_EXTRA;
     const out = new Map();
     if (!stationsById.has(fromId)) return out;
     const openOnly = !!(opts && opts.openOnly);
@@ -1387,6 +1456,9 @@ const RouteFinder = (() => {
     // (2026-11-12 회장님 결정: 순위는 '타고 가는 시간' 기준, 배차는 역마다 공평하게 빼고 비교).
     const noWait = !!(opts && opts.noWait);
     const peakWait = !!(opts && opts.peakWait) && !!headwayDoc;   // 출퇴근 배차 포함 (noWait 보다 우선)
+    // 승강장 자리에 따라 걷는 시간이 다른 GTX 용 (js/walk-time.js): 처음 타는 노선을 이 안에서만(firstOnly) / 이것만 빼고(firstNot) 고르고,
+    // lastRide(Map) 에 '역|마지막에 탄 노선' 마다 [탐색 비용, 표시 분]을 담아 준다
+    const firstOnly = (opts && opts.firstOnly) || null, firstNot = (opts && opts.firstNot) || null, lastRide = (opts && opts.lastRide) || null;
     const pfrom = new Map();   // 상태 → 직전 역 (평면환승 방향)
     // 두 값을 따로 들고 간다 (2026-11-11 고침).
     //  - 탐색 비용 d: 경로 '고르기' 용. 환승마다 TRANSFER_DECISION_EXTRA 를 더 얹는다 (findRoute 와 같음)
@@ -1406,17 +1478,19 @@ const RouteFinder = (() => {
       const pu = pfrom.get(k) || null;
       const prev = best.get(u);
       if (prev == null || d < prev[0]) best.set(u, [d, m]);
+      if (lastRide && line !== START) { const lk = u + '|' + (line ? baseOf(line) : ''), lp = lastRide.get(lk); if (!lp || d < lp[0]) lastRide.set(lk, [d, m]); }
       for (const e of (adj.get(u) || [])) {
         if (openOnly && !e.open && !(allow && allow.has(e.lineId))) continue;
         // 개통 후엔 새 역에 선다 (창릉) — '그 해까지 개통' 계산(allow)에서도 새 역이 열렸으면 무정차 길은 없다
         if (stageBlocked(e, openOnly, allow)) continue;
         const nl = runOf(e);
+        if (line === START && (firstOnly ? !(nl && firstOnly.has(baseOf(nl))) : firstNot && nl && firstNot.has(baseOf(nl)))) continue;
         // 같은 열차로 왔던 역으로 되돌아가기 금지 — 되돌아가려면 내려서 반대편 열차를 타야 한다. 전엔 구일→구로→신도림→구로→가산디지털단지처럼
         // 한 정거장 더 갔다 돌아와 갈림목 갈아타기를 공짜로 피했다 (v277)
         if (e.to === pu && line !== START && line !== null && nl !== null && sameService(nl, line)) continue;
         let cost = edgeMinutes(e), shown = edgeMinutes(e);
         if (line !== START && line !== null && nl !== null && !sameService(nl, line)) {
-          cost += transferMinutes(u, line, nl, pu, e.to) + TRANSFER_DECISION_EXTRA;
+          cost += transferMinutes(u, line, nl, pu, e.to) + decisionExtra(line, nl, extraBase);
         }
         // 표시: findRoute 처럼 노선 id 가 바뀌면 그 역의 환승 도보 시간을 넣는다
         if (line !== START && line !== null && nl !== null && nl !== line) shown += transferMinutes(u, line, nl, pu, e.to);
@@ -1448,6 +1522,114 @@ const RouteFinder = (() => {
     return out;
   }
 
+  // 역방향 인접표 지연 생성 — 원본 간선(u → v) 객체를 그대로 들고 있어 방향별 배차·급행 대기·한 방향 고리를 원래 진행 방향으로 잰다 (B8)
+  function getReverseAdj() {
+    if (!radj) {
+      radj = new Map();
+      adj.forEach((list, u) => {
+        for (const e of list) {
+          let r = radj.get(e.to);
+          if (!r) { r = []; radj.set(e.to, r); }
+          r.push({ from: u, edge: e });
+        }
+      });
+    }
+    return radj;
+  }
+
+  /* ---------- 모든 역 → 한 목적지 (도착지 기준 탐색, B8) ----------
+   * 통근권처럼 "모든 출발역 → 한 목적지(toId)" 를 한 번의 다익스트라로 구한다.
+   * 간선 방향만 뒤집어 거꾸로 탐색하되, 운행 시간·배차·급행 대기·평면환승·한 방향 고리는 모두
+   * 원래 진행 방향(u → v) 값으로 계산해 findRoute(u, toId, opts) 와 같은 결과를 낸다.
+   * 상태 (v, nextLine, nv) = "v 에서 nextLine 을 타고 nv 쪽으로 가 toId 에 이르는 비용(v 에서 타는 비용 제외)".
+   */
+  function allTimesTo(toId, opts) {
+    const extraBase = (opts && opts.decisionExtra != null) ? opts.decisionExtra : TRANSFER_DECISION_EXTRA;
+    const out = new Map();
+    if (!stationsById.has(toId)) return out;
+    const openOnly = !!(opts && opts.openOnly);
+    const allow = (opts && opts.allow) || null;
+    const noWait = !!(opts && opts.noWait);
+    const peakWait = !!(opts && opts.peakWait) && !!headwayDoc;
+    const lastOnly = (opts && opts.lastOnly) || null, lastNot = (opts && opts.lastNot) || null;   // 마지막에 타고 오는 노선 (allTimesFrom 의 firstOnly/firstNot 과 짝)
+    const rev = getReverseAdj();
+    const END = '\u0000end';
+    const rkey = (id, line, nv) => id + '\u0001' + (line || '') + '\u0002' + (nv || '');
+    const startK = rkey(toId, END, null);
+    const dist = new Map([[startK, 0]]);
+    const disp = new Map([[startK, 0]]);
+    const pq = [];
+    heapPush(pq, [0, toId, END, null, startK]);
+    const best = new Map([[toId, [0, 0]]]);   // 출발역 → [탐색 비용, 표시 분]
+    while (pq.length) {
+      const [d, v, nextLine, nv, k] = heapPop(pq);
+      if (d > (dist.get(k) ?? Infinity)) continue;   // 낡은 항목
+      const m = disp.get(k) || 0;
+      if (nextLine !== END) {
+        // 출발역이 v 인 경우: v 에서 nextLine(v → nv) 을 처음 탈 때 드는 접근 시간·처음 열차 기다림(길찾기와 같은 규칙)
+        const startAcc = nextLine ? accessMinutes(nextLine) : 0;
+        const startWait = nextLine ? boardWait(nextLine, v, nv, peakWait) : 0;
+        const td = d + startAcc + startWait;
+        const tm = m + startAcc + startWait;
+        // opts.firstRide(Map): '처음 타는 노선'마다 따로 — 키 '역|노선', 값 [탐색 비용, 표시 분]. GTX 승강장은 일반 출구와 걷는 시간이 달라
+        // 그 노선을 탈 때만의 시간이 필요하다 (js/walk-time.js, v384)
+        if (opts && opts.firstRide && nextLine) {
+          const fk = v + '|' + baseOf(nextLine), fp = opts.firstRide.get(fk);
+          if (!fp || td < fp[0]) opts.firstRide.set(fk, [td, tm]);
+        }
+        const prev = best.get(v);
+        if (prev == null || td < prev[0] - 1e-9 || (Math.abs(td - prev[0]) <= 1e-9 && tm < prev[1])) {
+          best.set(v, [td, tm]);
+        }
+      }
+      for (const { from: u, edge: e } of (rev.get(v) || [])) {
+        if (openOnly && !e.open && !(allow && allow.has(e.lineId))) continue;
+        if (stageBlocked(e, openOnly, allow)) continue;
+        const prevLine = runOf(e);
+        if (nextLine === END && (lastOnly ? !(prevLine && lastOnly.has(baseOf(prevLine))) : lastNot && prevLine && lastNot.has(baseOf(prevLine)))) continue;
+        // 같은 열차로 왔던 역으로 되돌아가기 금지 (u --prevLine--> v --nextLine--> u)
+        if (u === nv && nextLine !== END && nextLine !== null && prevLine !== null && sameService(prevLine, nextLine)) continue;
+        let cost = edgeMinutes(e), shown = edgeMinutes(e);
+        if (nextLine !== END) {
+          if (prevLine !== null && nextLine !== null && !sameService(nextLine, prevLine)) {
+            cost += transferMinutes(v, prevLine, nextLine, u, nv) + decisionExtra(prevLine, nextLine, extraBase);
+          }
+          if (prevLine !== null && nextLine !== null && nextLine !== prevLine) {
+            shown += transferMinutes(v, prevLine, nextLine, u, nv);
+          }
+          if (nextLine !== prevLine) {
+            const acc = accessMinutes(nextLine);
+            cost += acc; shown += acc;
+          }
+          if (peakWait) {
+            if (nextLine !== null) {
+              const w = prevLine === null ? boardWait(nextLine, v, nv, true) : transferWait(nextLine, prevLine, v, u, nv);
+              cost += w; shown += w;
+            }
+          } else if (!noWait) {
+            const w = (prevLine === null && nextLine !== null)
+              ? boardWait(nextLine, v, nv, false)
+              : transferWait(nextLine, prevLine, v, u, nv);
+            cost += w; shown += w;
+          } else if (nextLine !== null) {
+            const boardFirst = prevLine === null;
+            const boardXfer = !boardFirst && nextLine !== prevLine && !sameService(nextLine, prevLine);
+            if (boardFirst || boardXfer) { const w = sparseWait(nextLine, v, nv); cost += w; shown += w; }
+          }
+        }
+        const nk = rkey(u, prevLine, v);
+        const nd = d + cost;
+        if (nd < (dist.get(nk) ?? Infinity)) {
+          dist.set(nk, nd);
+          disp.set(nk, m + shown);
+          heapPush(pq, [nd, u, prevLine, v, nk]);
+        }
+      }
+    }
+    best.forEach((v, kk) => out.set(kk, Math.round(v[1])));
+    return out;
+  }
+
   // 이 노선이 미개통인지 (UI 에서 노선 범례·상세에 배지로 쓴다)
   function lineIsUnopened(lineId) { return isUnopened(lineId); }
   function statusOf(lineId) { return lineStatus.get(lineId) || 'open'; }
@@ -1469,9 +1651,9 @@ const RouteFinder = (() => {
   }
 
   const api = {
-    buildGraph, ensureGraph, findRoute, legsOfPath, runOf, allTimesFrom, lineIsUnopened, statusOf, pathDistance,
+    buildGraph, ensureGraph, findRoute, legsOfPath, runOf, allTimesFrom, allTimesTo, lineIsUnopened, statusOf, pathDistance,
     loadTransfers, loadHeadways, loadHeadwaysOff, withBand, hasHeadwaysOff: () => !!headwayOff, peakWaitAt, boardWait, accessMinutes, transferMinutes, sameService, countTransfers,
-    transferWait, stopStages, stageIds, headwayRaw, hasHeadways: () => !!headwayDoc,   // I1·I2 (2026-11-14): route-compare 가 같은 대기 시간을 쓰게 · 배차 자료 받았는지
+    transferWait, stopStages, stageIds, stageBlocked, headwayRaw, hasHeadways: () => !!headwayDoc,   // I1·I2 (2026-11-14): route-compare 가 같은 대기 시간을 쓰게 · 배차 자료 받았는지
     // route-compare.js 가 '같은 그래프'를 쓰도록 노출한다.
     // 예전에는 route-compare 가 그래프를 따로 만들었는데, 그쪽은 선형 조각을 이어붙여
     // 평탄화하는 바람에 GTX-D 분기(팔당 ↔ 삼성)에 없는 엣지가 생겼다.
@@ -1487,7 +1669,7 @@ const RouteFinder = (() => {
   };
   // 그래프를 읽는 함수는 부르기 전에 ensureGraph() — 그래프 없이 되는 것(아래 목록)만 그대로 둔다
   const NO_GRAPH = new Set(['buildGraph', 'ensureGraph', 'loadTransfers', 'loadHeadways', 'hasHeadways', 'loadHeadwaysOff', 'hasHeadwaysOff', 'withBand',
-    'extraLines', 'lineIsUnopened', 'statusOf', 'stationById', 'hasStation', 'categoryOf']);
+    'extraLines', 'lineIsUnopened', 'statusOf', 'stationById', 'hasStation', 'categoryOf', 'stageBlocked']);
   Object.keys(api).forEach(k => {
     const f = api[k];
     if (typeof f !== 'function' || NO_GRAPH.has(k)) return;

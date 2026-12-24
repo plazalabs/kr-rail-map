@@ -519,7 +519,7 @@ const DrawTools = (() => {
       const blob = new Blob([JSON.stringify(fc, null, 2)], { type: 'application/geo+json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'kr-rail-map-mylines.geojson';
+      a.download = '몇분컷_내노선.geojson';
       a.click();
       URL.revokeObjectURL(a.href);
       setStatus(`GeoJSON 다운로드: ${myLines.length}개 노선`);

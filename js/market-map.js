@@ -1068,7 +1068,7 @@
     g.font = font(13);
     leg.forEach(function (L) { g.fillStyle = L[0]; g.fillRect(lx, ly - 11, 14, 14); g.fillStyle = '#374151'; g.fillText(L[1], lx + 18, ly); lx += 18 + g.measureText(L[1]).width + 16; });
     g.fillStyle = '#5b6470'; g.font = font(12);
-    g.fillText('업무지구까지 열차 대기 뺀 추정 시간으로 본 교통 접근성 · 집값이나 투자수익 예측이 아닙니다 · 출처 plazalabs.github.io/kr-rail-map/data.html' + (doc && doc.updated ? ' · 기준 ' + doc.updated : ''), 24, ly + 28);
+    g.fillText('업무지구까지 열차 대기 뺀 추정 시간으로 본 교통 접근성 · 집값이나 투자수익 예측이 아닙니다 · 출처 mincut.pages.dev/data.html' + (doc && doc.updated ? ' · 기준 ' + doc.updated : ''), 24, ly + 28);
     return c;
   }
   /* 공유 그림 묶음 이름 = 다른 노선 글자와 같은 LineStatus.label ('GTX-E (구상 · 2035)', 'GTX-C (공사 중 · 2031)').

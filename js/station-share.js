@@ -68,7 +68,7 @@
    * 모두 세로 1080×1350(4:5, 카톡·인스타에서 가장 크게 보임) + 같은 아래 띠(슬로건·주소·'추정·집값 예측 아님·기준일').
    * 앱 이름은 BRAND 한 곳만 — 이름이 정해지면 여기만 바꾼다. */
   var BRAND = '몇분컷';
-  var SITE = 'plazalabs.github.io/kr-rail-map';
+  var SITE = 'mincut.pages.dev';
   var FONT = '"Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
   function cardBase(H) {
     var W = 1080, c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -271,7 +271,10 @@
       bar(by, '지금', nm, 'rgba(200,211,230,.45)');
       bar(by + 60, '개통 후', am, s.good ? '#5fe39a' : 'rgba(200,211,230,.45)');
     }
-    cardFooter(k, '타는 시간 + 갈아탈 때 걷기·기다림 · 처음 열차 기다림·시간표·지연 미반영(급행은 9호선만)', info.asof || linesAsof());
+    var wait = !!(info.wait || (o && o.wait));
+    cardFooter(k, wait
+      ? '타는 시간 + 갈아탈 때 걷기·기다림 · 처음 열차 기다림 포함 · 시간표·지연 미반영(급행은 9호선만)'
+      : '타는 시간 + 갈아탈 때 걷기·기다림 · 처음 열차 기다림·시간표·지연 미반영(급행은 9호선만)', info.asof || linesAsof());
     return k.c;
   }
   function saveCommute(info, o) {
@@ -345,7 +348,7 @@
     }
     ly += 46; g.fillStyle = '#ffd166'; g.font = '600 26px ' + F;
     g.fillText('점선 = 아직 없는 노선(공사·계획·구상) — 바뀌거나 늦어질 수 있어요', 72, ly);
-    cardFooter(k, o.wait ? '타는 시간 + 갈아탈 때 걷기 + 출퇴근 배차 기다림 · 시간표·지연 미반영(급행은 9호선만)' : '타는 시간 + 갈아탈 때 걷기·기다림 · 처음 열차 기다림·시간표·지연 미반영(급행은 9호선만)', info.asof || linesAsof());
+    cardFooter(k, o.wait ? '타는 시간 + 갈아탈 때 걷기 + 출퇴근 배차 절반 기다림 · 처음 열차 기다림 포함 · 시간표·지연 미반영(급행은 9호선만)' : '타는 시간 + 갈아탈 때 걷기·기다림 · 처음 열차 기다림·시간표·지연 미반영(급행은 9호선만)', info.asof || linesAsof());
     return k.c;
   }
   // 맞벌이 통근권 카드 (11-15 킬러 아이디어 '둘 다 출근 가능한 동네') — 지도 한 칸: 두 직장 + 둘 다 N분 안인 역(색 = 둘 중 긴 쪽)

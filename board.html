@@ -7,11 +7,12 @@
 <title>게시판 | 몇분컷</title>
 <meta name="description" content="몇분컷 게시판 — 우리 역 이야기, GTX 개통 이야기, 개발자에게 의견.">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="canonical" href="https://plazalabs.github.io/kr-rail-map/board.html">
+<link rel="canonical" href="https://mincut.pages.dev/board.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="몇분컷">
+<meta property="og:url" content="https://mincut.pages.dev/board.html">
 <meta property="og:title" content="게시판 | 몇분컷">
-<meta property="og:image" content="https://plazalabs.github.io/kr-rail-map/image/og-rank.jpg">
+<meta property="og:image" content="https://mincut.pages.dev/image/og-rank.jpg">
 <meta name="theme-color" content="#1b64da">
 <link rel="stylesheet" href="vendor/pretendard/pretendard.css">
 <style>
@@ -66,12 +67,14 @@ textarea{min-height:96px;resize:vertical}
 .kind{font-size:12px;font-weight:700;border-radius:var(--r-chip);padding:1px 8px;background:var(--accentbg);color:var(--accent)}
 .st{font-size:12px;font-weight:700;color:var(--text2)}
 .body{white-space:pre-wrap;word-break:break-word;font-size:15px;margin:6px 0 4px}
-.rep{border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;padding:0;margin-left:auto}
+.rep{border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;min-height:44px;padding:12px 8px;margin:-8px -8px -6px auto}
 .empty{color:var(--muted);text-align:center;padding:30px 0}
 .more{display:block;width:100%;margin:14px 0 40px;padding:10px;border:0;box-shadow:var(--shadow);border-radius:var(--r-chip);background:var(--card);cursor:pointer}
 .rules{font-size:12px;color:var(--muted);margin:10px 0 0}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
+/* 폰 누르는 자리 44px (로컬 v381 14번) */
+@media(max-width:600px){.pill,.tabs button,.send,.more,input[type=text],select{min-height:44px}}
 /* v372 디자인(12-10 회장 지시: v370 몇분컷 입구 모양을 랭킹·게시판·자료·계보·404 로 넓힘) — 그림자 없음·1px 선·카드 8px·단추 6px·딱지 4px·아주 굵은(800) 숫자 700 */
 :root{color-scheme:light dark;--r-card:8px;--r-chip:6px;--shadow:none;--shadow-lg:none;--line:#cdd3da}
 @media(prefers-color-scheme:dark){:root{--shadow:none;--shadow-lg:none;--line:#3a414b}}
@@ -85,7 +88,7 @@ header.top nav a[aria-current]{color:var(--text);font-weight:700;box-shadow:inse
 input[type=text],select,textarea{border-color:var(--line);border-radius:6px}
 </style>
 <!-- 방문 통계: Umami(쿠키 없음, 실제 사이트에서만 셈 — data-domains). 자료 페이지 '방문 통계' 참고 -->
-<script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="plazalabs.github.io" data-exclude-hash="true" data-exclude-search="true"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="mincut.pages.dev" data-exclude-hash="true" data-exclude-search="true"></script>
 </head>
 <body>
 <header class="top"><div class="wrap"><a class="logo" href="./"><i></i>몇분컷</a>
@@ -129,5 +132,6 @@ input[type=text],select,textarea{border-color:var(--line);border-radius:6px}
 <script src="js/board-config.js"></script>
 <script src="js/board.js"></script>
 <script src="js/board-page.js"></script>
+<script src="js/sw-register.js"></script>
 </body>
 </html>

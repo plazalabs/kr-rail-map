@@ -20,6 +20,7 @@
 
   var indexDoc = null;
   var byId = {};
+  var capEstCur = {};
   var seriesDoc = null;
   var seriesPromise = null;
   var selected = null;
@@ -48,6 +49,11 @@
     } catch (e) { /* 무시 */ }
   }
 
+  var CAP_EST_TITLE = '면적대 자료가 없어 전체 전용면적×㎡당 가격으로 추정';
+  function estTagHtml(flag) {
+    return flag ? ' <span class="y55-tag" title="' + CAP_EST_TITLE + '">추정</span>' : '';
+  }
+
   function renderHeaderMeta() {
     var base = indexDoc.base || {};
     var baseTxt = LC.baseLabel(base) + ' = 100%';
@@ -59,7 +65,7 @@
       var curYear = base.apply_year ? String(base.apply_year) : (indexDoc.basis && indexDoc.basis.to ? String(indexDoc.basis.to).slice(0, 4) : '');
       sumEl.textContent = (curYear ? curYear + '년 ' : '지금 ') + '명단 ' + cur.length + '곳 보기';
       listEl.innerHTML = cur.map(function (it, idx) {
-        return '<li><span class="l-name">' + (it.rank || (idx + 1)) + '. ' + esc(it.display_name || '') +
+        return '<li><span class="l-name">' + (it.rank || (idx + 1)) + '. ' + esc(it.display_name || '') + estTagHtml(it.cap_est) +
           '</span><span class="l-sgg">' + esc(it.sgg || '') + '</span></li>';
       }).join('');
     }
@@ -116,7 +122,7 @@
         : '<span class="y55-name">' + esc(it.display_name || '') + '</span>';
       var tagTxt = LC.changeReasonLabel(it.reason);
       return '<li class="y55-row"><div class="y55-main">' + nameHtml +
-        '<span class="y55-loc">' + esc(locTxt) + '</span></div>' +
+        '<span class="y55-loc">' + esc(locTxt) + estTagHtml(it.cap_est) + '</span></div>' +
         (tagTxt ? '<span class="y55-tag">' + esc(tagTxt) + '</span>' : '') + '</li>';
     }
 
@@ -132,7 +138,7 @@
     $('y55-all-list').innerHTML = fullList.map(function (it, idx) {
       var rk = it.rank != null ? it.rank : (idx + 1);
       var capTxt = it.cap_eok != null ? ' · ' + LC.fmtCapEok(it.cap_eok) : '';
-      return '<li><span class="l-name">' + rk + '. ' + esc(it.display_name || '') +
+      return '<li><span class="l-name">' + rk + '. ' + esc(it.display_name || '') + estTagHtml(it.cap_est) +
         '</span><span class="l-sgg">' + esc((it.sgg || '') + capTxt) + '</span></li>';
     }).join('');
   }
@@ -166,7 +172,8 @@
   function renderRankCard(c) {
     $('card-rank').hidden = false;
     $('r-name').innerHTML = esc(c.display_name || c.name || '') +
-      (c.leader55 ? '<span class="leader-badge">몇분컷 55</span>' : '');
+      (c.leader55 ? '<span class="leader-badge">몇분컷 55</span>' : '') +
+      estTagHtml(c.cap_est || capEstCur[c.id]);
     var metaParts = [
       [c.sgg, c.dong].filter(Boolean).join(' '),
       c.buildYear ? c.buildYear + '년' : '',
@@ -228,6 +235,7 @@
 
     var upCx = u.id ? byId[u.id] : null;
     var leaderBadge = (upCx && upCx.leader55) ? '<span class="leader-badge">몇분컷 55</span>' : '';
+    var upEstBadge = upCx ? estTagHtml(upCx.cap_est || capEstCur[upCx.id]) : '';
     var scopeBadge = (!isCustom && u.scope === 'seoul')
       ? '<span class="up-scope">(같은 구에 없어 서울 전체에서)</span>'
       : '';
@@ -237,7 +245,7 @@
     var narrowTxt = LC.narrowText(u);
 
     body.innerHTML =
-      '<p class="up-target">' + esc(u.display_name || '') + leaderBadge + scopeBadge + '</p>' +
+      '<p class="up-target">' + esc(u.display_name || '') + leaderBadge + upEstBadge + scopeBadge + '</p>' +
       '<p class="up-loc">' + esc([loc, upPrice].filter(Boolean).join(' · ')) + '</p>' +
       '<div class="up-grid">' +
         '<div class="up-stat">' +
@@ -278,8 +286,9 @@
       var valMain = c.ratio_now != null ? LC.fmtPct1(c.ratio_now) + '%' : '거래 적음';
       var valSub = c.rank != null ? c.rank + '위' : '순위 없음';
       var lBadge = c.leader55 ? '<span class="leader-badge">몇분컷 55</span>' : '';
+      var eBadge = estTagHtml(c.cap_est || capEstCur[c.id]);
       return '<li><button type="button" class="pick-item" role="option" aria-selected="' + isSel + '" data-apt-id="' + esc(c.id) + '">' +
-        '<span><span class="pick-name">' + esc(c.display_name) + '</span>' + lBadge +
+        '<span><span class="pick-name">' + esc(c.display_name) + '</span>' + lBadge + eBadge +
         '<span class="pick-loc">' + esc([c.sgg, c.dong].filter(Boolean).join(' ')) + '</span></span>' +
         '<span class="pick-val">' + esc(valMain) + '<small>' + esc(valSub) + '</small></span>' +
         '</button></li>';
@@ -334,8 +343,9 @@
     ul.innerHTML = items.map(function (c) {
       var gap = c.now - selected.now;
       var lBadge = c.leader55 ? '<span class="leader-badge">몇분컷 55</span>' : '';
+      var eBadge = estTagHtml(c.cap_est || capEstCur[c.id]);
       return '<li><button type="button" class="pick-item" role="option" data-up-id="' + esc(c.id) + '">' +
-        '<span><span class="pick-name">' + esc(c.display_name) + '</span>' + lBadge +
+        '<span><span class="pick-name">' + esc(c.display_name) + '</span>' + lBadge + eBadge +
         '<span class="pick-loc">' + esc([c.sgg, c.dong].filter(Boolean).join(' ')) + '</span></span>' +
         '<span class="pick-val">+' + esc(LC.won(gap)) + '<small>' + esc(LC.fmtPct1(c.ratio_now) + '%') + '</small></span>' +
         '</button></li>';
@@ -438,6 +448,7 @@
     var u = new URL(location.href);
     u.searchParams.set('apt', selected.id);
     u.searchParams.delete('ref');
+    u.searchParams.delete('y55');
     var url = u.toString();
     var msg = $('share-msg');
     var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
@@ -595,7 +606,11 @@
     .then(function (d) {
       indexDoc = d;
       byId = {};
+      capEstCur = {};
       (d.complexes || []).forEach(function (c) { byId[c.id] = c; });
+      ((d.base && d.base.current) || []).forEach(function (it) {
+        if (it && it.cap_est) capEstCur[it.id] = true;
+      });
       renderHeaderMeta();
       var qs = new URLSearchParams(location.search);
       var reqId = qs.get('apt');

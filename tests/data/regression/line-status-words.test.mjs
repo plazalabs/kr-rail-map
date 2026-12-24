@@ -136,7 +136,7 @@ test('[R-66] 모든 미개통 노선: 네 화면이 같은 상태 말, 구상 �
   assert.deepEqual(bad, []);
 });
 
-// 숙제 74: 지도 미개통 라벨에 개통 연도 — '동북선 (공사 중 · 2027)'. 연도는 lines.geojson open_year 한 곳(자유 문장 opened 아님),
+// 숙제 74: 지도 미개통 라벨에 개통 연도 — '동북선 (공사 중 · 2028)'. 연도는 lines.geojson open_year 한 곳(자유 문장 opened 아님),
 // open_year 가 null 이면 상태 말만('동부선 (구상)'). GTX-D 는 'GTX-D (계획 · 2035) 갈래 여러 안' (숙제 86: 노선 글자는 다른 곳과 같게).
 test('[R-74] 지도 라벨 연도 = open_year, null 이면 상태 말만 (구상 노선 포함)', () => {
   const rows = surfaces();
@@ -148,7 +148,7 @@ test('[R-74] 지도 라벨 연도 = open_year, null 이면 상태 말만 (구상
   }
   assert.deepEqual(bad, []);
   const by = id => rows.find(r => r.id === id);
-  assert.equal(by('dongbuk-line').map, '동북선 (공사 중 · 2027)');
+  assert.equal(by('dongbuk-line').map, '동북선 (공사 중 · 2028)');
   assert.equal(by('dongbu-line').map, '동부선 (구상)');          // 구상 + 연도 없음 → '(계획)' 아님
   assert.ok(rows.some(r => r.status === 'proposed' && r.year == null), '연도 없는 구상 노선이 없음 — 시험이 비어 있음');
   assert.ok(rows.some(r => r.status === 'proposed' && r.year != null), '연도 있는 구상 노선이 없음 — 시험이 비어 있음');

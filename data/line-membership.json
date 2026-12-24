@@ -4,7 +4,7 @@
  "note": "노선·역 목록이 어디서 확인되는지의 증빙. 배포 데이터가 아니다. 확인 원천은 공공데이터포털 역위치 CSV(이용허락 제한 없음), OSM 노선 relation 정차점, OSM 역 노드의 선형 근접도(ODbL) 셋이다.",
  "near_km": 0.3,
  "summary": {
-  "lines": 99,
+  "lines": 100,
   "open_lines": 68,
   "open_pairs": 1471,
   "open_confirmed": 1462,
@@ -1273,15 +1273,25 @@
   "sinansan-line": {
    "name": "신안산선",
    "status": "construction",
-   "stations": 6,
-   "confirmed": 6,
+   "stations": 16,
+   "confirmed": 7,
    "sources": [
     "osm-geometry"
    ],
-   "unconfirmed": [],
+   "unconfirmed": [
+    "도림사거리",
+    "대림삼거리",
+    "신독산",
+    "시흥사거리",
+    "목감",
+    "장하",
+    "성포",
+    "호수",
+    "한양대(ERICA)"
+   ],
    "provisional": true,
    "partial": false,
-   "gap_reason": "공사 중 — 정거장 위치 공식 확인 중: 한양대(ERICA)·호수·중앙·성포·목감·시흥사거리·독산·대림삼거리·도림사거리"
+   "gap_reason": "공사 중 — 자리 추정(발표 주소·거리를 선로 위에 맞춤): 도림사거리·대림삼거리·신독산·시흥사거리·목감·장하·성포·호수·한양대(ERICA)"
   },
   "seoul-subway-line-9-phase4": {
    "name": "9호선 4단계 연장",
@@ -1312,15 +1322,20 @@
   "indeogwon-dongtan-line": {
    "name": "인덕원~동탄선",
    "status": "construction",
-   "stations": 13,
+   "stations": 17,
    "confirmed": 13,
    "sources": [
     "osm-geometry"
    ],
-   "unconfirmed": [],
+   "unconfirmed": [
+    "안양농수산물시장",
+    "오전",
+    "의왕시청",
+    "북수원"
+   ],
    "provisional": true,
    "partial": false,
-   "gap_reason": "공사 중 — 정거장 위치 공식 확인 중: 안양농수산물시장·의왕시청·북수원·동탄중앙"
+   "gap_reason": "공사 중 — 자리 추정(발표 주소·거리를 선로 위에 맞춤): 안양농수산물시장·오전·의왕시청·북수원"
   },
   "shinbundang-line-homaesil": {
    "name": "신분당선 광교~호매실 연장",
@@ -1338,41 +1353,60 @@
   "daejang-hongdae-line": {
    "name": "대장홍대선",
    "status": "construction",
-   "stations": 4,
+   "stations": 12,
    "confirmed": 4,
    "sources": [
     "osm-geometry"
    ],
-   "unconfirmed": [],
+   "unconfirmed": [
+    "대장",
+    "오정",
+    "고강",
+    "신월",
+    "강서구청",
+    "덕은",
+    "상암",
+    "성산"
+   ],
    "provisional": true,
    "partial": false,
-   "gap_reason": "공사 중 — 정거장 위치 공식 확인 중: 대장·오정·고강·신월·강서구청·덕은·상암DMC·성산"
+   "gap_reason": "공사 중 — 자리 추정(발표 주소·거리를 선로 위에 맞춤): 대장·오정·고강·신월·강서구청·덕은·상암·성산"
   },
   "seoul-subway-line-7-cheongna": {
    "name": "7호선 청라 연장",
    "status": "construction",
-   "stations": 2,
+   "stations": 9,
    "confirmed": 2,
    "sources": [
     "osm-geometry"
    ],
-   "unconfirmed": [],
+   "unconfirmed": [
+    "청라국제업무단지",
+    "독골사거리",
+    "가현",
+    "심곡천",
+    "커낼웨이",
+    "청라시티타워",
+    "스타필드청라"
+   ],
    "provisional": true,
    "partial": false,
-   "gap_reason": "공사 중 — 정거장 위치 공식 확인 중: 루원시티·가정·청라커낼웨이·청라시티타워·청라국제업무단지·스타필드청라(추가역)"
+   "gap_reason": "공사 중 — 자리 추정(발표 주소·거리를 선로 위에 맞춤): 청라국제업무단지·독골사거리·가현·심곡천·커낼웨이·청라시티타워·스타필드청라"
   },
   "dobongsan-okjeong-line": {
    "name": "7호선 도봉산~옥정 연장",
    "status": "construction",
-   "stations": 2,
+   "stations": 3,
    "confirmed": 2,
    "sources": [
     "osm-geometry"
    ],
-   "unconfirmed": [],
+   "unconfirmed": [
+    "고읍·옥정"
+   ],
    "provisional": true,
    "partial": false,
-   "gap_reason": "공사 중 — 정거장 위치 공식 확인 중: 옥정(고읍)"
+   "gap_reason": "공사 중 — 자리 추정(발표 주소·거리를 선로 위에 맞춤): 고읍·옥정"
   },
   "wirye-line": {
    "name": "위례선(트램)",
@@ -1451,6 +1485,25 @@
    "provisional": true,
    "partial": false,
    "gap_reason": "공사 중 — 정거장 위치 공식 확인 중: 방학 연장 신설역 2곳(가칭)"
+  },
+  "okjeong-pocheon-line": {
+   "name": "7호선 옥정~포천 연장",
+   "status": "construction",
+   "stations": 5,
+   "confirmed": 0,
+   "sources": [
+    "osm-geometry"
+   ],
+   "unconfirmed": [
+    "고읍·옥정",
+    "옥정중앙",
+    "소흘",
+    "대진대",
+    "포천"
+   ],
+   "provisional": true,
+   "partial": false,
+   "gap_reason": "공사 중 — 자리 추정(발표 주소·거리를 선로 위에 맞춤): 고읍·옥정·옥정중앙·소흘·대진대·포천"
   }
  }
 }

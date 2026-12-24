@@ -1859,6 +1859,21 @@ document.getElementById('route-btn').addEventListener('click', () => {
   const p = document.getElementById('route-panel');
   p.hidden = !p.hidden;
 });
+// 오른쪽 작업 창은 하나만 (로컬 v381, 2026-12-24): 개통효과·게시판·통근권을 열면 길찾기를 닫는 규칙은 있었는데 그 반대가 없어,
+// 개통효과가 열린 채 길찾기를 누르면 길찾기 창이 그 뒤에 숨어 아무 일도 없어 보였다. 길찾기를 여는 곳이 여럿이라 창이 보이는 순간 한곳에서 처리한다.
+// 역 정보(#sd-panel)는 나란히 두는 자리가 따로 있어 그대로 둔다.
+(function routePanelOnTop() {
+  const rp = document.getElementById('route-panel');
+  if (!rp || typeof MutationObserver === 'undefined') return;
+  new MutationObserver(() => {
+    if (rp.hidden) return;
+    try {
+      if (window.RocketPanel && RocketPanel.isOpen && RocketPanel.isOpen()) RocketPanel.close();
+      if (window.BoardPanel && BoardPanel.isOpen && BoardPanel.isOpen()) BoardPanel.close();
+      if (window.CommuteMap && CommuteMap.isActive && CommuteMap.isActive()) CommuteMap.hide();
+    } catch (e) { /* 무시 */ }
+  }).observe(rp, { attributes: true, attributeFilter: ['hidden'] });
+})();
 document.getElementById('route-close').addEventListener('click', () => {
   document.getElementById('route-panel').hidden = true;
 });
@@ -2376,7 +2391,21 @@ function highlightRoute(path, legs, opt) {
     if (end <= start) return;
     const a = coordOf(path[start]);
     const b = coordOf(path[end]);
-    const line = LINES.find(x => x.properties.id === leg.lineId);
+    let line = LINES.find(x => x.properties.id === leg.lineId);
+    // 급행 계통(line9-express 등)은 LINES 에 따로 없으므로 EXPRESS.via 의 일반 노선 선형으로 자른다 (B7)
+    if (!line && leg.lineId && typeof RouteFinder !== 'undefined' && RouteFinder.extraLines) {
+      const ex = RouteFinder.extraLines().find(e => e.id === leg.lineId);
+      const via = ex && Array.isArray(ex.via) ? ex.via : [];
+      if (via.length === 1) {
+        line = LINES.find(x => x.properties.id === via[0]);
+      } else if (via.length > 1) {
+        const sA = STATIONS.find(x => x.properties.id === path[start]);
+        const sB = STATIONS.find(x => x.properties.id === path[end]);
+        const lA = (sA && sA.properties.lines) || [], lB = (sB && sB.properties.lines) || [];
+        const shared = via.find(v => lA.includes(v) && lB.includes(v));
+        if (shared) line = LINES.find(x => x.properties.id === shared);
+      }
+    }
     // 실제 선로 선형을 따라 자른다. 실패하면 역끼리 직선으로 잇는다.
     let segCoords = (line && a && b) ? sliceLineCoords(line, a, b) : null;
     if (!segCoords) {
@@ -3139,6 +3168,9 @@ function openStationPopup(feature) {
     const st = ln && (ln.properties.status || 'open') !== 'open' ? ' (' + LineStatus.word(ln.properties.status) + ')' : '';
     return `<span class="st-line"><span class="dot" style="background:${col}"></span>${nm}${st}</span>`;
   }).join('') : '노선 정보 없음';
+  // 로컬 v379 B1: 통근권이 켜져 있으면 그 역에서 목적지까지 분(목록이 150역에서 접혀도 어느 역이든 볼 수 있게)
+  const cmv = typeof CommuteMap !== 'undefined' && CommuteMap.minOf ? CommuteMap.minOf(p.id) : null;
+  const cmLine = cmv ? '<div class="st-cm">' + cmv.dest.replace(/[<>&]/g, '') + (cmv.both ? ' 둘 다 ' : '까지 ') + '<b>' + cmv.min + '분</b>' + (cmv.both ? ' <small>(긴 쪽)</small>' : '') + '</div>' : '';
   const el = document.createElement('div');
   el.className = 'st-popup';
   el.setAttribute('role', 'dialog');
@@ -3146,6 +3178,8 @@ function openStationPopup(feature) {
   el.innerHTML =
     '<div class="st-name">' + sname + '</div>' +
     '<div class="st-lines">' + lineHtml + '</div>' +
+    (LineStatus.posNote(orig.properties) ? '<div class="st-est">' + LineStatus.posNote(orig.properties) + '</div>' : '') +
+    cmLine +
     '<div class="st-btns">' +
       '<button type="button" class="st-from" data-act="from">' + Icons.svg('depart') + '<span>출발</span></button>' +
       '<button type="button" class="st-to" data-act="to">' + Icons.svg('flag') + '<span>도착</span></button>' +
@@ -3236,6 +3270,22 @@ function openStationPopup(feature) {
         map.panBy([0, pt.y - want], { animate: false });
         pop.setLngLat(ll);
         best = { anchor: 'bottom', n: seen() }; vLock = true;
+      } else { pop.options.anchor = best.anchor; pop.setLngLat(ll); }
+    }
+  }
+  // 폰에서 통근권 창이 아래를 덮으면: 역을 창 바로 위로 내려 말풍선(이름·단추)이 검색 칸과 창 사이에 다 보이게 (로컬 v381, 2026-12-24)
+  if ((!best.name || best.n < 19) && window.UI && UI.isMobile && UI.isMobile()) {
+    const cp = document.getElementById('cm-panel');
+    const cr = cp && !cp.hidden ? cp.getBoundingClientRect() : null;
+    if (cr && cr.height > 0) {
+      pop.options.anchor = 'bottom'; pop.setLngLat(ll);
+      const h = pe.getBoundingClientRect().height, topY = mobileTopBarHeight() + 4;
+      if (cr.top - topY >= h + 8) {
+        const pt = map.project(ll), mt = map.getContainer().getBoundingClientRect().top;
+        const want = Math.max(topY + h + 16, Math.min(pt.y + mt, cr.top - 8)) - mt;
+        map.panBy([0, pt.y - want], { animate: false });
+        pop.setLngLat(ll);
+        best = { anchor: 'bottom', n: seen(), name: nameOK() }; vLock = true;
       } else { pop.options.anchor = best.anchor; pop.setLngLat(ll); }
     }
   }

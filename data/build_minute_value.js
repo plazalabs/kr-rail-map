@@ -18,10 +18,9 @@ const round1 = v => Math.round(v * 10) / 10 + 0;
 const round2 = v => Math.round(v * 100) / 100 + 0;
 
 function todayYMD(now = new Date()) {
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  const p = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+  const g = t => p.find(x => x.type === t).value;
+  return `${g('year')}-${g('month')}-${g('day')}`;
 }
 
 function destIndex(access, id) {
@@ -136,7 +135,7 @@ function buildMinuteValue(price, access, now = new Date()) {
     access_updated: access.updated || '',
     unit: '만원/평(전용)/분',
     scope: '서울 법정동 관측 평균 · 인과 아님',
-    dest: '강남권(강남·역삼·선릉·삼성 중 가장 빠른 역)',
+    dest: '강남권(강남·역삼·선릉·삼성·신논현·언주·선정릉 중 가장 빠른 역)',
     headline: Math.round(Math.abs(gbd.dong_trim.slope)),
     headline_method: 'dong_trim',
     station: gbd.station,

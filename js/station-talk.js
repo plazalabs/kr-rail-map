@@ -12,8 +12,14 @@
   var NICK_KEY = 'krrail-board-nick';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var B = function () { return typeof KrBoard !== 'undefined' ? KrBoard : null; };
+  var canLink = function (sid) {
+    var b = B();
+    if (b && typeof b.canStationLink === 'function') return b.canStationLink(sid);
+    return /^st-[a-z0-9-]+$/i.test(String(sid || '')) && String(sid || '').length <= 29;
+  };
 
   function sectionHtml(sid, name) {
+    if (!canLink(sid)) return '';
     var head = '<h3><i data-ic="message"></i> 이 역 이야기</h3>';
     if (!B() || !B().ready()) {
       return '<div class="sd-sec sd-talk" data-sid="' + esc(sid) + '">' + head +
@@ -66,6 +72,22 @@
   }
 
   function mount(root, sid, name) {
+    if (!canLink(sid)) {
+      if (root) {
+        var tab = root.querySelector('#sd-tab-k, .sd-tab[data-tab="k"]');
+        var pane = root.querySelector('#sd-pane-k, .sd-pane[data-pane="k"]');
+        if (tab) {
+          var wasSel = tab.getAttribute('aria-selected') === 'true';
+          tab.hidden = true;
+          if (wasSel) {
+            var fb = root.querySelector('#sd-tab-t, .sd-tab:not([hidden])');
+            if (fb) fb.click();
+          }
+        }
+        if (pane) pane.hidden = true;
+      }
+      return Promise.resolve(false);
+    }
     var sec = root && root.querySelector('.sd-talk[data-sid]');
     if (!sec || !B() || !B().ready()) return Promise.resolve(false);
     var form = sec.querySelector('.sd-talk-form');

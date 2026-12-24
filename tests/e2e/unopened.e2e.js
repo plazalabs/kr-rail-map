@@ -76,8 +76,8 @@ async function route(b, from, to) {
     { const L = Object.values(T).map(r => r.t).join(' | ');
       R.check('A4 글자에 상태 말(공사 중·계획·구상), 한 라벨 안 모순 없음', ['공사 중', '계획', '구상'].every(w => L.includes(w)) && !/개통 예정|구상중|계획중|공사중/.test(L), L.slice(0, 160)); }
     { const bad = Object.entries(T).filter(([id, r]) => r.t !== r.n + ' (' + r.w + (r.y == null ? '' : ' · ' + r.y) + ')' + (id === 'gtx-d' ? ' 갈래 여러 안' : '')).map(([id, r]) => id + ': ' + r.t);
-      R.check('A4b 지도 글자 = 이름 (상태 말 · open_year), 연도 없으면 상태 말만 — 동북선 (공사 중 · 2027) · 동부선 (구상)',
-        bad.length === 0 && (T['dongbuk-line'] || {}).t === '동북선 (공사 중 · 2027)' && (T['dongbu-line'] || {}).t === '동부선 (구상)', bad.join(' | ') || JSON.stringify([T['dongbuk-line'], T['dongbu-line']])); }
+      R.check('A4b 지도 글자 = 이름 (상태 말 · open_year), 연도 없으면 상태 말만 — 동북선 (공사 중 · 2028) · 동부선 (구상)',
+        bad.length === 0 && (T['dongbuk-line'] || {}).t === '동북선 (공사 중 · 2028)' && (T['dongbu-line'] || {}).t === '동부선 (구상)', bad.join(' | ') || JSON.stringify([T['dongbuk-line'], T['dongbu-line']])); }
     { const g = T['gtx-d'] || {};
       R.check('A5 GTX-D 는 갈래 여러 안임을 밝힘 (P14) — 노선 글자는 LineStatus.label: GTX-D (계획 · 2035) 갈래 여러 안', g.w === '계획' && g.t === 'GTX-D (계획 · ' + g.y + ') 갈래 여러 안' && g.y === 2035, JSON.stringify(g)); }
     await b.shot(path.join(OUT, 'a-map.png'));

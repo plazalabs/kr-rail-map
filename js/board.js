@@ -10,6 +10,7 @@
 const KrBoard = (() => {
   const KINDS = { free: '자유', station: '우리 역 이야기', dev: '개발자에게 의견' };
   const LIMIT = { nick: 20, station: 30, bodyMin: 2, bodyMax: 1000 };
+  const STATION_ID_RE = /^st-[a-z0-9-]+$/i;
   const COOLDOWN_MS = 20000;   // 같은 브라우저에서 연달아 올리기 (DB 도 1분 3개로 막는다)
 
   function cfg() { return (typeof window !== 'undefined' && window.KR_BOARD_CONFIG) || {}; }
@@ -38,7 +39,17 @@ const KrBoard = (() => {
   function validate(input) {
     const kind = KINDS[input.kind] ? input.kind : 'free';
     const nick = String(input.nick || '').trim().slice(0, LIMIT.nick) || '익명';
-    const station = String(input.station || '').trim().slice(0, LIMIT.station) || null;
+    const rawStation = String(input.station || '').trim();
+    let station = null;
+    if (rawStation) {
+      const ps = parseStation(rawStation);
+      if (ps.id) {
+        if (!canStationLink(ps.id)) return { ok: false, why: '역 연결을 저장할 수 없어요.' };
+        station = stationKey(ps.name, ps.id);
+      } else {
+        station = rawStation.slice(0, LIMIT.station);
+      }
+    }
     const body = String(input.body || '').replace(/\r\n/g, '\n').trim();
     if (input.honeypot) return { ok: false, why: '잘못된 요청이에요.' };   // 사람 눈에 안 보이는 칸에 뭔가 들어 있으면 자동 등록기
     if (body.length < LIMIT.bodyMin) return { ok: false, why: '내용을 2글자 이상 써 주세요.' };
@@ -52,7 +63,10 @@ const KrBoard = (() => {
     const q = new URLSearchParams({ select: 'id,created_at,kind,nick,station,body,reports', order: 'created_at.desc', limit: String((opts && opts.limit) || 50) });
     if (opts && opts.kind && KINDS[opts.kind]) q.set('kind', 'eq.' + opts.kind);
     if (opts && opts.station) q.set('station', 'eq.' + opts.station);
-    if (opts && opts.stationId && /^st-[0-9]+$/.test(opts.stationId)) q.set('station', 'like.*·' + opts.stationId);
+    if (opts && opts.stationId != null && opts.stationId !== '') {
+      if (!STATION_ID_RE.test(opts.stationId)) return [];
+      q.set('station', 'like.*·' + opts.stationId);
+    }
     if (opts && opts.before) q.set('created_at', 'lt.' + opts.before);
     const r = await fetch(base(c) + 'board_posts?' + q.toString(), { headers: headers(c) });
     if (!r.ok) throw new Error('목록을 불러오지 못했어요 (' + r.status + ')');
@@ -97,14 +111,20 @@ const KrBoard = (() => {
   }
 
   // 역 이야기 — station 칸에 '역이름·역ID' (30자 안). 역 ID 로 묶어 동명역이 섞이지 않게 (js/station-talk.js)
+  // DB station 칸이 30자라 ID 자체가 29자를 넘으면 '·ID' 도 못 넣는다 — ID 를 자르지 않는다.
+  function canStationLink(id) {
+    id = String(id || '');
+    return STATION_ID_RE.test(id) && id.length <= LIMIT.station - 1;
+  }
   function stationKey(name, id) {
     id = String(id || '');
+    if (!canStationLink(id)) return null;
     const room = LIMIT.station - id.length - 1;
     return String(name || '').trim().slice(0, Math.max(0, room)) + '·' + id;
   }
   // '광운대·st-355172776' → { name: '광운대', id: 'st-355172776' } · 옛 글('광운대') → { name: '광운대', id: null }
   function parseStation(s) {
-    const m = /^(.*)·(st-[0-9]+)$/.exec(String(s || ''));
+    const m = /^(.*)·(st-[a-z0-9-]+)$/i.exec(String(s || ''));
     return m ? { name: m[1], id: m[2] } : { name: String(s || ''), id: null };
   }
 
@@ -120,7 +140,7 @@ const KrBoard = (() => {
     return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
   }
 
-  return { KINDS, LIMIT, ready, validate, list, post, report, clientId, ago, cfg, stationKey, parseStation };
+  return { KINDS, LIMIT, ready, validate, list, post, report, clientId, ago, cfg, canStationLink, stationKey, parseStation };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = KrBoard;

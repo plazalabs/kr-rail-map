@@ -389,13 +389,65 @@ def norm_name_3b(name, dong_name=""):
     return s
 
 
+_RE_CHA_NUMS = re.compile(r"(\d+(?:[,.\-·~]\d+)*)\s*차")
+_RE_DANJI_NUMS = re.compile(r"(\d+(?:[,.\-·~]\d+)*)\s*단지")
+
+
+def _extract_unit_nums(s, pattern):
+    """문자열에서 'N차' 또는 'N단지' 숫자 집합을 추출한다('1,2차' → {1, 2})."""
+    nums = set()
+    for grp in pattern.findall(s or ""):
+        for tok in re.findall(r"\d+", grp):
+            nums.add(int(tok))
+    return nums
+
+
+def _has_phase_danji_conflict(a, b):
+    """두 이름에서 'N차'·'N단지' 숫자를 뽑아 둘 다 숫자가 있고 서로 다르면 충돌(True)."""
+    cha_a = _extract_unit_nums(a, _RE_CHA_NUMS)
+    cha_b = _extract_unit_nums(b, _RE_CHA_NUMS)
+    if cha_a and cha_b and not (cha_a & cha_b):
+        return True
+    dj_a = _extract_unit_nums(a, _RE_DANJI_NUMS)
+    dj_b = _extract_unit_nums(b, _RE_DANJI_NUMS)
+    if dj_a and dj_b and not (dj_a & dj_b):
+        return True
+    all_a = cha_a | dj_a
+    all_b = cha_b | dj_b
+    if all_a and all_b and not (all_a & all_b):
+        return True
+    return False
+
+
+def _one_side_phase_lot_mismatch(a, b, ja, jb):
+    """한쪽 이름에만 'N차' 가 있고 두 지번 본번이 다르면 True (12-13 교차 검증 A6 2차).
+
+    예: 한일유앤아이2차(남현동 1077-1) ↔ 남현동한일유앤아이(1136), 신부파스카(313-7) ↔ 신부파스카 5차(563).
+    같은 본번(고척LIG리가2차 340-1 ↔ 고척LIG리가 340)은 그대로 붙인다. 'N단지' 는 한 단지 안 동 묶음이 많아 보지 않는다.
+    """
+    cha_a = _extract_unit_nums(a, _RE_CHA_NUMS)
+    cha_b = _extract_unit_nums(b, _RE_CHA_NUMS)
+    if bool(cha_a) == bool(cha_b):
+        return False
+    if not ja or not jb:
+        return False
+    return ja[0] != jb[0] or ja[1] != jb[1]
+
+
 def _norm_mutually_contains(a, b):
-    """두 정규화 문자열이 서로 포함 관계인지 확인한다(숫자 끝이 다른 숫자 접두어로 잘리는 오탐 방어)."""
+    """두 정규화 문자열이 서로 포함 관계인지 확인한다(숫자 경계·차수/단지 충돌 방어)."""
     if not a or not b:
         return False
+    if _has_phase_danji_conflict(a, b):
+        return False
     short, long_s = (a, b) if len(a) <= len(b) else (b, a)
+    pat = re.escape(short)
+    if short[0].isdigit():
+        pat = r"(?<!\d)" + pat
     if short[-1].isdigit():
-        return bool(re.search(re.escape(short) + r"(?!\d)", long_s))
+        pat = pat + r"(?!\d)"
+    if short[0].isdigit() or short[-1].isdigit():
+        return bool(re.search(pat, long_s))
     return short in long_s
 
 
@@ -416,6 +468,17 @@ def parse_year(val):
         if 1950 <= y <= 2100:
             return y
     return None
+
+
+def parse_ym(val):
+    """YYYYMM(DD) 문자열 → 'YYYYMM'. 유효하지 않으면 ''."""
+    s = re.sub(r"\D", "", str(val or "").strip())
+    if len(s) >= 6:
+        y = int(s[:4])
+        m = int(s[4:6])
+        if 1950 <= y <= 2100 and 1 <= m <= 12:
+            return f"{y:04d}{m:02d}"
+    return ""
 
 
 def rtms_jibun_tuple(raw):
@@ -458,7 +521,7 @@ def rtms_bjd10(raw, fallback_lawd=""):
 # ---------------------------------------------------------------- 1. 거래 거르기
 
 def filter_deals(raw_items):
-    """상세 실거래 원본 항목을 5단계 순서대로 거르고, 단계별 빠진 건수를 센다.
+    """상세 실거래 원본 항목을 6단계 순서대로 거르고, 단계별 빠진 건수를 센다.
 
     순서:
       1. 해제 (cdealType == 'O' 또는 cdealDay 있음)
@@ -466,6 +529,7 @@ def filter_deals(raw_items):
       3. 직거래 (dealingGbn == '직거래', 빈칸 통과)
       4. 공공기관 매도·매수 (빈칸 통과)
       5. 같은 날·같은 단지 법인 3건↑ 일괄
+      6. 거래유형 빈칸 구간(2021-11 이전) 같은 단지·같은 면적대·같은 해 중위 ㎡당가 ±40% 초과 이상치 제외
 
     반환: (kept_records, stats_dict)
     """
@@ -476,6 +540,9 @@ def filter_deals(raw_items):
         "direct_deal": 0,
         "public_entity": 0,
         "corp_bulk": 0,
+        "blank_outlier_40pct": 0,
+        "blank_outlier_by_year": {},
+        "blank_outlier_complexes": [],
         "invalid": 0,
         "kept_all": 0,
         "kept_gukpyeong": 0,
@@ -563,12 +630,70 @@ def filter_deals(raw_items):
         })
 
     # 5) 같은 날·같은 단지 법인 3건↑ 일괄거래 제외
-    kept = []
+    stage5 = []
     for rec in stage4:
         if rec["is_corp"] and corp_day_counts[(rec["id"], rec["year"], rec["month"], rec["day"])] >= 3:
             stats["corp_bulk"] += 1
             continue
+        stage5.append(rec)
+
+    # 6) 거래유형(dealingGbn) 빈칸 구간(2021-11 이전) ㎡당 가격 중위 ±40% 초과 이상치 제외
+    #    같은 단지(aptSeq) · 같은 면적 구간(area_to_band) · 같은 해 기준 (3건↑ 그룹만)
+    grp_units = collections.defaultdict(list)
+    for rec in stage5:
+        grp_units[(rec["id"], area_to_band(rec["area"]), rec["year"])].append(
+            rec["price"] / rec["area"]
+        )
+    grp_med = {}
+    for gkey, units in grp_units.items():
+        if len(units) >= 3:
+            med = statistics.median(units)
+            if med > 0:
+                grp_med[gkey] = med
+
+    kept = []
+    out_by_year = collections.Counter()
+    out_by_cx = {}
+    for rec in stage5:
+        if (not rec["dealingGbn"]) and rec["ym"] < "202111":
+            med = grp_med.get((rec["id"], area_to_band(rec["area"]), rec["year"]))
+            if med is not None:
+                unit = rec["price"] / rec["area"]
+                if unit < med * 0.60 - 1e-9 or unit > med * 1.40 + 1e-9:
+                    stats["blank_outlier_40pct"] += 1
+                    out_by_year[rec["year"]] += 1
+                    cid = rec["id"]
+                    info = out_by_cx.get(cid)
+                    if info is None:
+                        info = {
+                            "id": cid,
+                            "name": rec["name"],
+                            "sgg": RTMS.SGG_NAME.get(rec["sggCd"], ""),
+                            "count": 0,
+                            "years": set(),
+                        }
+                        out_by_cx[cid] = info
+                    info["count"] += 1
+                    info["years"].add(rec["year"])
+                    continue
         kept.append(rec)
+
+    stats["blank_outlier_by_year"] = {
+        str(y): out_by_year[y] for y in sorted(out_by_year)
+    }
+    stats["blank_outlier_complexes"] = sorted(
+        (
+            {
+                "id": v["id"],
+                "name": v["name"],
+                "sgg": v["sgg"],
+                "count": v["count"],
+                "years": sorted(v["years"]),
+            }
+            for v in out_by_cx.values()
+        ),
+        key=lambda x: (-x["count"], x["id"]),
+    )
 
     stats["kept_all"] = len(kept)
     stats["kept_gukpyeong"] = sum(1 for r in kept if is_gukpyeong(r["area"]))
@@ -699,6 +824,7 @@ def prepare_kapt_records(basis_v2):
             "jibun": parse_jibun(kapt_addr),
             "doro": parse_doro(doro_juso),
             "useYear": parse_year(row.get("kaptUsedate")),
+            "useYm": parse_ym(row.get("kaptUsedate")),
             "h": households,
             "h_source": h_source,
             "kaptdaCnt": da,
@@ -828,6 +954,7 @@ def _make_match_entry(kc, krec, m_tier, members, member_tiers):
         "members": list(members),
         "member_tiers": dict(member_tiers),
         "kaptUseYear": krec.get("useYear"),
+        "kaptUseYm": krec.get("useYm") or "",
         "kaptJibun": krec.get("jibun"),
         "kaptDong": krec.get("dong") or "",
         "kaptAddr": krec.get("kaptAddr") or "",
@@ -1089,7 +1216,7 @@ def match_kapt_with_diag(complexes, basis_v2, manual_match=None):
                 kn3 = _strip_dong_prefix_3b(kn3, cx["dong"])
             if len(kn3) < 5 or is_generic_apt_name(kn3):
                 continue
-            if _norm_mutually_contains(cn3, kn3):
+            if _norm_mutually_contains(cn3, kn3) and not _one_side_phase_lot_mismatch(cn3, kn3, cx.get("jibun"), k.get("jibun")):
                 cands.append(k)
         if len(cands) == 1:
             p3b[cid] = cands[0]["kaptCode"]
@@ -1249,7 +1376,7 @@ def classify_unmatched_reason(cid, cx, match_aux):
                 kn3 = _strip_dong_prefix_3b(kn3, cx["dong"])
             if len(kn3) < 5 or is_generic_apt_name(kn3):
                 continue
-            if _norm_mutually_contains(cn3, kn3):
+            if _norm_mutually_contains(cn3, kn3) and not _one_side_phase_lot_mismatch(cn3, kn3, cx.get("jibun"), k.get("jibun")):
                 cands3b.append(k)
         if len(cands3b) >= 2:
             return "3b 후보 다수(모호)"
@@ -1456,18 +1583,39 @@ def resolve_household_profile(mt, deals_avg_area=None, br_entry=None):
     priv_pos = priv_area is not None and priv_area > 0
     priv_per_h = (priv_area / h) if priv_pos else None
     priv_range_ok = priv_per_h is not None and (10.0 <= priv_per_h <= 400.0)
-    priv_deal_ok = (
-        deals_avg_area is None
-        or deals_avg_area <= 0
-        or (priv_per_h is not None and 0.5 <= (priv_per_h / deals_avg_area) <= 1.5)
-    )
     marea_copy = (
         priv_pos
         and marea is not None
         and marea > 0
         and (abs(marea - priv_area) / priv_area < 0.02)
     )
-    priv_valid = priv_pos and priv_range_ok and priv_deal_ok and (not marea_copy)
+    priv_marea_inverted = (
+        priv_pos
+        and marea is not None
+        and marea > 0
+        and (priv_area > marea * 1.02)
+    )
+    priv_lt_marea = (
+        priv_pos
+        and marea is not None
+        and marea > 0
+        and (priv_area < marea)
+        and (not marea_copy)
+    )
+    priv_deal_raw_ok = (
+        deals_avg_area is None
+        or deals_avg_area <= 0
+        or (priv_per_h is not None and 0.5 <= (priv_per_h / deals_avg_area) <= 1.5)
+    )
+    priv_deal_bypass = priv_range_ok and priv_lt_marea and (not priv_deal_raw_ok)
+    priv_deal_ok = priv_deal_raw_ok or priv_deal_bypass
+    priv_valid = (
+        priv_pos
+        and priv_range_ok
+        and priv_deal_ok
+        and (not marea_copy)
+        and (not priv_marea_inverted)
+    )
 
     # 2순위: K-apt 4구간
     mp4 = mt.get("mp4") or (0, 0, 0, 0)
@@ -1512,8 +1660,11 @@ def resolve_household_profile(mt, deals_avg_area=None, br_entry=None):
             "exclude_reason": "4구간 미충족·privArea 없음",
         }
 
-    if marea_copy:
-        flags.append("privArea_marea_copy_suspect")
+    if marea_copy or priv_marea_inverted:
+        if marea_copy:
+            flags.append("privArea_marea_copy_suspect")
+        if priv_marea_inverted:
+            flags.append("privArea_marea_inverted")
         if deals_avg_area is not None and deals_avg_area > 0:
             return {
                 "ok": True,
@@ -1535,7 +1686,11 @@ def resolve_household_profile(mt, deals_avg_area=None, br_entry=None):
             "priv_area": priv_area,
             "avg_area": deals_avg_area,
             "flags": flags,
-            "exclude_reason": "privArea 복사 의심·실거래 없음",
+            "exclude_reason": (
+                "privArea>kaptMarea 역전·실거래 없음"
+                if priv_marea_inverted and not marea_copy
+                else "privArea 복사 의심·실거래 없음"
+            ),
         }
 
     if not priv_range_ok:
@@ -1564,6 +1719,11 @@ def resolve_household_profile(mt, deals_avg_area=None, br_entry=None):
             "exclude_reason": "privArea 실거래 괴리(0.5~1.5배 외)",
         }
 
+    priv_deal_before = None
+    if priv_deal_bypass:
+        flags.append("priv_deal_relaxed")
+        priv_deal_before = "kapt4" if sum_ok else "제외(실거래괴리)"
+
     return {
         "ok": True,
         "source": "privArea",
@@ -1574,29 +1734,45 @@ def resolve_household_profile(mt, deals_avg_area=None, br_entry=None):
         "avg_area": deals_avg_area,
         "flags": flags,
         "exclude_reason": None,
+        "priv_deal_before": priv_deal_before,
     }
 
 
-def _pick_cap_window(deals, s6, s12):
-    """창 우선순위: 6m(3건↑) → 12m(3건↑) → 24m(2건↑)."""
+def _pick_cap_window(deals, s6, s12, min_24m=2):
+    """창 우선순위: 6m(3건↑) → 12m(3건↑) → 24m(min_24m건↑)."""
     d6 = [d for d in deals if d["ym"] >= s6]
     if len(d6) >= 3:
         return d6, "6m"
     d12 = [d for d in deals if d["ym"] >= s12]
     if len(d12) >= 3:
         return d12, "12m"
-    if len(deals) >= 2:
+    if len(deals) >= min_24m:
         return deals, "24m"
     return None, None
 
 
-def compute_complex_cap(profile, deals_24m, as_of_ym):
+def _is_new_build_within_2y(cx, mt, as_of_ym):
+    """as_of_ym(YYYYMM) 기준 준공(입주) 2년(24개월) 이내 신축인지 판정한다."""
+    min_ym = shift_ym(as_of_ym, -24)
+    as_of_y = int(as_of_ym[:4])
+    use_ym = (mt or {}).get("kaptUseYm") or ""
+    if use_ym and len(use_ym) == 6 and use_ym.isdigit():
+        return min_ym <= use_ym <= as_of_ym   # 기준월 뒤 준공은 그때 아직 없던 단지 — 미래 자료 금지 (12-13 클로드 검수)
+    yr = (mt or {}).get("kaptUseYear") or ((cx or {}).get("buildYear"))
+    if yr is not None:
+        return (as_of_y - 1) <= yr <= as_of_y
+    return False
+
+
+def compute_complex_cap(profile, deals_24m, as_of_ym, allow_few_new=False):
     """단지의 기준월(as_of_ym) 기준 전 평형 시가총액(만원·억)과 직접 커버리지를 계산한다."""
     if not profile or not profile.get("ok"):
         return None
-    if len(deals_24m) < LEADER_MIN_YEAR_DEALS:
+    min_deals = 1 if allow_few_new else LEADER_MIN_YEAR_DEALS
+    if len(deals_24m) < min_deals:
         return None
 
+    min_24m = 1 if allow_few_new else 2
     s6 = shift_ym(as_of_ym, -5)
     s12 = shift_ym(as_of_ym, -11)
     src = profile["source"]
@@ -1610,7 +1786,7 @@ def compute_complex_cap(profile, deals_24m, as_of_ym):
         band_info = []
         direct_bands = []
         for b in range(4):
-            win_d, win_lbl = _pick_cap_window(b_deals[b], s6, s12)
+            win_d, win_lbl = _pick_cap_window(b_deals[b], s6, s12, min_24m=min_24m)
             if win_d is not None:
                 unit_med = statistics.median([d["price"] / d["area"] for d in win_d])
                 area_med = statistics.median([d["area"] for d in win_d])
@@ -1681,7 +1857,7 @@ def compute_complex_cap(profile, deals_24m, as_of_ym):
         }
 
     if src in ("privArea", "avgarea"):
-        win_d, win_lbl = _pick_cap_window(deals_24m, s6, s12)
+        win_d, win_lbl = _pick_cap_window(deals_24m, s6, s12, min_24m=min_24m)
         if win_d is None:
             return {"ok": False, "reason": "거래 창 부족", "direct_cov": 0.0, "source": src}
         unit_med = statistics.median([d["price"] / d["area"] for d in win_d])
@@ -1721,30 +1897,40 @@ def _evaluate_cap_pool(
 
     for cid in candidate_ids:
         deals_24m = deals_by_cid_24m.get(cid) or []
-        if len(deals_24m) < LEADER_MIN_YEAR_DEALS:
-            continue
         mt = matched[cid]
+        few_deals_new = False
+        if len(deals_24m) < LEADER_MIN_YEAR_DEALS:
+            if len(deals_24m) >= 1 and _is_new_build_within_2y(complexes[cid], mt, as_of_ym):
+                few_deals_new = True
+            else:
+                continue
         avg_area = sum(d["area"] for d in deals_24m) / len(deals_24m)
         prof = resolve_household_profile(mt, deals_avg_area=avg_area, br_entry=br_map.get(cid))
-        if prof.get("flags"):
+        row_flags = list(prof.get("flags") or ())
+        if few_deals_new:
+            row_flags.append("few_deals_new")
+        if row_flags:
             flag_rows.append({
                 "id": cid,
                 "name": mt["kaptName"] or complexes[cid]["name"],
                 "sgg": complexes[cid].get("sgg") or "",
                 "h": prof.get("h"),
                 "source": prof.get("source"),
-                "flags": list(prof["flags"]),
+                "flags": row_flags,
                 "exclude_reason": prof.get("exclude_reason"),
+                "priv_deal_before": prof.get("priv_deal_before"),
                 "mp4": mt.get("mp4"),
                 "privArea": mt.get("privArea"),
                 "kaptMarea": mt.get("kaptMarea"),
                 "avg_area": round(avg_area, 1),
                 "deals_24m": len(deals_24m),
+                "buildYear": complexes[cid].get("buildYear"),
+                "kaptUseYm": mt.get("kaptUseYm") or "",
             })
         if not prof["ok"]:
             excluded_reasons[prof["exclude_reason"] or "기타"] += 1
             continue
-        cap_res = compute_complex_cap(prof, deals_24m, as_of_ym)
+        cap_res = compute_complex_cap(prof, deals_24m, as_of_ym, allow_few_new=few_deals_new)
         if not cap_res or not cap_res.get("ok"):
             excluded_reasons[(cap_res or {}).get("reason") or "시총 계산 불가"] += 1
             continue
@@ -1752,7 +1938,7 @@ def _evaluate_cap_pool(
         src = cap_res["source"]
         cov = cap_res["direct_cov"]
         if src in ("br", "kapt4"):
-            if cov < LEADER_MIN_DIRECT_COVERAGE:
+            if (not few_deals_new) and cov < LEADER_MIN_DIRECT_COVERAGE:
                 excluded_reasons["직접 커버리지 <50%"] += 1
                 continue
         elif strict_cov_for_fallback and cov < LEADER_MIN_DIRECT_COVERAGE:
@@ -1769,7 +1955,8 @@ def _evaluate_cap_pool(
             "direct_cov": cov,
             "cap_source": src,
             "cap_detail": cap_res,
-            "flags": list(prof.get("flags") or ()),
+            "flags": row_flags,
+            "few_deals_new": few_deals_new,
             "deals_24m": len(deals_24m),
             "sgg": complexes[cid].get("sgg") or "",
             "buildYear": complexes[cid].get("buildYear"),
@@ -2226,7 +2413,7 @@ def _build_base_changes(year_entries, year_all_cands, complexes, all_display_map
                 reason = "re_entry"
             else:
                 reason = "rank_up"
-            in_rows.append({
+            in_row = {
                 "id": cid,
                 "display_name": all_display_map[cid][0],
                 "sgg": it["sgg"],
@@ -2235,7 +2422,12 @@ def _build_base_changes(year_entries, year_all_cands, complexes, all_display_map
                 "cap_eok": it["cap_eok"],
                 "qualified": cid in qualified_set,
                 "reason": reason,
-            })
+            }
+            if it.get("few_deals_new"):
+                in_row["few_deals_new"] = True
+            if it.get("cap_source") in ("privArea", "avgarea"):
+                in_row["cap_est"] = True
+            in_rows.append(in_row)
 
         out_rows = []
         for prev_rk, it in enumerate(prev_list, 1):
@@ -2248,7 +2440,7 @@ def _build_base_changes(year_entries, year_all_cands, complexes, all_display_map
             else:
                 reason = "low_trades"
                 next_rk = None
-            out_rows.append({
+            out_row = {
                 "id": cid,
                 "display_name": all_display_map[cid][0],
                 "sgg": it["sgg"],
@@ -2257,7 +2449,12 @@ def _build_base_changes(year_entries, year_all_cands, complexes, all_display_map
                 "cap_eok": it["cap_eok"],
                 "qualified": cid in qualified_set,
                 "reason": reason,
-            })
+            }
+            if it.get("few_deals_new"):
+                out_row["few_deals_new"] = True
+            if it.get("cap_source") in ("privArea", "avgarea"):
+                out_row["cap_est"] = True
+            out_rows.append(out_row)
 
         changes[y_str] = {
             "as_of": f"{y - 1:04d}-12",
@@ -2919,8 +3116,9 @@ def build_from_data(
 
     base_years = {}
     for y_str, y_list in leader["year_entries"].items():
-        base_years[y_str] = [
-            {
+        y_rows = []
+        for rk, item in enumerate(y_list, 1):
+            row = {
                 "id": item["id"],
                 "display_name": all_display_map[item["id"]][0],
                 "sgg": item["sgg"],
@@ -2928,11 +3126,20 @@ def build_from_data(
                 "cap_eok": item["cap_eok"],
                 "qualified": item["id"] in qualified_set,
             }
-            for rk, item in enumerate(y_list, 1)
-        ]
+            if item.get("few_deals_new"):
+                row["few_deals_new"] = True
+            if item.get("cap_source") in ("privArea", "avgarea"):
+                row["cap_est"] = True
+            y_rows.append(row)
+        base_years[y_str] = y_rows
     current_entries = leader["year_entries"].get(leader["end_year"], [])
     base_current = list(base_years.get(leader["end_year"], []))
     current_leader_id_set = {item["id"] for item in current_entries}
+    current_few_new_id_set = {item["id"] for item in current_entries if item.get("few_deals_new")}
+    current_cap_est_id_set = {
+        item["id"] for item in current_entries
+        if item.get("cap_source") in ("privArea", "avgarea")
+    }
 
     start_year = int(start_ym[:4])
     end_year = int(end_ym[:4])
@@ -2981,6 +3188,10 @@ def build_from_data(
             "rank": None,
             "leader55": cid in current_leader_id_set,
         }
+        if cid in current_few_new_id_set:
+            entry["few_deals_new"] = True
+        if cid in current_cap_est_id_set:
+            entry["cap_est"] = True
         if len(mt.get("members") or ()) > 1:
             entry["members"] = list(mt["members"])
         index_complexes.append(entry)
@@ -3189,8 +3400,8 @@ def build_from_data(
             "area_range_m2": [AREA_MIN, AREA_MAX],
             "area_rule": "80.0 <= excluUseAr < 86.0 (타 평형 환산 금지)",
             "leader_rule": (
-                "Y-1년 12월 말 기준 서울 전 평형 시가총액(평형별 세대수×실거래가 합) 상위 55곳 → Y년 1~4분기 고정 "
-                "(2016년은 as_of 2015-12 가용 12개월 창)"
+                "Y-1년 12월 말 기준 서울 전 평형 시가총액(면적대별 세대수×실거래가 합) 상위 55곳 → Y년 1~4분기 고정 "
+                "(2016년은 as_of 2015-12 가용 12개월 창). 면적대 자료가 없는 일부 단지는 전체 전용면적×㎡당 가격으로 추정했습니다."
             ),
             "filters": [
                 "계약 해제 제외 (cdealType=='O' 또는 cdealDay 존재)",
@@ -3198,6 +3409,7 @@ def build_from_data(
                 "직거래 제외 (dealingGbn=='직거래', 빈칸 통과)",
                 "공공기관 매도·매수 제외 (빈칸 통과)",
                 "법인 일괄거래 제외 (같은 날·같은 단지 법인 3건↑)",
+                "거래유형 빈칸 구간(2021-11 이전) 같은 단지·면적대·연도 중위 ㎡당 가격 ±40% 초과 제외",
             ],
             "now_rule": "최근 6개월 중위(3건↑) → 미달 시 12개월 중위(5건↑) → 미달 시 null('few')",
             "range_rule": "유효 분기(양쪽 거래≥2건) ≥16분기 및 관측 ≥5년 (동점은 최근 분기)",
@@ -3461,12 +3673,45 @@ def format_report_md(index_doc, series_doc, diag, index_size, series_size):
         f"| 3) 직거래 제외 (빈칸 통과) | -{fs['direct_deal']:,} |",
         f"| 4) 공공기관 매도·매수 제외 (빈칸 통과) | -{fs['public_entity']:,} |",
         f"| 5) 같은 날·같은 단지 법인 3건↑ 일괄 제외 | -{fs['corp_bulk']:,} |",
+        f"| 6) 거래유형 빈칸 구간(2021-11 이전) ±40% 초과 이상치 제외 | -{fs.get('blank_outlier_40pct', 0):,} |",
         f"| 필수값 누락/비정상 제외 | -{fs['invalid']:,} |",
         f"| **유효 거래 (전 평형)** | **{fs['kept_all']:,}** |",
         f"| **유효 거래 (국평 80~86㎡)** | **{fs['kept_gukpyeong']:,}** |",
         "",
         f"> 참고 진단(미제외): 단지×연도 5건↑ 중 중위값 대비 ±40% 벗어난 국평 거래 {diag['extreme_outliers_40pct']['all']:,}건 "
         f"(이 중 거래유형 빈칸 구간 {diag['extreme_outliers_40pct']['blank_dealing']:,}건).",
+    ]
+    out_by_y = fs.get("blank_outlier_by_year") or {}
+    out_cxs = fs.get("blank_outlier_complexes") or []
+    lines.extend([
+        "",
+        f"### 1-1. 거래유형 빈칸 구간(2021-11 이전) ±40% 초과 이상치 제외 내역 (총 {fs.get('blank_outlier_40pct', 0):,}건 · {len(out_cxs):,}단지)",
+        "",
+    ])
+    if out_by_y:
+        lines.extend([
+            "| 연도 | 제외 건수 |",
+            "|---|---:|",
+        ])
+        for yk in sorted(out_by_y):
+            lines.append(f"| {yk} | {out_by_y[yk]:,} |")
+        lines.append("")
+    if out_cxs:
+        lines.extend([
+            f"#### 영향 받은 단지 목록 (상위 {min(80, len(out_cxs))}곳 / 전체 {len(out_cxs)}곳, 제외 건수순)",
+            "",
+            "| aptSeq | 단지명 | 구 | 제외 건수 | 연도 |",
+            "|---|---|---|---:|---|",
+        ])
+        for oc in out_cxs[:80]:
+            yrs_s = ", ".join(str(y) for y in (oc.get("years") or ()))
+            lines.append(
+                f"| {_md_escape(oc['id'])} | {_md_escape(oc['name'])} | {_md_escape(oc['sgg'])} | "
+                f"{oc['count']:,} | {yrs_s} |"
+            )
+    else:
+        lines.append("- 제외 건수 없음 (0건)")
+    lines.extend([
         "",
         "## 2. K-apt 매칭률",
         "",
@@ -3480,7 +3725,7 @@ def format_report_md(index_doc, series_doc, diag, index_size, series_size):
         "",
         "| 매칭 단계 | 후보 aptSeq 수 | 비중 |",
         "|---|---:|---:|",
-    ]
+    ])
     for label, cnt in (
         ("1단 (지번, 1:1)", md[1]),
         ("2단 (도로명, 1:1)", md[2]),
@@ -3972,17 +4217,105 @@ def format_report_md(index_doc, series_doc, diag, index_size, series_size):
     # 오염 플래그 표
     flg_supply = [r for r in end_flags if "kapt4_supply_suspect" in r["flags"]]
     flg_marea = [r for r in end_flags if "privArea_marea_copy_suspect" in r["flags"]]
+    flg_inv = [r for r in end_flags if "privArea_marea_inverted" in r["flags"]]
+    flg_relaxed = [r for r in end_flags if "priv_deal_relaxed" in r["flags"]]
+    flg_few_new = [r for r in end_flags if "few_deals_new" in r["flags"]]
     flg_rental = [r for r in end_flags if "rental_excluded" in r["flags"]]
     flg_hocnt = [r for r in end_flags if "kaptdaCnt0_hoCnt" in r["flags"]]
     lines.extend([
         "",
         f"- 오염·구제 플래그 요약({end_y}년 후보 풀): 공급면적 4구간 의심 **{len(flg_supply)}곳** · "
-        f"관리비부과면적 복사 의심 **{len(flg_marea)}곳** · 임대 단독 제외 **{len(flg_rental)}곳** · "
-        f"`kaptdaCnt=0→hoCnt` 구제 **{len(flg_hocnt)}곳**",
+        f"관리비부과면적 복사 의심 **{len(flg_marea)}곳** · privArea>kaptMarea 역전 **{len(flg_inv)}곳** · "
+        f"privArea 실거래괴리 완화 통과 **{len(flg_relaxed)}곳** · 신축 2년 이내 1~2건 예외 **{len(flg_few_new)}곳** · "
+        f"임대 단독 제외 **{len(flg_rental)}곳** · `kaptdaCnt=0→hoCnt` 구제 **{len(flg_hocnt)}곳**",
         "",
     ])
+    if flg_relaxed:
+        rel_sorted = sorted(flg_relaxed, key=lambda r: (-(r["h"] or 0), r["id"]))
+        lines.extend([
+            f"#### A1 가드 완화(privArea < kaptMarea) 신규 통과 단지 전체 ({len(rel_sorted)}곳 · {end_y}년 적용)",
+            "",
+            "| id | 이름 | 구 | 세대수 | 전 출처 | 후 출처 | privArea/h | 실거래평균㎡ | privArea | kaptMarea |",
+            "|---|---|---|---:|---|---|---:|---:|---:|---:|",
+        ])
+        for r in rel_sorted:
+            pph = (r["privArea"] / r["h"]) if (r.get("privArea") and r.get("h")) else 0.0
+            pa_s = f"{r['privArea']:,.0f}" if r.get("privArea") else "-"
+            ma_s = f"{r['kaptMarea']:,.0f}" if r.get("kaptMarea") else "-"
+            lines.append(
+                f"| {r['id']} | {_md_escape(r['name'])} | {_md_escape(r['sgg'])} | {r['h'] or 0:,} | "
+                f"{_md_escape(r.get('priv_deal_before') or '제외(실거래괴리)')} | {r['source'] or '제외'} | "
+                f"{pph:.1f} | {r['avg_area']:.1f} | {pa_s} | {ma_s} |"
+            )
+        lines.append("")
+    if flg_inv:
+        inv_sorted = sorted(flg_inv, key=lambda r: (-(r["h"] or 0), r["id"]))
+        lines.extend([
+            f"#### A11 privArea > kaptMarea 역전 오류 → avgarea 폴백 단지 전체 ({len(inv_sorted)}곳 · {end_y}년 적용)",
+            "",
+            "| id | 이름 | 구 | 세대수 | 최종 출처 | privArea | kaptMarea | 실거래평균㎡ |",
+            "|---|---|---|---:|---|---:|---:|---:|",
+        ])
+        for r in inv_sorted:
+            pa_s = f"{r['privArea']:,.0f}" if r.get("privArea") else "-"
+            ma_s = f"{r['kaptMarea']:,.0f}" if r.get("kaptMarea") else "-"
+            lines.append(
+                f"| {r['id']} | {_md_escape(r['name'])} | {_md_escape(r['sgg'])} | {r['h'] or 0:,} | "
+                f"{r['source'] or '제외'} | {pa_s} | {ma_s} | {r['avg_area']:.1f} |"
+            )
+        lines.append("")
+    all_few_new_rows = []
+    for yk in sorted(leader.get("year_all_cands") or ()):
+        ycands = leader["year_all_cands"][yk]
+        for rk_i, it in enumerate(ycands, 1):
+            if it.get("few_deals_new"):
+                cid = it["id"]
+                dname = all_display_map[cid][0] if cid in all_display_map else (
+                    matched_meta[cid]["kaptName"] if cid in matched_meta else complexes_meta[cid]["name"]
+                )
+                all_few_new_rows.append({
+                    "year": yk,
+                    "rank": rk_i,
+                    "in_top55": rk_i <= LEADER_SIZE,
+                    "id": cid,
+                    "name": dname,
+                    "sgg": it["sgg"],
+                    "h": it["h"],
+                    "buildYear": it.get("buildYear"),
+                    "deals_24m": it["deals_24m"],
+                    "cap_source": it["cap_source"],
+                    "cap_eok": it["cap_eok"],
+                })
+    if all_few_new_rows:
+        top55_fn = [r for r in all_few_new_rows if r["in_top55"]]
+        lines.extend([
+            f"#### Q1 준공 2년 이내 신축 예외(1~2건) 진입 단지 (전체 연도 {len(all_few_new_rows)}건 · 55위권 {len(top55_fn)}건)",
+            "",
+            "| 적용 연도 | 순위 | 55위권 | id | 이름 | 구 | 세대수 | 준공 | 24m건수 | 출처 | 시총(억) |",
+            "|---|---:|---|---|---|---|---:|---:|---:|---|---:|",
+        ])
+        for r in all_few_new_rows:
+            lines.append(
+                f"| {r['year']} | #{r['rank']} | {'O' if r['in_top55'] else ''} | {r['id']} | "
+                f"{_md_escape(r['name'])} | {_md_escape(r['sgg'])} | {r['h'] or 0:,} | "
+                f"{r['buildYear'] or '-'} | {r['deals_24m']} | {r['cap_source']} | {r['cap_eok']:,} |"
+            )
+        lines.append("")
     flagged_important = sorted(
-        [r for r in end_flags if any(f in r["flags"] for f in ("kapt4_supply_suspect", "privArea_marea_copy_suspect", "kaptdaCnt0_hoCnt"))],
+        [
+            r for r in end_flags
+            if any(
+                f in r["flags"]
+                for f in (
+                    "kapt4_supply_suspect",
+                    "privArea_marea_copy_suspect",
+                    "privArea_marea_inverted",
+                    "priv_deal_relaxed",
+                    "few_deals_new",
+                    "kaptdaCnt0_hoCnt",
+                )
+            )
+        ],
         key=lambda r: (-(r["h"] or 0), -r["deals_24m"], r["id"]),
     )
     if flagged_important:
@@ -5045,6 +5378,108 @@ def selftest():
        and "M_B" not in mt_man
        and mt_man.get("M_ONE") and mt_man["M_ONE"]["kapt"] == "K_ONE" and mt_man["M_ONE"]["m"] == 5,
        str({k: (v["kapt"], v["h"], v["members"]) for k, v in mt_man.items()}))
+
+    print("\n[15. F2 교차 검증 회귀 (A1 퍼스티어 · A11 역전폴백 · A6 차수충돌 · Q1 신축예외 · Q4 이상치)]")
+    # 15-1) A1: privArea/h 정상(85.2㎡) & privArea < kaptMarea → 실거래 평균(42.9㎡)과 1.5배↑ 달라도 privArea 통과
+    p_firstier = resolve_household_profile({
+        "codeSaleNm": "혼합", "h": 6702, "h_source": "hoCnt",
+        "mp4": (0, 0, 0, 0), "privArea": 570729.0, "kaptMarea": 748764.0,
+    }, deals_avg_area=42.9)
+    ck("A1 디에이치퍼스티어 패턴: privArea < kaptMarea 정상 관계 → privArea 폴백 통과",
+       p_firstier["ok"] and p_firstier["source"] == "privArea"
+       and "priv_deal_relaxed" in p_firstier["flags"]
+       and p_firstier.get("priv_deal_before") == "제외(실거래괴리)",
+       f"ok={p_firstier['ok']} src={p_firstier['source']} flags={p_firstier['flags']}")
+
+    # kaptMarea 없으면 실거래 괴리 가드 유지 (오염 방어)
+    p_nomarea = resolve_household_profile({
+        "codeSaleNm": "분양", "h": 1000, "h_source": "kaptdaCnt",
+        "mp4": (0, 0, 0, 0), "privArea": 85000.0, "kaptMarea": 0.0,
+    }, deals_avg_area=40.0)
+    ck("A1 안전장치: kaptMarea=0 이면 실거래 1.5배↑ 괴리 시 여전히 제외",
+       (not p_nomarea["ok"]) and "괴리" in (p_nomarea.get("exclude_reason") or ""))
+
+    # 15-2) A11: privArea > kaptMarea * 1.02 역전 오류 → 4순위 avgarea 폴백
+    p_inv = resolve_household_profile({
+        "codeSaleNm": "분양", "h": 843, "h_source": "hoCnt",
+        "mp4": (0, 0, 0, 0), "privArea": 157718.0, "kaptMarea": 104374.0,
+    }, deals_avg_area=97.6)
+    ck("A11 privArea > kaptMarea*1.02 역전 → avgarea 폴백 + 플래그",
+       p_inv["ok"] and p_inv["source"] == "avgarea" and "privArea_marea_inverted" in p_inv["flags"],
+       f"ok={p_inv['ok']} src={p_inv['source']} flags={p_inv['flags']}")
+
+    # 15-3) A6: 3b 차수·단지 충돌 방어 (둘 다 숫자 있고 다르면 안 붙음, 한쪽만 있으면 기존대로)
+    ck("A6 차수 충돌: 1차↔2차 / 2차↔12차 / 1단지↔2단지 불일치 차단",
+       (not _norm_mutually_contains("개포래미안1차", "개포래미안2차"))
+       and (not _norm_mutually_contains("강남래미안2차", "강남래미안12차"))
+       and (not _norm_mutually_contains("신반포자이1단지", "신반포자이2단지"))
+       and (not _norm_mutually_contains("서초현대1차", "서초현대2단지"))
+       and _norm_mutually_contains("목동센트럴아이파크위브1단지", "목동센트럴아이파크위브")
+       and not _has_phase_danji_conflict("대치선경2차", "대치선경1,2차"))   # 1,2차 ⊃ 2차 = 충돌 아님 (이름 포함은 쉼표 때문에 안 됨 — 지번 단계에서 붙음)
+    ck("A6 2차: 한쪽에만 N차 + 본번 다름 → 안 붙음, 본번 같으면 붙음",
+       _one_side_phase_lot_mismatch("한일유앤아이2차", "남현동한일유앤아이", (False, 1077, 1), (False, 1136, 0))
+       and _one_side_phase_lot_mismatch("신부파스카", "신부파스카5차", (False, 313, 7), (False, 563, 0))
+       and not _one_side_phase_lot_mismatch("고척LIG리가2차", "고척LIG리가", (False, 340, 1), (False, 340, 0))
+       and not _one_side_phase_lot_mismatch("양천벽산블루밍2단지", "양천벽산블루밍", (False, 1027, 0), (False, 1026, 0)))
+
+    # 15-4) Q1: 준공 2년 이내 신축 1~2건 예외(few_deals_new: true) + 미래 거래 차단
+    q1_raw = []
+    q1_basis = {}
+    q1_basis["K_NEW1"] = {
+        "kaptCode": "K_NEW1", "kaptName": "올림픽신축1건", "bjdCode": "1174010600",
+        "kaptAddr": "서울특별시 강동구 둔촌동 170 올림픽신축1건", "doroJuso": "", "codeSaleNm": "분양",
+        "kaptdaCnt": 0.0, "hoCnt": 12032,
+        "kaptMparea60": 0.0, "kaptMparea85": 0.0, "kaptMparea135": 0.0, "kaptMparea136": 0.0,
+        "privArea": "960000.0", "kaptMarea": 1250000.0, "kaptUsedate": "20241127",
+    }
+    q1_raw.append(make_trade(
+        aptNm="올림픽신축1건", aptSeq="11740-9001", sggCd="11740", umdCd="10600", umdNm="둔촌동",
+        bonbun="0170", bubun="0000", jibun="170", buildYear="2024",
+        dealAmount="250,000", excluUseAr="84.95", dealYear="2025", dealMonth="11", dealDay="10",
+    ))
+    q1_basis["K_OLD1"] = {
+        "kaptCode": "K_OLD1", "kaptName": "구축1건제외", "bjdCode": "1174010600",
+        "kaptAddr": "서울특별시 강동구 둔촌동 171 구축1건제외", "doroJuso": "", "codeSaleNm": "분양",
+        "kaptdaCnt": 5000.0, "hoCnt": 5000,
+        "kaptMparea60": 0.0, "kaptMparea85": 5000.0, "kaptMparea135": 0.0, "kaptMparea136": 0.0,
+        "privArea": "420000.0", "kaptMarea": 550000.0, "kaptUsedate": "20230228",
+    }
+    q1_raw.append(make_trade(
+        aptNm="구축1건제외", aptSeq="11740-9002", sggCd="11740", umdCd="10600", umdNm="둔촌동",
+        bonbun="0171", bubun="0000", jibun="171", buildYear="2023",
+        dealAmount="250,000", excluUseAr="84.95", dealYear="2025", dealMonth="11", dealDay="10",
+    ))
+    idx_q1, _, _ = build_from_data(q1_raw, q1_basis, "202501", "202609", min_deals_24m=6)
+    cur_q1 = idx_q1["base"]["current"]
+    ck("Q1 준공 2년 이내 1건 신축 예외 진입 + few_deals_new: true + cap_est: true (2년 초과 제외)",
+       len(cur_q1) == 1
+       and cur_q1[0]["id"] == "11740-9001"
+       and cur_q1[0].get("few_deals_new") is True
+       and cur_q1[0].get("cap_est") is True,
+       str(cur_q1))
+
+    # 15-5) Q4: 거래유형 빈칸 구간(2021-11 이전) 중위 ㎡당가 ±40% 초과 제외, 2021-11 이후 미제외
+    q4_raw = [
+        # 2020년 빈칸 5건: 100k, 100k, 100k, 50k(-50% 제외), 150k(+50% 제외)
+        make_trade(aptSeq="11680-8001", dealYear="2020", dealMonth="5", dealDay="1", dealingGbn="", dealAmount="100,000", excluUseAr="84.00"),
+        make_trade(aptSeq="11680-8001", dealYear="2020", dealMonth="6", dealDay="1", dealingGbn="", dealAmount="100,000", excluUseAr="84.00"),
+        make_trade(aptSeq="11680-8001", dealYear="2020", dealMonth="7", dealDay="1", dealingGbn="", dealAmount="100,000", excluUseAr="84.00"),
+        make_trade(aptSeq="11680-8001", dealYear="2020", dealMonth="8", dealDay="1", dealingGbn="", dealAmount="50,000", excluUseAr="84.00"),
+        make_trade(aptSeq="11680-8001", dealYear="2020", dealMonth="9", dealDay="1", dealingGbn="", dealAmount="150,000", excluUseAr="84.00"),
+        # 2020년 정확히 ±40% 경계(60k, 140k)는 통과
+        make_trade(aptSeq="11680-8001", dealYear="2020", dealMonth="10", dealDay="1", dealingGbn="", dealAmount="60,000", excluUseAr="84.00"),
+        make_trade(aptSeq="11680-8001", dealYear="2020", dealMonth="11", dealDay="1", dealingGbn="", dealAmount="140,000", excluUseAr="84.00"),
+        # 2022년 중개거래 3건(100k, 100k, 40k) → 2021-11 이후라 제외 안 함
+        make_trade(aptSeq="11680-8001", dealYear="2022", dealMonth="5", dealDay="1", dealingGbn="중개거래", dealAmount="100,000", excluUseAr="84.00"),
+        make_trade(aptSeq="11680-8001", dealYear="2022", dealMonth="6", dealDay="1", dealingGbn="중개거래", dealAmount="100,000", excluUseAr="84.00"),
+        make_trade(aptSeq="11680-8001", dealYear="2022", dealMonth="7", dealDay="1", dealingGbn="중개거래", dealAmount="40,000", excluUseAr="84.00"),
+    ]
+    q4_kept, q4_st = filter_deals(q4_raw)
+    ck("Q4 빈칸(2021-11 이전) ±40% 초과 2건 제외 · ±40% 경계 및 2021-11 이후 통과",
+       q4_st["blank_outlier_40pct"] == 2
+       and q4_st["blank_outlier_by_year"] == {"2020": 2}
+       and len(q4_kept) == 8,
+       f"out={q4_st['blank_outlier_40pct']} by_y={q4_st['blank_outlier_by_year']} kept={len(q4_kept)}")
 
     print(f"\n결과: {ok} 통과 / {bad} 실패")
     return 1 if bad else 0

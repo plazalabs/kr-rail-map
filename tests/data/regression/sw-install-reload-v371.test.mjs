@@ -9,9 +9,10 @@ import { join } from 'node:path';
 const ROOT = process.env.KR_RAIL_ROOT || process.cwd();
 const read = p => readFileSync(join(ROOT, p), 'utf8');
 
-test('[R-371a] sw.js install addAll 이 cache reload 요청을 쓴다', () => {
+test('[R-371a] sw.js install 이 APP_SHELL 을 cache reload 요청으로 받는다', () => {
   const sw = read('sw.js');
-  assert.match(sw, /addAll\(APP_SHELL\.map\(\(u\) => new Request\(u, \{ cache: 'reload' \}\)\)\)/);
+  // v379: addAll 대신 하나씩 받아 redirected 응답을 감싼다(Cloudflare Pretty URLs) — reload 요청은 그대로
+  assert.match(sw, /APP_SHELL\.map\(async \(u\) => \{\s*const req = new Request\(u, \{ cache: 'reload' \}\);\s*const res = await fetch\(req\);/);
   assert.doesNotMatch(sw, /addAll\(APP_SHELL\)/);
 });
 
@@ -37,6 +38,7 @@ test('[R-373] 캐시에 없을 때 부르는 fetch 도 HTTP 캐시 다시 확인
   const sw = read('sw.js');
   assert.doesNotMatch(sw, /return fetch\(request\)\.then/);
   assert.match(sw, /new Request\(url\.href, \{ cache: 'no-cache', credentials: 'same-origin', redirect: 'manual' \}\)/);
-  assert.match(sw, /return fetch\(new Request\(request, \{ cache: 'no-cache' \}\)\)\.then/);
+  // v378: 데이터 분기는 navigate 면 url.href 로, 아니면 request 로 — 둘 다 no-cache (xreview B3)
+  assert.match(sw, /: new Request\(request, \{ cache: 'no-cache' \}\);\s*return fetch\(fresh\)\.then/);
   assert.match(sw, /'\.\/404\.html',\n\];/);
 });

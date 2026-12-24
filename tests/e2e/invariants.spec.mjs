@@ -1,6 +1,6 @@
 // 한국철도맵 화면 불변식 테스트 (Playwright)
 // 실행: npx playwright test            (로컬 서버, playwright.config.mjs 의 webServer)
-//       BASE_URL=https://plazalabs.github.io/kr-rail-map/ npx playwright test   (배포본 검사)
+//       BASE_URL=https://mincut.pages.dev/ npx playwright test   (배포본 검사)
 //
 // 2026-11-16 검수에서 사람이 손으로 확인한 것을 그대로 옮겼다. [E-xx] 는 docs/INVARIANTS.md 번호.
 // 주의: 이 파일은 검수 때 본 DOM(id·버튼 이름)을 기준으로 쓴 초안이다. 아직 한 번도 실행하지 않았다.

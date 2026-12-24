@@ -6,27 +6,27 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://server.arcgisonline.com; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org https://server.arcgisonline.com https://cloud.umami.is https://api-gateway.umami.dev https://gateway.umami.is https://*.supabase.co wss://*.supabase.co; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>몇분컷 — 전국 철도 노선도 · 역 검색 · 길찾기</title>
-<meta name="description" content="수도권 1~9호선과 GTX-A·B·C, 경의중앙선·수인분당선부터 부산·대구·대전·광주 도시철도와 전국 KTX까지 104개 노선 1,279개 역을 한 장의 지도에서. 역 검색, 최단 경로·환승·요금 계산, 45도 개략 노선도까지.">
+<meta name="description" content="수도권 1~9호선과 GTX-A·B·C, 경의중앙선·수인분당선부터 부산·대구·대전·광주 도시철도와 전국 KTX까지 104개 노선 1,310개 역을 한 장의 지도에서. 역 검색, 최단 경로·환승·요금 계산, 45도 개략 노선도까지.">
 <meta name="keywords" content="수도권 전철, 지하철 노선도, 서울 지하철, 전철 노선도, 역 검색, 지하철 길찾기, GTX 노선도, 환승, 요금">
 <meta name="author" content="몇분컷">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#1b64da">
-<link rel="canonical" href="https://plazalabs.github.io/kr-rail-map/">
+<link rel="canonical" href="https://mincut.pages.dev/">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="몇분컷">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:url" content="https://plazalabs.github.io/kr-rail-map/">
+<meta property="og:url" content="https://mincut.pages.dev/">
 <meta property="og:title" content="몇분컷 — 전국 철도 노선도 · 역 검색 · 길찾기">
-<meta property="og:description" content="104개 노선, 1,279개 역을 한 장의 지도에서. 역 검색부터 최단 경로·요금 계산, 45도 개략 노선도까지.">
-<meta property="og:image" content="https://plazalabs.github.io/kr-rail-map/image/og.png">
+<meta property="og:description" content="104개 노선, 1,310개 역을 한 장의 지도에서. 역 검색부터 최단 경로·요금 계산, 45도 개략 노선도까지.">
+<meta property="og:image" content="https://mincut.pages.dev/image/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="몇분컷 — 전국 철도 노선도">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="몇분컷 — 전국 철도 노선도">
-<meta name="twitter:description" content="104개 노선, 1,279개 역. 역 검색 · 길찾기 · 개략 노선도.">
-<meta name="twitter:image" content="https://plazalabs.github.io/kr-rail-map/image/og.png">
+<meta name="twitter:description" content="104개 노선, 1,310개 역. 역 검색 · 길찾기 · 개략 노선도.">
+<meta name="twitter:image" content="https://mincut.pages.dev/image/og.png">
 
 <!-- 배경 지도 서버에 미리 연결해 둔다 (DNS·TLS 를 지도 코드가 뜨는 동안 끝냄) -->
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
@@ -43,12 +43,12 @@
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"WebApplication","name":"몇분컷","url":"https://plazalabs.github.io/kr-rail-map/","applicationCategory":"TravelApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"수도권 전철과 GTX, 전국 KTX·도시철도 노선도에 역 검색, 최단 경로·요금 계산, 45도 개략 노선도를 제공하는 웹 앱.","featureList":["노선별 지도 보기","역 검색","최단 경로·환승·요금 계산","45도 개략 노선도","노선 통계","개통 타임라인"]},
-{"@type":"WebSite","name":"몇분컷","url":"https://plazalabs.github.io/kr-rail-map/","inLanguage":"ko"}
+{"@type":"WebApplication","name":"몇분컷","url":"https://mincut.pages.dev/","applicationCategory":"TravelApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"수도권 전철과 GTX, 전국 KTX·도시철도 노선도에 역 검색, 최단 경로·요금 계산, 45도 개략 노선도를 제공하는 웹 앱.","featureList":["노선별 지도 보기","역 검색","최단 경로·환승·요금 계산","45도 개략 노선도","노선 통계","개통 타임라인"]},
+{"@type":"WebSite","name":"몇분컷","url":"https://mincut.pages.dev/","inLanguage":"ko"}
 ]}
 </script>
 <!-- 방문 통계: Umami(쿠키 없음, 실제 사이트에서만 셈 — data-domains). 자료 페이지 '방문 통계' 참고 -->
-<script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="plazalabs.github.io" data-exclude-hash="true" data-exclude-search="true"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="mincut.pages.dev" data-exclude-hash="true" data-exclude-search="true"></script>
 </head>
 <body data-theme="light">
 <a class="skip-link" href="#map">지도로 바로 가기</a>
@@ -136,6 +136,7 @@
 
     <div id="toolbar" role="toolbar" aria-label="지도 도구">
       <a class="tb-gtx" href="gtx.html?ref=entry-map" title="우리 역 몇분 — 역별 개통 전후 걸리는 시간" aria-label="우리 역 몇분 — 역별 개통 전후 걸리는 시간"><i data-ic="clock"></i><span>우리 역 몇분</span><i data-ic="arrow"></i></a>
+      <a class="tb-gtx tb-home" href="home.html?ref=entry-map" title="우리 집에서 몇 분 — 정문에서 직장 역까지 걸리는 시간 지도" aria-label="우리 집에서 몇 분 — 정문에서 직장 역까지 걸리는 시간 지도"><i data-ic="home"></i><span>우리 집에서 몇 분</span></a>
       <button id="rocket-btn" class="tb-rocket j7-off" data-rocket-open aria-pressed="false" title="GTX 개통하면 우리 역은 몇 등이 될까 — 지도 안 개통 효과 순위"><i data-ic="trend"></i> GTX 개통 효과</button>
       <div class="tb-dropdown" id="map-dropdown">
         <button id="map-menu-btn" class="tb-dropbtn" aria-haspopup="true" aria-expanded="false" aria-controls="tb-dropmenu-map">지도</button>
@@ -155,7 +156,7 @@
       <button id="locate-btn" class="tb-icon" title="내 위치" aria-label="내 위치로 이동"><i data-ic="locate"></i></button>
       <div class="tb-dropdown">
         <button class="tb-dropbtn" aria-expanded="false" aria-controls="tb-dropmenu-1">도구</button>
-        <div class="tb-dropmenu" role="group" aria-label="도구 모음">
+        <div id="tb-dropmenu-1" class="tb-dropmenu" role="group" aria-label="도구 모음">
           <button id="draw-btn">나만의 노선 그리기<small class="tb-desc">지도에 노선을 그려 저장·공유</small></button>
           <button id="measure-btn">거리·면적 측정<small class="tb-desc">두 점 거리·땅 넓이 재기</small></button>
           <button id="radius-btn">반경 측정<small class="tb-desc">한 점에서 몇 km 안인지 원으로</small></button>
@@ -164,7 +165,7 @@
       </div>
       <div class="tb-dropdown">
         <button class="tb-dropbtn" aria-haspopup="true" aria-expanded="false">분석</button>
-        <div class="tb-dropmenu" role="group" aria-label="도구 모음">
+        <div class="tb-dropmenu" role="menu" aria-label="분석 메뉴">
           <button id="compare-btn" role="menuitem">노선 비교<small class="tb-desc">두 노선 길이·역 수</small></button>
           <button id="stats-btn" role="menuitem">철도망 통계<small class="tb-desc">노선·역·연장 합계</small></button>
           <button id="timeline-btn" role="menuitem">개통 타임라인<small class="tb-desc">언제 무엇이 개통하나</small></button>
@@ -178,7 +179,7 @@
       </div>
       <div class="tb-dropdown">
         <button class="tb-dropbtn" aria-haspopup="true" aria-expanded="false">저장</button>
-        <div class="tb-dropmenu" role="group" aria-label="도구 모음">
+        <div class="tb-dropmenu" role="menu" aria-label="저장 메뉴">
           <button id="diagram-save-btn" role="menuitem">노선도 PNG</button>
           <button id="save-btn" role="menuitem">지도 PNG</button>
           <button id="share-btn" role="menuitem">링크 복사</button>

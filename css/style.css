@@ -689,6 +689,9 @@ body[data-theme="hospital"] .layer-opt .sa-approx { color: #526c6b; }
 .st-popup .st-name { font-weight: 700; font-size: var(--fs-md); margin-bottom: 5px; letter-spacing: -.02em; }
 .st-popup .st-en { font-weight: 400; font-size: var(--fs-xs); color: var(--muted); }
 .st-popup .st-lines { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 9px; }
+.st-popup .st-cm { font-size: var(--fs-sm); margin: -3px 0 9px; color: var(--text, #222); }
+.st-popup .st-cm b { color: #1a73e8; }
+.st-popup .st-est { font-size: var(--fs-xs); margin: -4px 0 9px; color: var(--muted, #5b6470); }
 .st-line {
   display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs);
   background: var(--surface); border-radius: 5px; padding: 2px 6px;
@@ -1136,7 +1139,7 @@ body[data-theme="win95"] { --warn-text: #5c3600; }
 #guide-card .gd-item small { display: block; color: var(--text-2, var(--muted)); font-size: var(--fs-xs); }
 #guide-card .gd-ic { font-size: var(--fs-lg); width: 22px; text-align: center; }
 @media (max-width: 768px) {
-  #guide-card { left: 8px; right: 62px; width: auto; bottom: calc(66px + env(safe-area-inset-bottom)); }
+  #guide-card { left: 8px; right: 66px; width: auto; bottom: calc(66px + env(safe-area-inset-bottom)); }
   /* J8 (2026-11-14): 휴대폰에서 지도를 36% 가리던 것 → 한 줄 4칸(아이콘 + 이름). 설명은 버튼 title 에 */
   #guide-card { padding: 8px 10px; }
   #guide-card .gd-head { margin-bottom: 4px; }
@@ -1649,6 +1652,7 @@ body.map-ready #map-skeleton .sk { animation: none; }
 #toolbar > .tb-gtx:focus-visible, #m-gtx:focus-visible { outline: none; box-shadow: var(--ring); }
 @media (max-width: 980px) {
   #toolbar > .tb-gtx { display: none; }
+  #toolbar > .tb-home { display: inline-flex; min-height: 44px; }   /* 휴대폰: 더보기 시트 맨 위 */
   #m-search { right: 142px; }
   #m-gtx {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -1674,7 +1678,7 @@ body.map-ready #map-skeleton .sk { animation: none; }
   #line-list summary { min-height: 36px; display: flex; align-items: center; }
   .line-item { min-height: 36px; }
   .maplibregl-ctrl-group button { width: 36px; height: 36px; }
-  .maplibregl-ctrl-attrib-button { width: 32px; height: 32px; }
+  .maplibregl-ctrl-attrib-button { width: 32px; height: 32px; background-repeat: no-repeat; background-position: center; }
 }
 
 /* 휴대폰: 길찾기 시트와 역 정보 시트가 겹쳐 지도가 하나도 안 보이던 것 (빠른 피드백 7번, 2026-11-13)
@@ -1708,6 +1712,9 @@ body.map-ready #map-skeleton .sk { animation: none; }
   body:not(.sidebar-hidden) .maplibregl-ctrl-bottom-left,
   body:not(.sidebar-hidden) .maplibregl-ctrl-top-left { left: 344px; }
   body:not(.sidebar-hidden) #toolbar { max-width: calc(100% - 370px); }
+  /* v378 [B11]: 사이드바(map-wrap 기준 ~344px)와 오른쪽 개통효과·게시판 패널(right 412px) 둘 다 피한다 (1024·1280px 겹침 방지) */
+  body.rk-open:not(.sidebar-hidden) #toolbar { right: 412px; max-width: calc(100% - 768px); }
+  body.rk-open #toolbar > .tb-gtx { padding: 0 9px; gap: 4px; min-height: 34px; }
   body:not(.sidebar-hidden) #status,
   body:not(.sidebar-hidden) .route-legend { left: 344px; }
   /* 안내 카드는 세로 가운데까지 올라와 접기 손잡이(344~366px)에 제목 왼쪽이 가렸음 → 손잡이 오른쪽으로 (로컬 검사 v343 작은 것 3) */
@@ -1728,6 +1735,8 @@ body.map-ready #map-skeleton .sk { animation: none; }
   }
   body.sidebar-hidden #sidebar-toggle::after { transform: translateX(-2px) rotate(-135deg); }
 }
+/* 오른쪽 창까지 열린 좁은 PC 창: 도구 줄이 세 줄이 되지 않게 '우리 집에서 몇 분'은 접는다 (우리 역 몇분 화면에도 입구가 있다) */
+@media (min-width: 981px) and (max-width: 1360px) { body.rk-open #toolbar > .tb-home { display: none; } }
 
 /* 자료 일부 실패 알림 (H4, 2026-11-14) */
 #data-alert {
@@ -2007,4 +2016,33 @@ body.drawer-open #update-toast { visibility: hidden; }
     min-height: 44px;
     margin: -10px -10px -10px auto;
   }
+}
+
+/* ---------- 폰 누르는 자리 44px (로컬 v381 14번, 2026-12-24) ----------
+   손가락 권장 크기. 자리가 있는 것은 단추를 44로 키우고, 줄 안에 낀 작은 것은 모양은 그대로 두고 ::after 로 눌리는 자리만 넓힌다.
+   옆 단추와 겹치지 않게: 붙어 있는 것(확대·축소, 연도)은 ::after 를 쓰지 않고 진짜 크기를 키운다. */
+@media (max-width: 980px) {
+  #sidebar-toggle { width: 44px; height: 44px; }
+  .maplibregl-ctrl-group button { width: 44px; height: 44px; }
+  .maplibregl-ctrl-attrib-button::after { content: ""; position: absolute; inset: -6px; }
+  .status-legend .sl-toggle { min-height: 44px; }
+  /* 더보기 시트 */
+  body.tb-more-open #toolbar button, body.tb-more-open #toolbar .tb-dropbtn { min-width: 44px; min-height: 44px; }
+  /* 길찾기 */
+  #route-panel .rp-close, #draw-panel .rp-close { min-width: 44px; min-height: 44px; margin: -8px -8px -4px 0; }
+  #route-panel .rp-row button { min-width: 44px; min-height: 44px; }
+  #route-panel .ac-wrap input, #route-panel .rc-tab, #route-panel .rp-peek-open { min-height: 44px; }
+  #route-panel .rp-opts .rp-opt { min-height: 44px; }
+  #route-panel .rp-opt select { min-height: 44px; }
+  #route-panel .rp-peek-fold, #route-panel .rc-nf-share { position: relative; }
+  #route-panel .rp-peek-fold::after { content: ""; position: absolute; inset: -9px 0; }
+  #route-panel .rc-nf-share::after { content: ""; position: absolute; inset: -11px 0; }
+  /* 개통효과(축지법) */
+  .rkp-close { width: 44px; height: 44px; margin: -7px -7px -7px 0; }
+  .rkp-play { width: 44px; height: 44px; }
+  .rkp-chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .rkp-chips button, .rkp-seg button, .rkp-acts button, .rkp-acts a, .rkp-sort button, .rkp-wait, .rkp-q { min-height: 44px; }
+  /* 역 정보 */
+  body #sd-panel #sd-close { min-width: 44px; min-height: 44px; margin: -3px -6px -3px 0; }
+  body #sd-panel .sd-tab { min-height: 44px; }
 }

@@ -48,7 +48,7 @@ const chip = (x, label, word, fg, bgc, round) => { g.font = '800 30px ' + F; con
 const nx = chip(104, '접근성', E.acc, '#08743c', '#dcf5e6', 35);
 chip(nx, '시세 흐름', E.mk, '#6a2fc0', '#f1eafd', 8);
 g.fillStyle = '#c8d3e6'; g.font = '700 28px ' + F; g.fillText('접근성 순위·시세는 다른 지표 · 집값 예측 아님', 64, 560);
-g.fillStyle = '#7f93b3'; g.font = '500 22px ' + F; g.fillText('plazalabs.github.io/kr-rail-map/gtx.html', 64, 602);
+g.fillStyle = '#7f93b3'; g.font = '500 22px ' + F; g.fillText('mincut.pages.dev/gtx.html', 64, 602);
 window.DONE = document.getElementById('c').toDataURL('image/jpeg', 0.9);
 </script>`;
 

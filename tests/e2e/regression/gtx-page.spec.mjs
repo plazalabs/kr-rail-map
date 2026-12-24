@@ -135,9 +135,13 @@ test('[R-84] gtx.html 제목·og·twitter 에 GTX 없음, 몇분컷 있음 · �
   for (const t of tags) { expect(t).not.toContain('GTX'); }
   expect(tags[0]).toContain('몇분컷');
   expect(tags[1]).toContain('몇분컷');
-  expect((/<h1>([^<]*)<\/h1>/.exec(html) || [, ''])[1]).not.toContain('GTX');
+  const h1Match = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html);
+  expect(h1Match).not.toBeNull();
+  const h1Text = h1Match[1].replace(/<[^>]+>/g, '').trim();
+  expect(h1Text.length).toBeGreaterThan(0);
+  expect(h1Text).not.toContain('GTX');
   await openSt(page, 'st-7777463060');
   await expect(page).toHaveTitle(/몇분컷/);
   const src = readFileSync(join(ROOT, 'js/gtx-page.js'), 'utf8');
-  expect(src).toContain("'우리 역 몇분 · 몇분컷 · plazalabs.github.io/kr-rail-map/gtx.html'");
+  expect(src).toContain("'우리 역 몇분 · 몇분컷 · mincut.pages.dev/gtx.html'");
 });

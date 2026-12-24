@@ -332,7 +332,7 @@ const RouteCompare = (() => {
       const pu = prev.has(uk) ? prev.get(uk).pk.slice(0, prev.get(uk).pk.indexOf('|')) : null;   // 직전 역 (갈아탈 때 방향)
       for (const e of (RF.adjacency().get(u) || [])) {
         if (openOnly && !e.open) continue;
-        if (!openOnly && e.nowOnly) continue;   // 개통 후엔 새 역에 선다 (route.js NOW_ONLY_SPANS)
+        if (RF.stageBlocked ? RF.stageBlocked(e, !!openOnly, null) : (!openOnly && e.nowOnly)) continue;   // nowOnly·정차 단계 직행 간선 거르기 (route.js 와 같은 규칙, B12)
         let nt, nl;
         const run = RF.runOf(e);   // 갈래 운행은 '노선#갈래' — 본선과 갈아탄다 (성수지선)
         if (e.walk) { nt = t + 1; nl = null; }
@@ -392,7 +392,7 @@ const RouteCompare = (() => {
       if (u === toId) { bestK = uk; break; }
       for (const e of (RF.adjacency().get(u) || [])) {
         if (openOnly && !e.open) continue;
-        if (!openOnly && e.nowOnly) continue;   // 개통 후엔 새 역에 선다 (route.js NOW_ONLY_SPANS)
+        if (RF.stageBlocked ? RF.stageBlocked(e, !!openOnly, null) : (!openOnly && e.nowOnly)) continue;   // nowOnly·정차 단계 직행 간선 거르기 (route.js 와 같은 규칙, B12)
         const nl = e.walk ? null : RF.runOf(e);   // 갈래 운행은 '노선#갈래' (성수지선)
         // metroOnly: 별도 운임(신분당·GTX-A·공항철도)·일반철도·KTX 를 안 타는 '순수 전철' 후보 (pickCheapest 참고)
         if (metroOnly && !e.walk && (SPECIAL[e.lineId] || ['ktx', 'conventional'].includes(RF.categoryOf(e.lineId)))) continue;
@@ -527,7 +527,8 @@ const RouteCompare = (() => {
       const transfer = enrich(findMinTransfer(fromId, toId, true));
       const { time, fare } = pickFareAndBest(time0, transfer, [enrich(findMinFare(fromId, toId, true)), enrich(findMinFare(fromId, toId, true, true)), time0, transfer]);
       const future = enrich(RF.findRoute(fromId, toId, { peakWait: peak }));
-      return { time, transfer, fare, now: time, future, openOnly: true, peakWait: peak, band };
+      const quick = RF.findRoute(fromId, toId, { openOnly: true, peakWait: peak, decisionExtra: 0 });
+      return { time, transfer, fare, now: time, future, quick, openOnly: true, peakWait: peak, band };
     }, band);
   }
 
@@ -549,7 +550,8 @@ const RouteCompare = (() => {
     // '지금' — 미개통 노선을 한 개도 쓰지 않는 가장 빠른 경로.
     // 부동산에서 이게 핵심이다: 개통 전에 그 집에 살면 실제로 몇 분 걸리는가.
     // 목적지가 미개통 노선에만 있는 역이면 null 이 된다 (지금은 갈 수 없다).
-    return { time, transfer, fare, now, peakWait: peak };
+    const quick = RF.findRoute(fromId, toId, { peakWait: peak, decisionExtra: 0 });
+    return { time, transfer, fare, now, quick, peakWait: peak };
   }
 
   // P17: '최소요금' 탭 안에 늘 한 줄 — 최적 길과 견주어 무엇이 다른지, 무슨 요금 기준인지.
@@ -622,6 +624,18 @@ const RouteCompare = (() => {
       if (r && r.minutes < bm) { best = id; bm = r.minutes; }
     }
     return best;
+  }
+
+  // '가장 빠름' 표시가 참말인지 (로컬 v381, 2026-12-24): 갈아타는 부담을 빼고 표시 시간만으로 가장 짧은 길(all.quick)이
+  // 세 탭의 어느 길보다도 빠르면 그 길을, 아니면 null. 이때는 어느 탭에도 '가장 빠름' 을 붙이지 않고 한 줄로 알려 준다.
+  function quickerThanTabs(all) {
+    const q = all && all.quick, t = all && all.time;
+    if (!q || !t) return null;
+    const m = Math.min(...[t, all.transfer, all.fare].filter(Boolean).map(r => r.minutes));
+    return q.minutes < m ? { minutes: q.minutes, transfers: q.transfers, saved: t.minutes - q.minutes } : null;
+  }
+  function quickerText(q) {
+    return q ? `환승 ${q.transfers}회로 더 갈아타면 약 ${q.minutes}분까지 줄어요 (최적보다 ${q.saved}분 빠름)` : '';
   }
 
   // '지금 vs 개통 후' 요약. 화면과 테스트가 같은 판단을 쓰도록 여기 한 곳에 모은다.
@@ -944,8 +958,9 @@ const RouteCompare = (() => {
     ].filter(t => t.r);
 
     // 인사이트: 각 기준의 장점 요약 (insightOf — 시험용으로 따로)
-    const insight = insightOf(all);
-    const fastId = fastestTabId(all);
+    const quicker = quickerThanTabs(all);
+    const insight = [insightOf(all), quickerText(quicker)].filter(Boolean).join('<br>');
+    const fastId = quicker ? null : fastestTabId(all);
 
     let html = include ? nowFutureHtml(cmp) : openOnlyHintHtml(all);
     // 회장님 11-14 A: '지금 → 개통 후' 를 카톡·인스타용 세로 카드로 (station-share.js drawCommute)
@@ -959,7 +974,7 @@ const RouteCompare = (() => {
     html += tabs.map((t, i) => {
       const isBest =
         (t.id === 'now') ? '지금 이용 가능' :
-        (t.id === 'time' && !fastId) ? '가장 빠름' :
+        (t.id === 'time' && !fastId) ? (quicker ? '추천' : '가장 빠름') :
         (t.id === fastId) ? '가장 빠름' :
         (t.id === 'transfer' && all.transfer && (!all.time || all.transfer.transfers < all.time.transfers)) ? '환승 최소' :
         (t.id === 'fare' && all.fare && all.time && all.fare.fare < all.time.fare) ? '요금 최소' :
@@ -972,7 +987,8 @@ const RouteCompare = (() => {
     if (shareBtn) {
       if (window.Icons && Icons.hydrate) try { Icons.hydrate(shareBtn); } catch (e) { /* 아이콘 없어도 동작 */ }
       shareBtn.addEventListener('click', () => {
-        StationShareImage.saveCommute(commuteCardInfo(fromId, toId, cmp)).then(msg => { if (msg && typeof window.setStatus === 'function') window.setStatus(msg); });
+        const ci = commuteCardInfo(fromId, toId, cmp);
+        StationShareImage.saveCommute(ci, { wait: ci.wait }).then(msg => { if (msg && typeof window.setStatus === 'function') window.setStatus(msg); });
       });
     }
     if (!box.dataset.rcStBound) {
@@ -1023,12 +1039,18 @@ const RouteCompare = (() => {
   function commuteCardInfo(fromId, toId, cmp) {
     const st = cmp.status === 'worse' ? 'same' : cmp.status;
     const v = r => r ? { min: r.minutes, tr: r.transfers } : null;
+    const r0 = cmp.future || cmp.now;
+    const hasWin = typeof window !== 'undefined';
+    const wait = (r0 && r0.peakWait != null)
+      ? !!r0.peakWait
+      : !!(hasWin && window.KR_WAIT && window.KR_WAIT.isPeak() && (!RF || !RF.hasHeadways || RF.hasHeadways()));
     return { from: sname(fromId), to: sname(toId), status: st, now: v(cmp.now), aft: st === 'same' ? v(cmp.now) : v(cmp.future),
       lines: st === 'same' ? [] : (cmp.lines || []).map(lineStatusLabel),
       unsure: st !== 'same' && (cmp.lines || []).some(id => ['planned', 'proposed'].includes((lineMetaOf.get(id) || {}).status)),
+      wait,
       // 받은 사람이 같은 길찾기(개통 예정 포함)를 바로 보게 (11-15)
       q: 'from=' + encodeURIComponent(sname(fromId)) + '&from_id=' + encodeURIComponent(fromId) + '&to=' + encodeURIComponent(sname(toId)) + '&to_id=' + encodeURIComponent(toId) + '&unopened=1' +
-        (window.KR_WAIT ? '&wait=' + (KR_WAIT.isPeak() ? '1' : '0') : '') + (window.KR_routeBand ? '&band=' + KR_routeBand() : '') };
+        (hasWin && window.KR_WAIT ? '&wait=' + (window.KR_WAIT.isPeak() ? '1' : '0') : '') + (hasWin && window.KR_routeBand ? '&band=' + window.KR_routeBand() : '') };
   }
   // 'GTX-D (계획 · 2035)' — 카드가 퍼질 때 확정된 노선처럼 읽히지 않게 상태·목표 연도를 붙인다 (노선 글자는 LineStatus.label 하나)
   function lineStatusLabel(id) {
@@ -1062,6 +1084,6 @@ const RouteCompare = (() => {
   // (UI 없이 calcFareOfRoute 만 호출하려면 legs 모양의 객체만 있으면 된다)
   return { init, findAll, findAllOpen, show, hide, calcFare, calcConvFare, calcKtxFare, calcFareOfRoute, calcFareDetail, loadKtxFares, loadSpecialFares, fareBreakdownHtml,
     // '지금 vs 개통 후' 비교 — UI 없이 검증할 수 있도록 노출
-    compareNowFuture, nowFutureHtml, commuteCardInfo, lineStatusLabel, openOnlyHintHtml, insightOf, fareTabNote, fastestTabId, pickCheapest, hasPending,
+    compareNowFuture, nowFutureHtml, commuteCardInfo, lineStatusLabel, openOnlyHintHtml, insightOf, quickerThanTabs, fareTabNote, fastestTabId, pickCheapest, hasPending,
     _debug: { findMinTransfer, findMinFare, buildLegs, markUnopened, enrich, basisHtml } };
 })();

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cloud.umami.is https://api-gateway.umami.dev https://gateway.umami.is; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 집에서 몇 분 | 몇분컷</title>
+<meta name="description" content="우리 집에서 가는 곳까지 걷기와 전철을 더한 시간을 서울·경기 100m 칸 지도로 보여 줍니다. 2031년까지 새 노선이 열리면 어디가 빨라지는지도 봅니다. 추정값입니다.">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="canonical" href="https://mincut.pages.dev/home.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="몇분컷">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://mincut.pages.dev/home.html">
+<meta property="og:title" content="우리 집에서 직장까지 몇 분컷? | 몇분컷">
+<meta property="og:description" content="우리 집에서 가는 곳까지 걷기와 전철을 더한 시간을 서울·경기 100m 칸 지도로 보여 줍니다. 2031년까지 새 노선이 열리면 어디가 빨라지는지도 봅니다. 추정값입니다.">
+<meta property="og:image" content="https://mincut.pages.dev/image/og-gtx.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b64da">
+<link rel="stylesheet" href="vendor/pretendard/pretendard.css">
+<link rel="preload" href="data/walk-cells.bin" as="fetch" crossorigin>
+<style>
+/* 색: 시간 = 파랑 한 가지(가까울수록 진하게), 빨라짐 = 주황·빨강, 역 없음 = 따뜻한 회색.
+ * --s = 칸 색, --t = 같은 시간의 큰 숫자 색(바탕과 4.5:1 넘게 — 40분부터 칸보다 진하다) */
+:root{--bg:#fff;--surface:#f6f7f9;--card:#fff;--text:#16191d;--text2:#4a5158;--muted:#5b6470;--border:#e3e6ea;--line:#cdd3da;--accent:#1b64da;--ok:#b42d16;
+--s1:#0a1f4d;--s2:#123f94;--s3:#1b64da;--s4:#4f87e4;--s5:#82a9ea;--s6:#a9c3ea;--s7:#cddaeb;--off:#dcd9d3;--wait:#eff0f2;--g1:#f0a03c;--g2:#d8381e;
+--t1:#0a1f4d;--t2:#123f94;--t3:#1b64da;--t4:#3a6fcb;--t5:#4670b0;--t6:#55708f;--t7:#5c6d82;--name:#ffffff;--namebg:rgba(10,31,77,.62);--river:#6f8199}
+@media(prefers-color-scheme:dark){:root{--bg:#14171a;--surface:#1c2024;--card:#191d21;--text:#e8eaed;--text2:#b3bac1;--muted:#9aa2aa;--border:#2c3238;--line:#3a414b;--accent:#8ab0ff;--ok:#ff9d86;
+--s1:#f1f6ff;--s2:#bcd4ff;--s3:#82adfa;--s4:#4d80da;--s5:#355fa9;--s6:#294b83;--s7:#233852;--off:#3a3835;--wait:#1e2226;--g1:#f0a03c;--g2:#f0553a;
+--t1:#f1f6ff;--t2:#bcd4ff;--t3:#82adfa;--t4:#7ba4f0;--t5:#86a6dc;--t6:#93a7c4;--t7:#98a6b9;--name:#ffffff;--namebg:rgba(8,14,26,.72);--river:#8b9bb0}}
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15px;line-height:1.5;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;word-break:keep-all}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+header.top{border-bottom:1px solid var(--border)}
+header.top .bar{max-width:1320px;margin:0 auto;padding:2px 20px;display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}
+.logo{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:17px;text-decoration:none;color:var(--text);white-space:nowrap}
+.logo i{display:inline-block;width:4px;height:15px;border-radius:2px;margin-right:7px;vertical-align:-2px;background:linear-gradient(180deg,#0052a4 0 33%,#00a84d 33% 66%,#ef7c1c 66% 100%)}
+header.top nav{margin-left:auto;display:flex;gap:2px;font-size:13px}
+header.top nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 9px;text-decoration:none;color:var(--text2);white-space:nowrap}
+@media(max-width:520px){header.top nav{margin-left:-7px;width:calc(100% + 14px);justify-content:space-between}}
+main{max-width:520px;margin:0 auto}
+.say{position:relative;z-index:3;padding:12px 20px 0}
+h1{margin:0;font-size:20px;font-weight:600;line-height:44px;letter-spacing:-.02em}
+.f{position:relative;display:inline-block;vertical-align:top;height:44px}
+.f input{height:44px;padding:0 20px 0 0;border:0;border-radius:0;background:none;font-weight:600;letter-spacing:-.02em;text-overflow:ellipsis;cursor:pointer;outline-offset:-2px}
+.f input:focus{cursor:text}
+.f::before{content:"";position:absolute;left:0;right:0;bottom:7px;height:1.5px;background:var(--text);pointer-events:none}
+.f::after{content:"";position:absolute;right:3px;top:19px;border:5px solid transparent;border-top:6px solid var(--text);border-bottom:0;pointer-events:none}
+.sug{position:absolute;z-index:5;left:20px;right:20px;margin:0;padding:0;list-style:none;background:var(--card);border:1px solid var(--text);max-height:310px;overflow:hidden auto}
+.sug li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:4px 14px;cursor:pointer}
+.sug li[role=option]:hover,.sug li[aria-selected=true]{background:var(--surface);box-shadow:inset 3px 0 0 var(--accent)}
+.sug li.no{color:var(--text2);cursor:default;font-size:14px}
+.sug li.hd{min-height:32px;padding:4px 14px;font-size:12px;font-weight:600;color:var(--text2);background:var(--surface);cursor:default}
+.sug span{color:var(--muted);font-size:13px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.num{display:flex;align-items:flex-end;gap:14px;min-height:92px;margin-top:4px}
+.num b{font-size:92px;line-height:.92;font-weight:700;letter-spacing:-.055em;font-variant-numeric:tabular-nums;margin-left:-4px;white-space:nowrap}
+.num b i{font-style:normal;font-size:30px;letter-spacing:-.02em;margin-left:5px}
+.num.none{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0}
+.num.none b{font-size:26px;letter-spacing:-.02em;line-height:1.3;margin:0;white-space:normal}
+.how{color:var(--text2);line-height:1.45;padding-bottom:4px}
+.how strong{color:var(--text);font-weight:600}
+.how .up{color:var(--ok);font-weight:600}
+.pick{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;color:var(--text2)}
+.pick span{margin-right:auto}
+.pick button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-weight:600;color:var(--text2);cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--text);border-color:var(--text);color:var(--bg)}
+.map{overflow:hidden;position:relative;margin:8px auto 0;touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100%}
+.map.zoomed{touch-action:none;cursor:grab}
+.map.drag{cursor:grabbing}
+.zoom{position:absolute;z-index:2;left:8px;top:8px;display:flex;flex-direction:column;width:46px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+.zoom button{height:44px;border:0;padding:0;background:none;font-size:22px;line-height:1;cursor:pointer}
+.zoom button+button{border-top:1px solid var(--border)}
+.zoom button:hover{background:var(--surface)}
+.zoom button:disabled{color:var(--line);cursor:default;background:none}
+.zoom button:focus-visible{outline-offset:-3px}
+#zall{font-size:13px;font-weight:600}
+.pt{position:absolute;width:0;height:0;pointer-events:none}
+.pt::before{content:"";position:absolute;background:var(--bg);border:3px solid var(--text);box-shadow:0 0 0 2px var(--bg)}
+#pin::before{left:-7px;top:-7px;width:14px;height:14px;border-radius:50%}
+#on::before{left:-4px;top:-4px;width:8px;height:8px;border-width:2px;border-radius:50%}
+#goal::before{left:-6px;top:-6px;width:12px;height:12px;background:var(--text)}
+.pt span{position:absolute;left:12px;top:-11px;white-space:nowrap;font-size:13px;font-weight:600;line-height:1;padding:4px 5px;background:var(--bg)}
+#on span{font-size:12px;font-weight:500;color:var(--text2);top:-10px;left:8px}
+.pt.flip span{left:auto;right:12px}
+.pt.low span{top:9px;left:-6px}
+.pt.low.flip span{right:-6px}
+.foot{padding:0 20px 28px}
+.rule{position:relative;height:46px;margin-top:12px}
+.rule .bar{position:absolute;inset:8px 0 auto;height:12px;display:flex}
+.rule .bar i{display:block;height:100%}
+.rule em{position:absolute;top:24px;font-style:normal;font-size:12px;color:var(--muted);transform:translateX(-50%);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rule u{position:absolute;top:3px;width:4px;margin-left:-2px;height:22px;background:var(--text);outline:2px solid var(--bg)}
+.key{margin:0;font-size:13px;color:var(--text2)}
+.key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.key span{margin-right:14px;white-space:nowrap}
+.when{margin-top:8px}
+.seg{display:flex;margin-top:10px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1;min-height:46px;border:0;background:var(--card);font-size:16px;font-weight:600;color:var(--text2);cursor:pointer}
+.seg button:focus-visible{outline-offset:-3px}
+.seg button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.when p{margin:0;min-height:45px}
+.when p.key{min-height:20px;margin-top:2px}
+.send{margin-top:14px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-weight:600;font-size:14px;cursor:pointer}
+.send:hover{background:var(--surface)}
+.src{margin:14px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}
+.src a{color:inherit}
+.src.bus{font-size:13px;color:var(--text2)}.src.bus+.src{margin-top:4px}
+@media(max-width:350px){.num b{font-size:72px}}
+@media(min-width:900px){
+main{max-width:1320px;display:grid;grid-template:1fr auto auto 1fr/380px 1fr;column-gap:40px;padding:16px 20px;min-height:calc(100vh - 50px)}
+.say{grid-area:2/1;padding:0}.foot{grid-area:3/1;padding:0}.map{grid-area:1/2/5/3;margin:auto}
+h1{font-size:24px}.f::after{top:20px}.sug{left:0;right:0}
+.num{margin:10px 0 14px;min-height:122px}.num b{font-size:132px}
+.pt span{font-size:14px}#on span{font-size:13px}
+}
+</style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="090a0561-5e07-4582-8c99-095ddf26e6cd" data-domains="mincut.pages.dev" data-exclude-hash="true" data-exclude-search="true"></script>
+</head>
+<body>
+<header class="top"><div class="bar"><a class="logo" href="./"><i></i>몇분컷</a>
+<nav aria-label="다른 화면"><a href="./">지도</a><a href="gtx.html?ref=entry-nav">우리 역 몇분</a><a href="rank.html">축지법 랭킹</a><a href="board.html">게시판</a><a href="data.html">자료</a></nav></div></header>
+<main>
+<section class="say">
+<h1><span class="sr">우리 집에서 몇 분: </span><span class="f"><input id="home" role="combobox" aria-label="우리 집 — 단지·동·역 이름" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="done"></span><span id="gate"> 정문에서</span><br><span class="f"><input id="dest" role="combobox" aria-label="가는 곳 — 역이나 단지 이름" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="done"></span>까지</h1>
+<ul class="sug" id="sug" role="listbox" aria-label="고를 곳" hidden></ul>
+<div class="num" id="num" aria-live="polite"><b id="big">–</b><div class="how" id="how">자료를 받는 중입니다</div></div>
+<div class="seg" id="seg" role="group" aria-label="언제"><button type="button" data-y="now" aria-pressed="true">지금</button><button type="button" data-y="then" aria-pressed="false">2031년</button></div>
+<div class="pick" id="pick" role="group" aria-label="지도를 누르면 바뀌는 곳"><span>지도를 누르면 바뀌는 곳</span><button type="button" data-p="to" aria-pressed="true">가는 곳</button><button type="button" data-p="from" aria-pressed="false">우리 집</button></div>
+</section>
+<div class="map" id="map"><canvas id="c" width="347" height="289" role="img" aria-label="서울 100미터 칸마다 직장 역까지 걸리는 시간 지도"></canvas><div class="pt" id="on" hidden><span></span></div><div class="pt" id="goal" hidden><span></span></div><div class="pt" id="pin" hidden><span></span></div><div class="zoom" role="group" aria-label="지도 크기"><button type="button" id="zin" aria-label="지도 크게">+</button><button type="button" id="zout" aria-label="지도 작게">−</button><button type="button" id="zall" aria-label="경기도까지 보기">경기</button></div></div>
+<section class="foot">
+<div class="rule" id="rule" aria-hidden="true"></div>
+<p class="key" id="means">색 = 우리 집에서 그곳까지 걸리는 시간</p>
+<p class="key"><span><i style="background:var(--off)"></i>걸어서 30분 안에 다니는 역이 없는 곳</span></p>
+<p class="key"><span><i style="background:var(--s3);opacity:.45"></i>옅은 곳 = 건물이 없는 땅(걷는 시간 어림)</span></p>
+<p class="key"><span><i style="background:var(--text);height:2px;vertical-align:middle"></i>굵은 선 = 서울 경계</span></p>
+<div class="when">
+<p id="diff" role="status">2031년을 누르면 새 노선이 열려 빨라지는 동네가 보입니다.</p>
+<p class="key" id="gain" style="visibility:hidden"><span><i style="background:var(--g1)"></i>3분 이상 빨라짐</span><span><i style="background:var(--g2)"></i>10분 이상 빨라짐</span></p></div>
+<button type="button" class="send" id="send">이 화면 보내기</button>
+<p class="src bus">버스는 아직 넣지 않았습니다. 걷기와 전철만 잰 시간입니다.</p>
+<p class="src"><span id="basis">정문에서 잰 걷기에 출근 시간 전철(역에서 열차를 기다리는 시간도 넣음)을 더한 추정값입니다.</span> 2031년은 개통 계획대로 열렸을 때입니다. <a href="data.html">자료와 계산 방법</a><br><span id="gg">동두천·가평·포천은 준비 중입니다.</span><br>© OpenStreetMap contributors, Overture Maps Foundation</p>
+</section>
+</main>
+<script src="js/track.js"></script>
+<script src="js/route.js"></script>
+<script src="js/walk-time.js"></script>
+<script src="js/home-page.js"></script>
+<script src="js/sw-register.js"></script>
+</body>
+</html>

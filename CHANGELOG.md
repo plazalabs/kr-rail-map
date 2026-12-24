@@ -3,6 +3,10 @@
 형식: `YYYY-MM-DD · <불변식 ID 또는 기능> · 무엇을 바꿨는지 · 왜`
 코드 안에 날짜·피드백 번호 주석을 다는 대신 여기에 적는다.
 
+## 2026-12-25
+- 2026-12-25 · v385 · 로컬 검사 83점 지적 6건: 집이 역일 때 「우리 집」 단추를 누르면 분이 사라지던 것(두 방향 표에 역 시간을 다 담음) · 동 이름으로 찾기(경기도 포함)와 안내 · 지금/2031년 단추를 큰 숫자 바로 밑으로 · 「굵은 선 = 서울 경계」 · 목록 가로 막대 · 버스 없음 안내와 「역 없음」이 집인지 가는 곳인지
+- 2026-12-25 · v384 · 새 화면 「우리 집에서 몇 분」(`home.html`·`js/home-page.js`·`js/walk-time.js`, 자료 `data/walk-cells.*`·`walk-apts.json`) — 아파트 정문·지도 칸에서 직장 역까지 걷기+전철, 지금/2031년. `js/route.js` allTimesTo 에 처음 타는 노선별 시간(firstRide) 추가(GTX 승강장은 걷는 시간이 달라서). 입구 = 지도 도구 줄·우리 역 몇분 · 경기도 27개 시·군 칸(`data/walk-gg.*`)은 서울을 먼저 그린 뒤 이어 받음, 역에서도 출발, 색 7단계 · 회장 결정 12-24
+
 ## 2026-12-09
 - 2026-12-09 · v367 · 앱 전체 이름을 「몇분컷」으로 교체하고 gtx.html 칸 이름을 「우리 역 몇분」으로 분리(회장 결정 12-09) · 공개 HTML(`index.html`·`gtx.html`·`data.html`·`rank.html`·`board.html`·`ladder.html`·`404.html`)·`site.webmanifest`·`sw.js`(앱/데이터 캐시 `v367`)·`js/sw-register.js`·공유 그림/파일명(`js/app.js`·`js/market-map.js`·`js/rank-page.js`·`js/station-share.js`·`js/gtx-page.js`)·`js/gtx-link.js`·머리 주석(`js/icons.js`·`js/stats.js`·`css/style.css`)·OG 빌드 스크립트(`data/build_og_rank.js`·`data/build_og_gtx.js`·신규 `data/build_og_main.js`)·`build_pages.py` 반영 및 폰 알약(`#m-gtx` 124px / `#m-search` right 142px) 폭 조정 · 회귀 `tests/data/regression/app-name-v360.test.mjs`
 - 2026-12-09 · v366 · 데이터 캐시 이름을 앱 버전과 같이 올림(data-v357→v366) · 데이터가 Cache First 라 이름이 그대로면 지도 노선 카드가 예전 문구(로컬 v365 실패). rank.json GTX-C 날짜 문구도 다시 만듦

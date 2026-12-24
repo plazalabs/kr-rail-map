@@ -116,6 +116,10 @@ const SAMPLE = [
   ['천안', 36.8100, 127.1470], ['원주', 37.3160, 127.9230], ['목포', 34.7920, 126.3880],
 ];
 let stale = 0, checked = 0;
+// v383 규칙: '전체' 값은 마지막 정차 단계 뒤 연도(2031·2032·2035) 값보다 길 수 없다 — 연도별로 직접 다시 계산해 맞댄다
+const lineFeats = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/lines.geojson'), 'utf8')).features;
+const lateAllows = [2031, 2032, 2035].map(y => new Set(lineFeats.filter(f => f.properties.status !== 'open' && f.properties.open_year != null && +f.properties.open_year <= y).map(f => f.properties.id)
+  .concat(RF.stopStages().filter(s => s.year != null && s.year <= y).map(s => s.by))));
 for (const [name, lat, lng] of SAMPLE) {
   const id = idAt(name, lat, lng);
   if (!id || !access.stations[id]) continue;
@@ -124,6 +128,7 @@ for (const [name, lat, lng] of SAMPLE) {
   // 바닥값 = 개통 후에도 남는 지금 길 (정차 단계를 모두 넣은 지금 노선) — build_access.js 와 같은 규칙 (11-15)
   const stages = new Set(RF.stageIds ? RF.stageIds() : []);
   const baseMap = stages.size ? RF.allTimesFrom(id, { openOnly: true, allow: stages, noWait: false }) : nowMap;
+  const lateMaps = lateAllows.map(allow => RF.allTimesFrom(id, { openOnly: true, allow, noWait: false }));
   access.destinations.forEach((d, i) => {
     // 업무지구 묶음(member_ids) 안 가장 빠른 값, 개통 후는 지금보다 길지 않게 — build_access.js 와 같은 규칙
     const best = m => { let v = null; for (const x of (d.member_ids || [d.station_id])) { const t = m.get(x); if (t != null && (v == null || t < v)) v = t; } return v; };
@@ -131,7 +136,8 @@ for (const [name, lat, lng] of SAMPLE) {
     const wantAft0 = best(aftMap);
     const f0 = best(baseMap), cap = wantNow == null ? null : wantNow + 2 * stages.size;   // 정차 손실 상한 (build_access STAGE_LOSS)
     const floor = f0 == null ? cap : (cap == null ? f0 : Math.min(f0, cap));
-    const wantAft = wantAft0 == null ? floor : (floor == null ? wantAft0 : Math.min(floor, wantAft0));
+    const all = [wantAft0, floor].concat(lateMaps.map(best)).filter(v => v != null);
+    const wantAft = all.length ? Math.min(...all) : null;
     const got = access.stations[id];
     if (got.now[i] !== wantNow || got.after[i] !== wantAft) {
       stale++;
@@ -276,9 +282,9 @@ check('자료 없는 역은 그렇다고 말한다', /계산하지 못했습니�
   const withG = Object.values(access.stations).filter(r => Array.isArray(r.g)).length;
   check('모든 역에 강남권 기준 역 번호(g)가 있다', withG === Object.keys(access.stations).length, withG);
   const kw = access.stations['st-355172776'];
-  check('광운대: 지금은 선릉, 개통 후는 삼성 기준 (40→9분 — 11-15 순위에도 환승 기다림 넣음 33→40)', kw && nm(gd.member_ids[kw.g[0]]) === '선릉' && nm(gd.member_ids[kw.g[1]]) === '삼성' && kw.now[2] === 40 && kw.after[2] === 9, kw && kw.g);
+  check('광운대: 지금은 선정릉, 개통 후는 삼성 기준 (38→9분 — 2026-12-24 강남권에 신논현·언주·선정릉을 넣어 40→38)', kw && nm(gd.member_ids[kw.g[0]]) === '선정릉' && nm(gd.member_ids[kw.g[1]]) === '삼성' && kw.now[2] === 38 && kw.after[2] === 9, kw && kw.g);
   const sd = fs.readFileSync(path.join(ROOT, 'js/station-detail.js'), 'utf8');
-  check("역 상세 칩은 '강남권까지' + 기준 역 안내", /'강남권까지'/.test(sd) && /강남·역삼·선릉·삼성 중 가장 빠른 역/.test(sd) && !/\['강남까지'/.test(sd));
+  check("역 상세 칩은 '강남권까지' + 기준 역 안내", /'강남권까지'/.test(sd) && /강남·역삼·선릉·삼성·신논현·언주·선정릉 중 가장 빠른 역/.test(sd) && !/\['강남까지'/.test(sd));
 }
 
 section('개통 후 느려지는 역 — +N분과 이유 (숙제 9, D-40)');

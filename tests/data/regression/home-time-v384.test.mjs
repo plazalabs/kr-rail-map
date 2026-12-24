@@ -106,3 +106,7 @@ test('[v385] 역이 없을 때 어느 쪽인지 안다 · 굵은 선 · 버스 �
   assert.equal(W.served({ ids: id('강남') }, 'now'), true); assert.equal(W.served({ ends: [], x: 0, y: 0 }, 'now'), false);
   const h = rd('home.html'); assert.match(h, /버스는 아직 넣지 않았습니다/); assert.ok(!h.includes('검은 금')); assert.ok(h.indexOf('id="seg"') < h.indexOf('id="map"'));
 });
+test('[v386] 정문을 주소로 짐작한 단지는 "정문 근처에서"라고 적는다 (회장 결정 12-25)', () => {
+  assert.match(rd('js/home-page.js'), /H\.apt\[5\] === 1 \? ' 정문에서' : ' 정문 근처에서'/);
+  assert.ok(apts.every(a => [0, 1, 2].includes(a[5])) && apts.filter(a => a[5] === 2).length > 0);
+});

@@ -679,7 +679,7 @@
     },
     {
       "id": "osm-walk",
-      "title": "서울·경기 100m 칸·서울 아파트 정문에서 역까지 걷는 시간",
+      "title": "서울·경기 100m 칸·아파트 정문에서 역까지 걷는 시간",
       "provider": "OpenStreetMap contributors, Overture Maps Foundation",
       "attribution": "© OpenStreetMap contributors, Overture Maps Foundation",
       "url": "https://docs.overturemaps.org/attribution/",
@@ -692,7 +692,8 @@
         "data/walk-cells.bin",
         "data/walk-gg.json",
         "data/walk-gg.bin",
-        "data/walk-apts.json"
+        "data/walk-apts.json",
+        "data/walk-apts-gg.json"
       ],
       "affects": [],
       "commercial": "allowed",
@@ -714,6 +715,57 @@
       "affects": [],
       "commercial": "allowed",
       "caveat": "세대수는 공동주택 아파트 정보에 있는 단지만 적는다."
+    },
+    {
+      "id": "reb-apt-id",
+      "title": "경기도 아파트 이름·주소·세대수·준공",
+      "provider": "한국부동산원 — 공동주택 단지 식별정보",
+      "attribution": "한국부동산원, 공공데이터포털",
+      "url": "https://www.data.go.kr/data/15106861/fileData.do",
+      "licence": "data-go-kr-open",
+      "obtained": "공공데이터포털 내려받기 (이용허락범위 제한 없음)",
+      "snapshot": "2026-08-31",
+      "used_for": "우리 집에서 몇 분 — 경기도 단지 찾기·비슷한 단지",
+      "feeds": [
+        "data/walk-apts-gg.json"
+      ],
+      "affects": [],
+      "commercial": "allowed",
+      "caveat": "자리를 못 찾은 단지는 넣지 않았다."
+    },
+    {
+      "id": "semas-shops",
+      "title": "단지 안 상가 자리",
+      "provider": "소상공인시장진흥공단 — 상가(상권)정보",
+      "attribution": "소상공인시장진흥공단, 공공데이터포털",
+      "url": "https://www.data.go.kr/data/15083033/fileData.do",
+      "licence": "data-go-kr-open",
+      "obtained": "공공데이터포털 내려받기 (이용허락범위 제한 없음)",
+      "snapshot": "2026-09",
+      "used_for": "우리 집에서 몇 분 — 주소로 자리를 못 찾은 경기도 단지의 자리",
+      "feeds": [
+        "data/walk-apts-gg.json"
+      ],
+      "affects": [],
+      "commercial": "allowed",
+      "caveat": "정문이 아니라 상가 자리라 큰 단지는 몇 분 다를 수 있다."
+    },
+    {
+      "id": "land-permit-notices",
+      "title": "아파트를 살 때 허가가 필요한 시·군·구",
+      "provider": "국토교통부 보도자료·경기도 공고 (토지거래허가구역 지정)",
+      "attribution": "국토교통부, 경기도",
+      "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148978329",
+      "licence": "own",
+      "obtained": "정부 발표와 경기도 공고에서 시·군·구 이름과 기간만 옮겨 적음 (공고는 저작권법 제7조)",
+      "snapshot": "2026-12-25 확인",
+      "used_for": "우리 집에서 몇 분 — 「이 단지는 어떤 곳?」",
+      "feeds": [
+        "data/permit.json"
+      ],
+      "affects": [],
+      "commercial": "allowed",
+      "caveat": "시·군·구 전체가 지정된 40곳만 있다. 작은 구역은 넣지 않았다. 자주 바뀌므로 한 달에 한 번 다시 본다."
     },
     {
       "id": "seoul-bus-runtimes",

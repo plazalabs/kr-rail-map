@@ -57,9 +57,9 @@ test('[v388] GTX 입구가 걸어서 30분을 넘는 단지는 「없음」이�
   for (const w of ['now', 'then']) { const at = new Set(doc.gates.filter(g => g[w]).map(g => g.i)); for (const a of A) { const e = W.aptPlace(a).ends, t = Math.min(Infinity, ...e.filter(x => at.has(x[0])).map(x => x[1])), g = L.gate(e, w); if (Math.round(t) > 30) { assert.equal(g, null, a[1]); if (t < Infinity) far++; } else assert.equal(g.min, t); } }
   assert.ok(far > 1000);
 });
-test('[v388] 화면: 단추 셋, 집은 그대로, 배포·오프라인 목록', () => {
+test('[v388] 화면: 지도 셋, 집은 그대로, 배포·오프라인 목록', () => {
   const h = rd('home.html'), j = rd('js/home-page.js');
-  for (const v of ['time', 'gate', 'zero']) assert.ok(h.includes('data-v="' + v + '"'), v);
+  for (const v of ['time', 'gate', 'zero']) assert.match(j, new RegExp("t\\.kind = [^;]*'" + v + "'"), v);   // v390: 단추 대신 질문이 지도를 바꾼다
   assert.ok(h.indexOf('js/home-layers.js') > 0 && h.indexOf('js/home-layers.js') < h.indexOf('js/home-page.js'));
   assert.match(rd('tools/build_public.js'), /'data\/centers\.json'/); assert.match(rd('sw.js'), /'\.\/js\/home-layers\.js'/);
   assert.match(j, /kind: 'time', pick: 'to'/);

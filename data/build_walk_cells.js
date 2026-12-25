@@ -128,18 +128,26 @@ fs.writeFileSync(path.join(ROOT, 'data/walk-cells.json'), JSON.stringify(doc));
 // 6019 는 잠실5단지(2915)와 같은 단지라 뺀다.
 const APT_SKIP = new Set(['6019']);
 let noWalk = 0;
-const apts = [];
-for (const a of csv('apts.csv')) {
+// 경기도(gg/apts.csv, 3판)는 따로 담는다 — 서울을 먼저 보여 준 뒤 이어 받는다. 정문은 거의 다 주소나 같은 주소의 상가 자리(2 = 정문 근처)이고, 세대수·준공은 한국부동산원 자료.
+const aptRows = (file, seoul) => {
+const apts = [], years = [];
+for (const a of csv(file)) {
   if (APT_SKIP.has(a[0])) continue;
   const w = [];
   for (const [no, min] of [[20, 22], [23, 25], [26, 28], [29, 32]]) if (a[no] && a[min] !== '' && at.has(a[no]) && +a[min] <= 51) w.push(at.get(a[no]), Math.round(+a[min] * 5));
-  const gate = a[19] === '정문' && a[15] ? (/^[가라]/.test(a[17]) ? 1 : 2) : 0, lat = gate ? a[15] : a[12], lng = gate ? a[16] : a[13];
-  if (!w.length || !lat || !lng) { noWalk++; continue; }
+  const gate = seoul ? (a[19] === '정문' && a[15] ? (/^[가라]/.test(a[17]) ? 1 : 2) : 0) : a[15] && a[19] !== '단지 가운데' ? 2 : 0, lat = gate ? a[15] : a[12], lng = gate ? a[16] : a[13];
+  if (!lat || !lng) { noWalk++; continue; }   // 역이 51분 안에 없어도 담는다 — 버스로는 갈 수 있다
   const p = to(+lng, +lat);
-  apts.push([+a[0], a[2], a[3], a[4], a[9] === '서울시 공동주택 자료' ? +a[8] || 0 : 0, gate, +p[0].toFixed(1), +p[1].toFixed(1), ...w]);
+  apts.push([+a[0], a[2], a[3], a[4], (a[9] === '서울시 공동주택 자료' || a[9].startsWith('한국부동산원')) ? +a[8] || 0 : 0, gate, +p[0].toFixed(1), +p[1].toFixed(1), ...w]);
+  years.push(+a[7] || 0);
 }
-fs.writeFileSync(path.join(ROOT, 'data/walk-apts.json'), JSON.stringify({ schema: 'mincut/walk-apts/1', updated: '2026-12-25', apts }));
-console.log(`아파트 ${apts.length} (정문 찾음 ${apts.filter(a => a[5] === 1).length} · 주소로 짐작 ${apts.filter(a => a[5] === 2).length} · 가운데 ${apts.filter(a => !a[5]).length}) · 자리나 걷기를 몰라 뺀 단지 ${noWalk} · 위경도 식 오차 ${worst.toFixed(3)}칸`);
+return { schema: 'mincut/walk-apts/2', updated: '2026-12-25', apts, years };   // years = 준공 연도 (apts 와 같은 차례, 0 = 모름)
+};
+const aS = aptRows('apts.csv', true), skipS = noWalk; noWalk = 0; const aG = aptRows('gg/apts.csv', false), apts = aS.apts;
+fs.writeFileSync(path.join(ROOT, 'data/walk-apts.json'), JSON.stringify(aS));
+fs.writeFileSync(path.join(ROOT, 'data/walk-apts-gg.json'), JSON.stringify(aG));
+console.log(`경기 아파트 ${aG.apts.length} (정문 근처 ${aG.apts.filter(a => a[5] === 2).length} · 가운데 ${aG.apts.filter(a => !a[5]).length}) · 뺀 단지 ${noWalk} · ${(fs.statSync(path.join(ROOT, 'data/walk-apts-gg.json')).size / 1024).toFixed(0)}KB`);
+console.log(`아파트 ${apts.length} (정문 찾음 ${apts.filter(a => a[5] === 1).length} · 주소로 짐작 ${apts.filter(a => a[5] === 2).length} · 가운데 ${apts.filter(a => !a[5]).length}) · 자리를 몰라 뺀 단지 ${skipS} · 위경도 식 오차 ${worst.toFixed(3)}칸`);
 const kb = b => (zlib.gzipSync(b, { level: 9 }).length / 1024).toFixed(0) + 'KB';
 console.log(`칸 ${n} · 짝지은 역 ${map.size}/${list.length} · 30분 안에 역 없는 칸 ${none} · 칸-역 줄 ${total} · GTX 전용 걷기 ${only.size}`);
 console.log(`크기(줄인 것): bin ${kb(bin)} · json ${kb(Buffer.from(JSON.stringify(doc)))} · 아파트 ${kb(fs.readFileSync(path.join(ROOT, 'data/walk-apts.json')))}`);

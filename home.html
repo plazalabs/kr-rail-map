@@ -43,9 +43,10 @@ header.top .bar{max-width:1320px;margin:0 auto;padding:2px 20px;display:flex;fle
 .logo i{display:inline-block;width:4px;height:15px;border-radius:2px;margin-right:7px;vertical-align:-2px;background:linear-gradient(180deg,#0052a4 0 33%,#00a84d 33% 66%,#ef7c1c 66% 100%)}
 header.top nav{margin-left:auto;display:flex;gap:2px;font-size:13px}
 header.top nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 9px;text-decoration:none;color:var(--text2);white-space:nowrap}
-@media(max-width:520px){header.top nav{margin-left:-7px;width:calc(100% + 14px);justify-content:space-between}}
+.menu{display:none;margin-left:auto;min-width:48px;min-height:44px;margin-right:-10px;border:0;background:none;font-size:14px;font-weight:600;color:var(--text2);cursor:pointer}
+@media(max-width:520px){.menu{display:block}header.top nav{display:none}header.top.open nav{display:grid;grid-template-columns:1fr 1fr;width:100%;margin:0 0 8px;border-top:1px solid var(--border)}header.top nav a{justify-content:flex-start;padding:0;font-size:15px;min-height:46px}}
 main{max-width:520px;margin:0 auto}
-.say{position:relative;z-index:3;padding:12px 20px 0}
+.say{position:relative;z-index:3;padding:8px 20px 4px}
 h1{margin:0;font-size:20px;font-weight:600;line-height:44px;letter-spacing:-.02em}
 .f{position:relative;display:inline-block;vertical-align:top;height:44px}
 .f input{height:44px;padding:0 20px 0 0;border:0;border-radius:0;background:none;font-weight:600;letter-spacing:-.02em;text-overflow:ellipsis;cursor:pointer;outline-offset:-2px}
@@ -58,7 +59,29 @@ h1{margin:0;font-size:20px;font-weight:600;line-height:44px;letter-spacing:-.02e
 .sug li.no{color:var(--text2);cursor:default;font-size:14px}
 .sug li.hd{min-height:32px;padding:4px 14px;font-size:12px;font-weight:600;color:var(--text2);background:var(--surface);cursor:default}
 .sug span{color:var(--muted);font-size:13px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.num{display:flex;align-items:flex-end;gap:14px;min-height:92px;margin-top:4px}
+.card{padding:14px 20px 0}
+.trail{display:flex;flex-wrap:wrap;align-items:center;margin:-10px 0 0 -6px;font-size:14px}
+.trail button{min-height:44px;padding:0 6px;border:0;background:none;color:var(--accent);font-weight:500;cursor:pointer}
+.trail b{padding:0 6px;font-weight:600}.trail i{font-style:normal;color:var(--muted)}
+.cap{margin:0 0 6px;font-size:14px;color:var(--text2)}
+.nx{margin:18px 0 0;font-size:14px;font-weight:500;color:var(--text2);line-height:32px}
+.num.long{display:block;min-height:0}.num.long:not(.none)>b{font-size:64px}.num.long:not(.none)>b i{font-size:24px}.num.long .how{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:6px;padding:0}
+.asks{margin:0 -20px;border-top:1px solid var(--border);min-height:159px}
+.asks button{display:flex;align-items:center;gap:12px;width:100%;min-height:53px;padding:6px 20px;border:0;border-bottom:1px solid var(--border);background:none;text-align:left;font-size:16px;font-weight:500;cursor:pointer}
+.asks button:hover{background:var(--surface)}.asks button:focus-visible{outline-offset:-3px}
+.asks span{flex:1 1 auto;min-width:0}
+.asks b{flex:0 0 auto;max-width:46%;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.asks b.no{font-weight:500;font-size:14px;color:var(--muted)}
+.asks button::after{content:"";flex:0 0 auto;width:7px;height:7px;border:solid var(--muted);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.asks p{margin:0;padding:15px 20px;font-size:14px;color:var(--muted)}
+.other{min-height:46px;margin-left:-6px;padding:0 6px;border:0;background:none;font-size:14px;font-weight:600;color:var(--accent);cursor:pointer}
+.rows{margin-top:12px}
+.rows p{margin:0 0 6px;font-size:13px;color:var(--text2)}
+.rows dl{margin:0;border-top:1px solid var(--border)}
+.rows dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--border)}
+.rows dt{flex:0 0 auto;color:var(--text2)}.rows dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.rows dd small{display:block;font-size:13px;font-weight:400;color:var(--text2)}
+.num{display:flex;align-items:flex-end;gap:14px;min-height:92px}
 .num b{font-size:92px;line-height:.92;font-weight:700;letter-spacing:-.055em;font-variant-numeric:tabular-nums;margin-left:-4px;white-space:nowrap}
 .num b i{font-style:normal;font-size:30px;letter-spacing:-.02em;margin-left:5px}
 .num.none{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0}
@@ -66,7 +89,7 @@ h1{margin:0;font-size:20px;font-weight:600;line-height:44px;letter-spacing:-.02e
 .how{color:var(--text2);line-height:1.45;padding-bottom:4px}
 .how strong{color:var(--text);font-weight:600}
 .how .up{color:var(--ok);font-weight:600}
-.pick{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;color:var(--text2)}
+.pick{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:14px;color:var(--text2)}
 .pick span{margin-right:auto}
 .pick button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-weight:600;color:var(--text2);cursor:pointer}
 .pick button[aria-pressed=true]{background:var(--text);border-color:var(--text);color:var(--bg)}
@@ -81,6 +104,10 @@ canvas{display:block;width:100%}
 .zoom button:disabled{color:var(--line);cursor:default;background:none}
 .zoom button:focus-visible{outline-offset:-3px}
 #zall{font-size:13px;font-weight:600}
+.when2{position:absolute;z-index:2;left:8px;bottom:8px;display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+.when2 button{min-height:44px;padding:0 14px;border:0;background:none;font-size:15px;font-weight:600;color:var(--text2);cursor:pointer}
+.when2 button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.when2 button:focus-visible{outline-offset:-3px}
 .pt{position:absolute;width:0;height:0;pointer-events:none}
 .pt::before{content:"";position:absolute;background:var(--bg);border:3px solid var(--text);box-shadow:0 0 0 2px var(--bg)}
 #pin::before{left:-7px;top:-7px;width:14px;height:14px;border-radius:50%}
@@ -101,14 +128,6 @@ canvas{display:block;width:100%}
 .key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
 .key span{margin-right:14px;white-space:nowrap}
 .when{margin-top:8px}
-.seg{display:flex;margin-top:10px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.seg button{flex:1;min-height:46px;border:0;background:var(--card);font-size:16px;font-weight:600;color:var(--text2);cursor:pointer}
-.seg button:focus-visible{outline-offset:-3px}
-.seg button[aria-pressed=true]{background:var(--text);color:var(--bg)}
-.seg.small button{min-height:44px;font-size:14px;padding:0 4px}
-.two{display:flex;gap:8px}.two .seg{flex:1}.two button{padding:0 2px}.layer #by{display:none}
-.town{margin:22px 0 12px}.town button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:14px;font-weight:600;color:var(--text2);cursor:pointer}
-.town button[aria-pressed=true]{background:var(--text);border-color:var(--text);color:var(--bg)}.layer .town{display:none}
 #offkey{font-weight:400}
 #more h2{margin:18px 0 0;font-size:16px;font-weight:600;line-height:1.4}
 #more p{margin:2px 0 8px;font-size:13px;color:var(--text2)}
@@ -117,11 +136,11 @@ canvas{display:block;width:100%}
 .bands i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--b);background:var(--s3)}
 .bands b{font-weight:600}
 .places{margin:0;padding:0;list-style:none;max-height:354px;overflow:hidden auto;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
-.places button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:4px 6px;border:0;border-bottom:1px solid var(--border);background:none;text-align:left;font-size:14px;cursor:pointer}
+.places{scrollbar-width:thin}.places button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:4px 6px;border:0;border-bottom:1px solid var(--border);background:none;text-align:left;font-size:14px;cursor:pointer}
 .places li:last-child button{border-bottom:0}
 .places button:hover{background:var(--surface)}
 .places button:focus-visible{outline-offset:-3px}
-.places small{font-size:12px;color:var(--muted);margin-left:6px}
+.places small{font-size:12px;color:var(--muted);margin-left:6px}.rows .places button{padding:7px 2px}.rows .places small{display:block;margin:0;font-size:13px}.rows .places span:first-child{font-weight:600}.rows .places span:last-child{font-size:16px;font-weight:700}
 .places span:last-child{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
 .when p{margin:0;min-height:45px}
 .when p.key{min-height:20px;margin-top:2px}
@@ -130,13 +149,13 @@ canvas{display:block;width:100%}
 .src{margin:14px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}
 .src a{color:inherit}
 .src.bus{font-size:13px;color:var(--text2)}.src.bus+.src{margin-top:4px}
-@media(max-width:350px){.num b{font-size:72px}}
+@media(max-width:350px){.num b{font-size:72px}.asks button{font-size:15px}}
 @media(min-width:900px){
-main{max-width:1320px;display:grid;grid-template:1fr auto auto 1fr/380px 1fr;column-gap:40px;padding:16px 20px;min-height:calc(100vh - 50px)}
-.say{grid-area:2/1;padding:0}.foot{grid-area:3/1;padding:0}.map{grid-area:1/2/5/3;margin:auto}
+main{max-width:1320px;display:grid;grid-template:auto auto 1fr/400px 1fr;column-gap:40px;padding:16px 20px;min-height:calc(100vh - 50px)}
+.say{grid-area:1/1;padding:0}.card{grid-area:2/1;padding:12px 0 0}.foot{grid-area:3/1;padding:0 0 28px}.map{grid-area:1/2/4/3;align-self:start;position:sticky;top:16px;margin:0 auto}
+.asks{margin:0}.asks button,.asks p{padding-left:0;padding-right:4px}
 h1{font-size:24px}.f::after{top:20px}.sug{left:0;right:0}
-.num{margin:10px 0 14px;min-height:122px}.num b{font-size:132px}
-body.layer .map{align-self:start;position:sticky;top:16px;margin:0 auto}
+.num{min-height:110px}.num b{font-size:116px}.num b i{font-size:34px}
 .pt span{font-size:14px}#on span{font-size:13px}
 }
 </style>
@@ -144,20 +163,27 @@ body.layer .map{align-self:start;position:sticky;top:16px;margin:0 auto}
 </head>
 <body>
 <header class="top"><div class="bar"><a class="logo" href="./"><i></i>몇분컷</a>
-<nav aria-label="다른 화면"><a href="./">지도</a><a href="gtx.html?ref=entry-nav">우리 역 몇분</a><a href="rank.html">축지법 랭킹</a><a href="board.html">게시판</a><a href="data.html">자료</a></nav></div></header>
+<button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="nav">메뉴</button>
+<nav id="nav" aria-label="다른 화면"><a href="./">지도</a><a href="gtx.html?ref=entry-nav">우리 역 몇분</a><a href="rank.html">축지법 랭킹</a><a href="board.html">게시판</a><a href="data.html">자료</a></nav></div></header>
 <main>
 <section class="say">
 <h1><span class="sr">우리 집에서 몇 분: </span><span class="f"><input id="home" role="combobox" aria-label="우리 집 — 단지·동·역 이름" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="done"></span><span id="gate"> 정문에서</span><br><span class="f"><input id="dest" role="combobox" aria-label="가는 곳 — 역이나 단지 이름" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="done"></span><span id="tail">까지</span></h1>
 <ul class="sug" id="sug" role="listbox" aria-label="고를 곳" hidden></ul>
-<div class="num" id="num" aria-live="polite"><b id="big">–</b><div class="how" id="how">자료를 받는 중입니다</div></div>
-<div class="two"><div class="seg" id="seg" role="group" aria-label="언제"><button type="button" data-y="now" aria-pressed="true">지금</button><button type="button" data-y="then" aria-pressed="false">2031년</button></div><div class="seg" id="by" role="group" aria-label="무엇을 타고"><button type="button" data-b="0" aria-pressed="true">전철만</button><button type="button" data-b="1" aria-pressed="false">버스도</button></div></div>
-<div class="seg small" id="kind" role="group" aria-label="지도에 볼 것"><button type="button" data-v="time" aria-pressed="true">걸리는 시간</button><button type="button" data-v="gate" aria-pressed="false">GTX 입구</button><button type="button" data-v="zero" aria-pressed="false">환승 0번</button></div>
-<div class="pick" id="pick" role="group" aria-label="지도를 누르면 바뀌는 곳"><span>지도를 누르면 바뀌는 곳</span><button type="button" data-p="to" aria-pressed="true">가는 곳</button><button type="button" data-p="from" aria-pressed="false">우리 집</button></div>
 </section>
-<div class="map" id="map"><canvas id="c" width="347" height="289" role="img" aria-label="서울 100미터 칸마다 직장 역까지 걸리는 시간 지도"></canvas><div class="pt" id="on" hidden><span></span></div><div class="pt" id="goal" hidden><span></span></div><div class="pt" id="pin" hidden><span></span></div><div class="zoom" role="group" aria-label="지도 크기"><button type="button" id="zin" aria-label="지도 크게">+</button><button type="button" id="zout" aria-label="지도 작게">−</button><button type="button" id="zall" aria-label="경기도까지 보기">경기</button></div></div>
+<div class="map" id="map"><canvas id="c" width="347" height="289" role="img" aria-label="서울 100미터 칸마다 직장 역까지 걸리는 시간 지도"></canvas><div class="pt" id="on" hidden><span></span></div><div class="pt" id="goal" hidden><span></span></div><div class="pt" id="pin" hidden><span></span></div><div class="zoom" role="group" aria-label="지도 크기"><button type="button" id="zin" aria-label="지도 크게">+</button><button type="button" id="zout" aria-label="지도 작게">−</button><button type="button" id="zall" aria-label="경기도까지 보기">경기</button></div>
+<div class="when2" id="seg" role="group" aria-label="언제"><button type="button" data-y="now" aria-pressed="true">지금</button><button type="button" data-y="then" aria-pressed="false">2031년</button></div></div>
+<section class="card" aria-label="답">
+<nav class="trail" id="trail" aria-label="지나온 질문" hidden></nav>
+<p class="cap" id="cap"></p>
+<div class="num" id="num" aria-live="polite"><b id="big">–</b><div class="how" id="how">자료를 받는 중입니다</div></div>
+<div class="rows" id="rows" hidden></div>
+<h2 class="nx" id="nx">다음에 궁금한 것</h2>
+<div class="asks" id="asks"></div>
+<button type="button" class="other" id="other" aria-expanded="false" aria-controls="asks" hidden>다른 질문 모두 보기</button>
+</section>
 <section class="foot">
+<div class="pick" id="pick" role="group" aria-label="지도를 누르면 바뀌는 곳"><span>지도를 누르면 바뀌는 곳</span><button type="button" data-p="to" aria-pressed="true">가는 곳</button><button type="button" data-p="from" aria-pressed="false">우리 집</button></div>
 <div class="rule" id="rule" aria-hidden="true"></div>
-<div class="town" id="town" hidden><button type="button" aria-pressed="false">마을버스도 넣기</button></div>
 <p class="key" id="means">색 = 우리 집에서 그곳까지 걸리는 시간</p>
 <p class="key"><span><i style="background:var(--off)"></i><b id="offkey">걸어서 30분 안에 다니는 역이 없는 곳</b></span></p>
 <p class="key"><span><i style="background:var(--s3);opacity:.45"></i>옅은 곳 = 건물이 없는 땅(걷는 시간 어림)</span></p>
@@ -168,7 +194,7 @@ body.layer .map{align-self:start;position:sticky;top:16px;margin:0 auto}
 <p class="key" id="gain" style="visibility:hidden"><span><i style="background:var(--g1)"></i>3분 이상 빨라짐</span><span><i style="background:var(--g2)"></i>10분 이상 빨라짐</span></p></div>
 <div id="more" hidden></div>
 <button type="button" class="send" id="send">이 화면 보내기</button>
-<p class="src bus" id="bus" role="status">걷기와 전철만 잰 시간입니다. 「버스도」를 누르면 버스를 넣습니다.</p>
+<p class="src bus" id="bus" role="status">걷기와 전철만 잰 시간입니다.</p>
 <p class="src"><span id="basis">정문에서 잰 걷기에 출근 시간 전철(역에서 열차를 기다리는 시간도 넣음)을 더한 추정값입니다.</span> 2031년은 개통 계획대로 열렸을 때입니다. <a href="data.html">자료와 계산 방법</a><br><span id="gg">동두천·가평·포천·안성은 아직 없습니다.</span><br>© OpenStreetMap contributors, Overture Maps Foundation</p>
 </section>
 </main>
@@ -176,6 +202,7 @@ body.layer .map{align-self:start;position:sticky;top:16px;margin:0 auto}
 <script src="js/route.js"></script>
 <script src="js/walk-time.js"></script>
 <script src="js/home-layers.js"></script>
+<script src="js/home-asks.js"></script>
 <script src="js/home-page.js"></script>
 <script src="js/sw-register.js"></script>
 </body>

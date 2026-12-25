@@ -55,21 +55,26 @@ test('[v389] 버스에서 내려 전철을 타는 계산 = 그 역에서 떠나�
 });
 test('[v389] 화면: 버스 코드와 자료는 누를 때만 받고, 배포 목록과 출처 표에 있다', () => {
   const h = rd('home.html'), p = rd('js/home-page.js'), b = rd('tools/build_public.js'), s = J('data/sources.json').sources;
-  assert.match(h, /id="by"[^>]*>.*data-b="0" aria-pressed="true">전철만.*data-b="1" aria-pressed="false">버스도/); assert.doesNotMatch(h, /<script[^>]*bus-time/); assert.match(p, /s\.src = 'js\/bus-time\.js'/);
+  assert.doesNotMatch(h, /<script[^>]*bus-time/); assert.match(p, /s\.src = 'js\/bus-time\.js'/);
   for (const f of ['bus-stops.bin', 'bus-names.json', 'bus-main.json', 'bus-main.bin', 'bus-town.json', 'bus-town.bin']) { assert.ok(b.includes(`'data/${f}'`), f); assert.ok(s.some(x => x.feeds.includes('data/' + f)), f); }
 });
-test('[v389] 자료를 받는 사이에 되돌려 누르면 앞서 누른 것은 없던 일이 된다 (버스·지도 고르기)', async () => {
-  const src = process.env.HOME_PAGE ? readFileSync(process.env.HOME_PAGE, 'utf8') : rd('js/home-page.js'), cut = n => { const a = src.indexOf('  function ' + n + '('), b = src.indexOf('\n  }', a); assert.ok(a > 0 && b > a, n); return src.slice(a, b + 4); };
-  const load = () => {   // 화면 없이 두 함수만 돌린다. 자료는 wait 에 모아 두었다가 시험이 풀어 준다
-    const c = vm.createContext({ log: [], wait: [], setTimeout: f => f(), window: {}, Promise });
-    vm.runInContext(`var S = { kind: 'time', bus: 0, ask: 0 }, bus = { ask: 0 }, said = '', $ = () => ({}), save = () => {}, track = () => {}, busNote = x => { said = x || ''; }, recolor = () => log.push('recolor ' + S.kind), still = () => log.push('still ' + S.kind);
-      var later = () => new Promise(ok => wait.push(ok)), getBus = later, layers = later;` + cut('setBus') + cut('setKind') + ';this.S = S; this.setBus = setBus; this.setKind = setKind; this.note = () => said;', c);
-    c.done = async () => { c.wait.splice(0).forEach(f => f()); for (let i = 0; i < 8; i++) await null; }; return c;
+test('[v389] 자료를 받는 사이에 되돌려 누르면 앞서 누른 것은 없던 일이 된다 (v390 질문 카드의 turn)', async () => {
+  const src = process.env.HOME_PAGE ? readFileSync(process.env.HOME_PAGE, 'utf8') : rd('js/home-page.js'), cut = n => { const a = src.indexOf('  function ' + n + '('), b = src.indexOf('\n  }', a); assert.ok(a > 0 && b > a, n); return src.slice(a, b + 4).replace(/\r/g, ''); };
+  const line = n => { const a = src.indexOf('  function ' + n + '('); assert.ok(a > 0, n); return src.slice(a, src.indexOf('\n', a)); }, one = src.match(/  var ONE = .*/)[0], names = src.match(/  var NAME = .*/)[0];
+  const load = (ready) => {   // 화면 없이 상태 옮기는 함수만 돌린다. 자료는 wait 에 모아 두었다가 시험이 풀어 준다
+    const c = vm.createContext({ log: [], wait: [], setTimeout: f => f(), window: ready ? { BusTime: 1 } : {}, Promise });
+    vm.runInContext(`var H = { key: 'h' }, D = { key: 'd' }, S = { home: H, dest: D, kind: 'time', when: 'now', bus: 0, card: null, pick: 'to', ask: 0 }, trail = [], seen = [], L = null, bus = { ask: 0, sets: [1, 1], made: [1, 1, 1] }, view = {}, $ = () => ({}), save = () => {}, track = () => {}, hush = () => {}, ask = () => {}, follow = () => log.push('follow'), recolor = () => log.push('recolor ' + S.kind), still = () => log.push('still ' + S.kind), show = still, grid = () => null, fade = () => {}, colorsOf = () => {}, paint = () => {}, tables = new Map();
+      var later = () => new Promise(ok => wait.push(ok)), getBus = later, layers = later, papers = later;` + [one, names, line('snap'), line('alike'), line('twin'), line('step'), line('back'), cut('turn'), cut('go'), cut('move2'), cut('setWhen')].join('\n') + ';trail = [snap("처음")];this.S = S; this.go = go; this.back = back; this.setWhen = setWhen; this.move2 = move2; this.names = () => trail.map(t => t.name).join(">");', c);
+    c.done = async () => { for (let k = 0; k < 3; k++) { c.wait.splice(0).forEach(f => f()); for (let i = 0; i < 12; i++) await null; } }; return c;
   };
-  let c = load(); c.setBus(1); await c.done(); assert.equal(c.S.bus, 1); assert.deepEqual([...c.log], ['recolor time']);
-  c = load(); c.setBus(1); c.setBus(0); await c.done(); assert.equal(c.S.bus, 0, '전철만으로 되돌렸는데 버스가 켜짐'); assert.equal(c.note(), '');
-  c = load(); c.setBus(1); c.setBus(2); await c.done(); assert.equal(c.S.bus, 2);
-  c = load(); c.setBus(1); c.setKind('gate'); await c.done(); assert.equal(c.S.kind, 'gate'); assert.equal(c.S.bus, 1); assert.ok(!c.log.includes('recolor gate'), 'GTX 입구 지도에 걸리는 시간 값을 칠함');
-  c = load(); c.setKind('gate'); c.setKind('time'); await c.done(); assert.equal(c.S.kind, 'time', '걸리는 시간으로 되돌렸는데 GTX 입구로 바뀜');
-  c = load(); c.setKind('gate'); c.setKind('zero'); await c.done(); assert.equal(c.S.kind, 'zero');
+  let c = load(1); c.go('bus'); await c.done(); assert.equal(c.S.bus, 1); assert.equal(c.names(), '처음>버스'); assert.deepEqual([...c.log], ['recolor time']);
+  c = load(); c.go('bus'); c.back(0); await c.done(); assert.equal(c.S.bus, 0, '처음으로 되돌렸는데 버스가 켜짐'); assert.equal(c.names(), '처음');
+  c = load(); c.go('bus'); c.go('town'); await c.done(); assert.equal(c.S.bus, 2); assert.equal(c.names(), '처음>마을버스');
+  c = load(); c.go('bus'); c.go('gate'); await c.done(); assert.equal(c.S.kind, 'gate'); assert.equal(c.S.bus, 0); assert.ok(!c.log.includes('recolor gate'), 'GTX 입구 지도에 걸리는 시간 값을 칠함');
+  c = load(); c.go('gate'); c.setWhen('then'); await c.done(); assert.equal(c.S.kind, 'time', '2031년을 눌렀는데 앞서 누른 GTX 입구로 바뀜'); assert.equal(c.S.when, 'then');
+  c = load(); c.go('gate'); c.move2('home', { key: 'x', name: 'x' }); await c.done(); assert.equal(c.S.home.key, 'x'); assert.equal(c.S.kind, 'time');
+  c = load(1); c.go('then'); await c.done(); assert.equal(c.names(), '처음>2031년'); c.setWhen('now'); assert.equal(c.names(), '처음', '지도 위 단추로 되돌리면 길도 되돌아간다');
+  c = load(1); c.go('like'); await c.done(); c.move2('home', { key: 'y', name: '행당대림' }); await c.done(); assert.equal(c.names(), '처음>비슷한 단지>행당대림'); assert.equal(c.S.card, null); c.move2('home', { key: 'z', name: '딴집' }); assert.equal(c.names(), '처음', '옛 단지 이름이 남음'); assert.equal(c.S.home.key, 'z');
+  c = load(); for (const k of ['like', 'info', 'reach', 'bus', 'reach', 'then', 'now']) { c.go(k); await c.done(); } assert.equal(c.S.pick, 'from'); assert.ok(c.names().startsWith('처음') && c.names().split('>').length <= 5, c.names()); assert.equal(new Set(c.names().split('>')).size, c.names().split('>').length, '같은 이름 두 번: ' + c.names());
+  c.back(0); await c.done(); assert.equal(c.names(), '처음'); assert.equal(c.S.pick, 'to'); assert.equal(c.S.bus, 0); assert.equal(c.S.card, null);
 });

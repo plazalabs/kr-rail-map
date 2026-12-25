@@ -647,7 +647,9 @@
       "snapshot": "2026-10",
       "used_for": "소요 시간·환승·도심 접근성·순위·연장",
       "feeds": [
-        "data/centers.json"
+        "data/centers.json",
+        "data/score.bin",
+        "data/score.json"
       ],
       "affects": [
         "data/lines.geojson",
@@ -781,7 +783,8 @@
       "used_for": "우리 집에서 몇 분 — 버스가 달린 시간",
       "feeds": [
         "data/bus-main.bin",
-        "data/bus-town.bin"
+        "data/bus-town.bin",
+        "data/score.bin"
       ],
       "affects": [],
       "commercial": "allowed",
@@ -821,7 +824,8 @@
       "used_for": "우리 집에서 몇 분 — 버스 기다림(배차의 절반)",
       "feeds": [
         "data/bus-main.json",
-        "data/bus-town.json"
+        "data/bus-town.json",
+        "data/score.bin"
       ],
       "affects": [],
       "commercial": "allowed",
@@ -861,7 +865,8 @@
       "used_for": "우리 집에서 몇 분 — 「차로 가면?」",
       "feeds": [
         "data/car-road.bin",
-        "data/car-road.json"
+        "data/car-road.json",
+        "data/score.bin"
       ],
       "affects": [],
       "commercial": "allowed",
@@ -878,7 +883,8 @@
       "snapshot": "2026-11 평일 21일",
       "used_for": "우리 집에서 몇 분 — 차가 달리는 시간",
       "feeds": [
-        "data/car-road.bin"
+        "data/car-road.bin",
+        "data/score.bin"
       ],
       "affects": [],
       "commercial": "allowed",
@@ -895,7 +901,8 @@
       "snapshot": "2025-03-06",
       "used_for": "우리 집에서 몇 분 — 속도를 찻길에 잇기",
       "feeds": [
-        "data/car-road.bin"
+        "data/car-road.bin",
+        "data/score.bin"
       ],
       "affects": [],
       "commercial": "allowed",

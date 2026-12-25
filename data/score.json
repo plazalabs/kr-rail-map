@@ -1,0 +1,1 @@
+{"schema":"mincut/score/1","n":39710,"planes":["railNow","railThen","carNow","carThen","gtxNow","gtxThen","bus","ramp","road"],"full":250,"weights":[35,25,15,10,10,5],"names":["세 도심까지 전철","세 도심까지 차 (저녁)","GTX 입구까지 걷기","안 갈아타는 버스","지하도로 나들목 (2031년)","큰길까지 거리"]}

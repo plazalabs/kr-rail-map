@@ -26,7 +26,7 @@ test('[v388] 칸 값의 규칙: 걷기 10분 안 역만(도심 역은 15분), 10
       const e = W.ends(c); if (!e.length) { assert.equal(m.zero[c], N); assert.equal(m.gate[c], N); continue; }
       let n = 0, any = false; const was = w === 'then' ? L.hubs(e, 'now') : null; for (let h = 0; h < 3; h++) { let b = Infinity, z = Infinity; for (const [i, t] of e) { if (doc.best[i][k + h] !== N) b = Math.min(b, t + doc.best[i][k + h]); if (Math.round(t) <= (doc.zero[i][k + h] ? 10 : 15) && doc.zero[i][k + h] !== N) z = Math.min(z, t + doc.zero[i][k + h]); } if (b < Infinity) any = true; if (z < Infinity && (z <= b + 10 || (was && was[h].zero != null))) n++; }
       assert.equal(m.zero[c], any ? n : N, '환승 ' + c);   // 아직 안 연 역만 있으면 역 없음
-      const at = new Set(doc.gates.filter(g => g[w]).map(g => g.i)), t = Math.min(Infinity, ...e.filter(x => at.has(x[0])).map(x => x[1])); assert.equal(m.gate[c], t <= 30 ? Math.round(t) : N, '입구 ' + c);
+      const at = new Set(doc.gates.filter(g => g[w]).map(g => g.i)), t = Math.min(Infinity, ...e.filter(x => at.has(x[0])).map(x => x[1])); assert.equal(m.gate[c], Math.round(t) <= 30 ? Math.round(t) : N, '입구 ' + c);
     } }
 });
 test('[v388] 2031년에 안 갈아타는 도심이 줄어드는 칸이 없고 GTX 입구도 멀어지지 않는다', () => {
@@ -51,6 +51,11 @@ test('[v388] 단지에서 고른 역은 그 자리 칸이 아는 역을 다 안�
   const A = J('data/walk-apts.json'), rows = A.apts || A.rows || A.list; let more = 0;
   for (let j = 0; j < rows.length; j += 37) { const a = rows[j], c = W.near(a[6], a[7], 2); if (c < 0) continue; const m = new Map(W.aptPlace(a).ends); if ((a.length - 8) / 2 < 3) continue; const reg = a.filter((_, p) => p >= 8 && p % 2 === 0).filter(i => !cells.only[i] && !gg.only[i]).length; if (reg < 3) continue; for (const e of W.ends(c)) assert.ok(m.has(e[0]), a[1] + ' ' + e[0]); if (m.size > (a.length - 8) / 2) more++; }
   assert.ok(more > 0);
+});
+test('[v388] GTX 입구가 걸어서 30분을 넘는 단지는 「없음」이다 (비판 2차 12-25, 화면이 멈추던 단지 1,595곳)', () => {
+  const A = J('data/walk-apts.json').apts; let far = 0;
+  for (const w of ['now', 'then']) { const at = new Set(doc.gates.filter(g => g[w]).map(g => g.i)); for (const a of A) { const e = W.aptPlace(a).ends, t = Math.min(Infinity, ...e.filter(x => at.has(x[0])).map(x => x[1])), g = L.gate(e, w); if (Math.round(t) > 30) { assert.equal(g, null, a[1]); if (t < Infinity) far++; } else assert.equal(g.min, t); } }
+  assert.ok(far > 1000);
 });
 test('[v388] 화면: 단추 셋, 집은 그대로, 배포·오프라인 목록', () => {
   const h = rd('home.html'), j = rd('js/home-page.js');

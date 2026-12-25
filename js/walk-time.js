@@ -66,7 +66,7 @@
         for (var i = 0; i < S.length; i++) for (var j = 0; j < S[i].length; j++) {
           var id = S[i][j], b = Infinity;
           if (only[i]) (per.get(id) || []).forEach(function (r) { if (sets[i].has(r[0])) b = Math.min(b, Math.round(r[1])); });
-          if (id === g.id && (!only[i] || (g.i < 0 && live(i, tb.when)))) b = 0;
+          if (id === g.id && (g.i < 0 ? !only[i] || live(i, tb.when) : !only[i] && !g.only)) b = 0;   // GTX 승강장으로 들어가 같은 역 일반 출구로 0분에 나오는 길은 없다
           else if (only[i]) { /* 위에서 정함 */ }
           else if (!where.has(id)) { var v = all.get(id); if (v != null) b = v; }
           else (per.get(id) || []).forEach(function (r) { if (!where.get(id).has(r[0])) b = Math.min(b, Math.round(r[1])); });

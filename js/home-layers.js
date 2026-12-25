@@ -11,15 +11,15 @@
  */
 (function (global) {
   'use strict';
-  var NONE = 255, NEAR = 10, FOOT = 15, SLOW = 10, BANDS = [5, 10, 15, 20, 30];
+  var NONE = 255, NEAR = 10, FOOT = 15, FAR = 30, SLOW = 10, BANDS = [5, 10, 15, 20, 30];
 
   function create(W, doc) {
     var stop = { now: new Map(), then: new Map() }, at = { now: 0, then: 3 };
     doc.gates.forEach(function (g) { if (g.now) stop.now.set(g.i, g); stop.then.set(g.i, g); });
 
-    // 가장 가까운 GTX 자리 { min: 걷는 분, g: 자리 } — 걸어서 갈 수 있는 자료(30분쯤) 안에 없으면 null
+    // 가장 가까운 GTX 자리 { min: 걷는 분, g: 자리 } — 걸어서 30분 안에 없으면 null (단지 자료에는 50분 거리까지 들어 있다)
     function gate(ends, when) {
-      var b = null; ends.forEach(function (e) { var g = stop[when].get(e[0]); if (g && (!b || e[1] < b.min)) b = { min: e[1], g: g }; });
+      var b = null; ends.forEach(function (e) { var g = stop[when].get(e[0]); if (g && Math.round(e[1]) <= FAR && (!b || e[1] < b.min)) b = { min: e[1], g: g }; });
       // 같은 역의 다른 노선 승강장 (서울역 A·B, 삼성역 A·C, 청량리역 B·C)
       if (b) b.also = ends.filter(function (e) { var g = stop[when].get(e[0]); return g && g !== b.g && g.name === b.g.name; }).map(function (e) { return { min: e[1], g: stop[when].get(e[0]) }; });
       return b;
@@ -47,7 +47,7 @@
       var n = W.n, m = { gate: new Uint8Array(n).fill(NONE), zero: new Uint8Array(n).fill(NONE), avg: new Float32Array(n).fill(Infinity), g: new Int16Array(n).fill(-1) };
       for (var c = 0; c < n; c++) {
         var ends = W.ends(c); if (!ends.length) continue;
-        var g = gate(ends, when), hs = hubs(ends, when); if (g && g.min <= 30) { m.gate[c] = Math.round(g.min); m.g[c] = g.g.i; }
+        var g = gate(ends, when), hs = hubs(ends, when); if (g) { m.gate[c] = Math.round(g.min); m.g[c] = g.g.i; }
         m.avg[c] = mean(hs); if (m.avg[c] < Infinity) m.zero[c] = (hs[0].zero != null) + (hs[1].zero != null) + (hs[2].zero != null);
       }
       return (made[when] = m);

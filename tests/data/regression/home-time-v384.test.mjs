@@ -116,3 +116,10 @@ test('[v387] 청산·야목은 바른 역 자리에서 잰다: 역이 선 칸은
     assert.ok(c >= 0, n); const e = W.cellPlace(c).ends.find(x => ALL[x[0]].includes(f.properties.id)); assert.ok(e && e[1] <= 6, n + ' ' + (e && e[1]));
   }
 });
+test('[v388] GTX 입구로 들어가 같은 역 일반 출구로 0분에 나오지 않는다 (비판 2차 12-25: 덕정역 18분이 2.6분이던 것)', () => {
+  const only = Object.assign({}, doc.only, gg.only), seen = new Set(); let n = 0;
+  for (let c = 0; c < W.n; c++) { const e = W.ends(c); for (const g of e) { if (!only[g[0]] || seen.has(g[0])) continue;
+    const r = e.find(x => !only[x[0]] && ALL[x[0]].some(s => ALL[g[0]].includes(s))); if (!r || r[1] - g[1] < 3) continue; seen.add(g[0]); n++;
+    for (const w of ['now', 'then']) { const t = W.from(W.cellPlace(c), w); assert.ok(!(t.g[r[0]].only && ALL[r[0]].includes(t.g[r[0]].id)), W.dong(c) + ' ' + t.t[r[0]] + ' < ' + r[1]); } } }
+  assert.ok(n >= 4, String(n));
+});

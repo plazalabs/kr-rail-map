@@ -15,7 +15,7 @@
   var track = function (n, d) { if (window.KRTrack) window.KRTrack(n, d); };
   var calm = function () { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); };
   var W, geo, apts, dests, tables = new Map(), box, off, ox, img, seq = 0, frame = 0;
-  var S = { home: null, dest: null, when: 'now', kind: 'time', pick: 'to', bus: 0 }, view = { from: null, to: null, gain: null, mix: 0, wave: 99 }, route = null, C = {};
+  var S = { home: null, dest: null, when: 'now', kind: 'time', pick: 'to', bus: 0, ask: 0 }, view = { from: null, to: null, gain: null, mix: 0, wave: 99 }, route = null, C = {};
   // box = 경기도까지 전체 칸, SV = 처음 보는 서울 자리. cam = 왼쪽 위 칸(box 기준)과 배율 (1 = 서울이 화면에 꼭 참)
   var SV, cam = { x: 0, y: 0, z: 1 }, marks = {}, placedZ = 1, raw = {}, edge = null;
   var bus = { sets: [], made: {}, names: null, ask: 0 };   // 버스 자료: sets[0] = 큰길 버스, sets[1] = 마을버스, made[1|2] = 계산기
@@ -452,15 +452,17 @@
   function setPick(p) { if (S.pick === p) return; S.pick = p; if (S.kind === 'time') recolor(); else show(); save(); track('우리 집 몇분', { 한일: p === 'to' ? '가는 곳 고르기' : '우리 집 고르기' }); }
   // 0 = 전철만, 1 = 버스도, 2 = 마을버스까지. 자료를 못 받으면 하던 대로 둔다
   function setBus(b) {
-    if (S.bus === b) return; var my = ++bus.ask, go = function () { S.bus = b; recolor(); save(); track('우리 집 몇분', { 한일: ['전철만 보기', '버스도 보기', '마을버스도 보기'][b] }); };
+    var my = ++bus.ask, go = function () { if (my !== bus.ask) return; S.bus = b; if (S.kind === 'time') recolor(); else still(); save(); track('우리 집 몇분', { 한일: ['전철만 보기', '버스도 보기', '마을버스도 보기'][b] }); };
+    if (S.bus === b) { busNote(); return; }   // 받는 사이에 되돌려 누르면 앞서 누른 것은 없던 일이 된다 (++bus.ask)
     if (!b) { go(); return; }
     busNote('버스 자료를 받는 중입니다.'); getBus(b).then(function () { if (my === bus.ask) { busNote('버스 길을 계산하는 중입니다.'); setTimeout(go, 30); } })
       .catch(function (e) { if (my === bus.ask) busNote('버스 자료를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); if (window.console) console.warn(e); });
   }
   // 지도 셋 가운데 고르기
   function setKind(k) {
-    if (S.kind === k) return;
+    var my = ++S.ask; if (S.kind === k) return;   // 받는 사이에 되돌려 누르면 앞서 누른 것은 없던 일이 된다
     (k === 'time' ? Promise.resolve() : layers()).then(function () {
+      if (my !== S.ask) return;
       S.kind = k; save(); track('우리 집 몇분', { 한일: k === 'gate' ? 'GTX 입구 보기' : k === 'zero' ? '환승 0번 보기' : '걸리는 시간 보기' }); if (k === 'time') recolor(); else still();
     }).catch(function (e) { $('diff').textContent = '자료를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; if (window.console) console.warn(e); });
   }
@@ -638,9 +640,9 @@
     S.dest = stop('to') || apt('th') || cell('tc') || dests.find(function (d) { return d.name === FIRST.dest; });
     if (q.get('p') === 'from') S.pick = 'from';
     if (q.get('y') === '2031') { S.when = 'then'; document.querySelectorAll('#seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.y === 'then')); }); }
-    size(); bind(); var kind = { g: 'gate', z: 'zero' }[q.get('v')], first = function () { if (S.kind === 'time') recolor(); else still(); follow(); moved(); document.body.dataset.ready = '1'; };
-    var b0 = { 1: 1, 2: 2 }[q.get('b')] || 0; if (b0 && !kind) busNote('버스 자료를 받는 중입니다.');
-    Promise.all([kind ? layers().then(function () { S.kind = kind; }).catch(function (e) { if (window.console) console.warn(e); }) : null, b0 ? getBus(b0).then(function () { S.bus = b0; }).catch(function (e) { b0 = -1; if (window.console) console.warn(e); }) : null]).then(first).then(function () { if (b0 < 0) busNote('버스 자료를 받지 못해 전철만 보입니다.'); });
+    size(); bind(); var mk = ++S.ask, kind = { g: 'gate', z: 'zero' }[q.get('v')], first = function () { if (S.kind === 'time') recolor(); else still(); follow(); moved(); document.body.dataset.ready = '1'; };
+    var my = ++bus.ask, b0 = { 1: 1, 2: 2 }[q.get('b')] || 0; if (b0 && !kind) busNote('버스 자료를 받는 중입니다.');
+    Promise.all([kind ? layers().then(function () { if (mk === S.ask) S.kind = kind; }).catch(function (e) { if (window.console) console.warn(e); }) : null, b0 ? getBus(b0).then(function () { if (my === bus.ask) S.bus = b0; }).catch(function (e) { b0 = -1; if (window.console) console.warn(e); }) : null]).then(first).then(function () { if (b0 < 0 && my === bus.ask) busNote('버스 자료를 받지 못해 전철만 보입니다.'); });
     if (!raw.more) loadMore().then(function () {
       still(); document.body.dataset.gg = '1';
     }).catch(function (e) { raw.lost = true; if (S.kind !== 'time') show(); $('gg').textContent = '경기도 자료를 받지 못해 서울만 보입니다. '; if (window.console) console.warn(e); });

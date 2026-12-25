@@ -52,7 +52,7 @@ test('[v384] 화면의 전철 시간 = 길찾기(findRoute) 시간, 우리 집�
 });
 test('[v384] 지도를 누르면 집은 그대로, 가는 곳이 바뀐다 (회장 지적 12-25)', () => {
   const j = rd('js/home-page.js'), h = rd('home.html');
-  assert.match(j, /pick: 'to', bus: 0 \}/); assert.match(j, /if \(S\.pick === 'to'\) \{[^}]*setDest\(cellOf\(i\)\)/);
+  assert.match(j, /pick: 'to', bus: 0, ask: 0 \}/); assert.match(j, /if \(S\.pick === 'to'\) \{[^}]*setDest\(cellOf\(i\)\)/);
   assert.match(h, /data-p="to" aria-pressed="true">가는 곳</);
   const home = W.aptPlace(apts[100]), F = W.from(home, 'now'), all = W.fill(F);
   for (let c = 0; c < W.n; c += 1500) { const r = W.meet(F, W.cellPlace(c)); assert.ok(r ? Math.abs(all[c] - Math.min(250, r.min)) <= 1 : all[c] === 255, '칸 색 = 누른 값 ' + c); }

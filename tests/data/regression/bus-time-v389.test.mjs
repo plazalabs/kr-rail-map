@@ -58,3 +58,18 @@ test('[v389] 화면: 버스 코드와 자료는 누를 때만 받고, 배포 목
   assert.match(h, /id="by"[^>]*>.*data-b="0" aria-pressed="true">전철만.*data-b="1" aria-pressed="false">버스도/); assert.doesNotMatch(h, /<script[^>]*bus-time/); assert.match(p, /s\.src = 'js\/bus-time\.js'/);
   for (const f of ['bus-stops.bin', 'bus-names.json', 'bus-main.json', 'bus-main.bin', 'bus-town.json', 'bus-town.bin']) { assert.ok(b.includes(`'data/${f}'`), f); assert.ok(s.some(x => x.feeds.includes('data/' + f)), f); }
 });
+test('[v389] 자료를 받는 사이에 되돌려 누르면 앞서 누른 것은 없던 일이 된다 (버스·지도 고르기)', async () => {
+  const src = process.env.HOME_PAGE ? readFileSync(process.env.HOME_PAGE, 'utf8') : rd('js/home-page.js'), cut = n => { const a = src.indexOf('  function ' + n + '('), b = src.indexOf('\n  }', a); assert.ok(a > 0 && b > a, n); return src.slice(a, b + 4); };
+  const load = () => {   // 화면 없이 두 함수만 돌린다. 자료는 wait 에 모아 두었다가 시험이 풀어 준다
+    const c = vm.createContext({ log: [], wait: [], setTimeout: f => f(), window: {}, Promise });
+    vm.runInContext(`var S = { kind: 'time', bus: 0, ask: 0 }, bus = { ask: 0 }, said = '', $ = () => ({}), save = () => {}, track = () => {}, busNote = x => { said = x || ''; }, recolor = () => log.push('recolor ' + S.kind), still = () => log.push('still ' + S.kind);
+      var later = () => new Promise(ok => wait.push(ok)), getBus = later, layers = later;` + cut('setBus') + cut('setKind') + ';this.S = S; this.setBus = setBus; this.setKind = setKind; this.note = () => said;', c);
+    c.done = async () => { c.wait.splice(0).forEach(f => f()); for (let i = 0; i < 8; i++) await null; }; return c;
+  };
+  let c = load(); c.setBus(1); await c.done(); assert.equal(c.S.bus, 1); assert.deepEqual([...c.log], ['recolor time']);
+  c = load(); c.setBus(1); c.setBus(0); await c.done(); assert.equal(c.S.bus, 0, '전철만으로 되돌렸는데 버스가 켜짐'); assert.equal(c.note(), '');
+  c = load(); c.setBus(1); c.setBus(2); await c.done(); assert.equal(c.S.bus, 2);
+  c = load(); c.setBus(1); c.setKind('gate'); await c.done(); assert.equal(c.S.kind, 'gate'); assert.equal(c.S.bus, 1); assert.ok(!c.log.includes('recolor gate'), 'GTX 입구 지도에 걸리는 시간 값을 칠함');
+  c = load(); c.setKind('gate'); c.setKind('time'); await c.done(); assert.equal(c.S.kind, 'time', '걸리는 시간으로 되돌렸는데 GTX 입구로 바뀜');
+  c = load(); c.setKind('gate'); c.setKind('zero'); await c.done(); assert.equal(c.S.kind, 'zero');
+});

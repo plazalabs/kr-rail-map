@@ -6,7 +6,7 @@
  "summary": {
   "lines": 100,
   "open_lines": 68,
-  "open_pairs": 1471,
+  "open_pairs": 1470,
   "open_confirmed": 1462,
   "open_confirmed_pct": 99.4,
   "open_lines_all_confirmed": 65
@@ -1185,13 +1185,12 @@
   "taebaek-line": {
    "name": "태백선",
    "status": "open",
-   "stations": 22,
+   "stations": 21,
    "confirmed": 20,
    "sources": [
     "osm-geometry"
    ],
    "unconfirmed": [
-    "갈래호 승강장",
     "송학"
    ],
    "provisional": false,

@@ -1,8 +1,8 @@
 /* 역 데이터 중복 검사 — 같은 역이 두 번 들어 있으면 지도에 점이 두 개 찍힌다.
  *
- * 실제로 두 쌍이 있다.
+ * 실제로 두 쌍이 있었고 지금은 없다.
  *   (이수 / 총신대입구(이수) 148m 는 2026-11-13 회장님 결정으로 합쳤다 — data/fix_duplicates.js)
- *   고한 / 갈래호 승강장      191m — 태백선 개량 때 쓴 임시 승강장
+ *   (고한 / 갈래호 승강장 191m 는 v354 에서 갈래호를 뺐다 — 열차가 서지 않는 주민 모노레일)
  *
  * 지금은 지우지 않는다. 지우면 되돌릴 수 없고, 시세는 두 이름 모두에 붙여
  * 두었기 때문이다. 대신 **새 중복이 생기면 여기서 걸리게** 한다.
@@ -24,9 +24,7 @@ const stations = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/stations.geojs
 const F = stations.features;
 
 // 알려진 중복. 여기 없는 쌍이 나오면 실패한다.
-const KNOWN = [
-  ['고한', '갈래호 승강장'],
-];
+const KNOWN = [];
 
 const R = 6371000, D = Math.PI / 180;
 function hav(a, b) {

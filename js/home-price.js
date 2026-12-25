@@ -18,7 +18,8 @@
   }
   // 비슷했던 단지들만큼 올랐을 때의 값(계산)과 견주기: { won: 차이(백만 원), pct, say: '덜 오름' | '더 오름' | '' }. 「싸다」는 사라는 말로 읽혀 쓰지 않는다 (회장 결정 12-25 밤)
   function gap(o) { var d = o.now - o.exp, p = Math.round(Math.abs(d) / o.exp * 1000) / 10; return { won: Math.abs(d), pct: p, say: p < 0.5 ? '' : d < 0 ? '덜 오름' : '더 오름' }; }
-  function gapText(o) { var g = gap(o); return g.say ? (o.now < o.exp ? '−' : '+') + g.pct + '%' : '비슷함'; }
+  // 목록의 % : 부호만 적으면 값이 떨어진 줄 안다 (로컬 검사 v405). 무엇보다 낮은지를 숫자 바로 밑에 적는다
+  function gapText(o) { var g = gap(o); return g.say ? [g.pct + '% ' + (o.now < o.exp ? '낮음' : '높음'), '비슷했던 단지들보다'] : ['비슷함', '비슷했던 단지들과']; }
   function month(ym) { return 2000 + Math.floor(ym / 100) + '년 ' + ym % 100 + '월'; }
 
   // o: { price: create() 한 것, id, kind, won(만원), nameOf(id), near: [단지번호], go(id), pick(kind) }
@@ -36,7 +37,7 @@
     }
     line(box, r, won, el);
     el(box, 'p', 'pr-sub', '가장 최근 거래 ' + month(r.ym) + ', 전용 ' + r.size + '㎡, ' + won(r.last) + (r.rank ? '. 「지금」은 2026년 6~11월 거래 ' + r.nows + '건의 평균, 2006~2016년은 ' + r.olds + '건' : o.year >= 2014 ? '. 2014년 이후에 지은 단지라 옛날 값으로 견주지 않았습니다' : '. 2006~2016년이나 요즘 거래가 적어 견주지 않았습니다'));
-    var list = function (to, head, rows) { if (!rows.length) return; if (head) el(to, 'h4', '', head); var u = el(to, 'ul', 'places'); rows.forEach(function (x) { var li = el(u, 'li'), own = x.id != null && P.main(x.id) === me, can = x.id != null && !own && o.nameOf(x.id), b = el(li, can ? 'button' : 'div', own ? 'row own' : 'row'), s = el(b, 'span', '', x.id != null && o.nameOf(x.id) || x.name); el(s, 'small', '', x.area + '㎡ · ' + won(x.old) + ' → ' + won(x.now)); el(b, 'span', '', (own ? '이 단지 · ' : '') + gapText(x)); if (can) { b.type = 'button'; b.addEventListener('click', function () { o.go(x.id); }); } }); };
+    var list = function (to, head, rows) { if (!rows.length) return; if (head) el(to, 'h4', '', head); var u = el(to, 'ul', 'places'); rows.forEach(function (x) { var li = el(u, 'li'), own = x.id != null && P.main(x.id) === me, can = x.id != null && !own && o.nameOf(x.id), b = el(li, can ? 'button' : 'div', own ? 'row own' : 'row'), s = el(b, 'span', '', x.id != null && o.nameOf(x.id) || x.name); el(s, 'small', '', x.area + '㎡ · ' + won(x.old) + ' → ' + won(x.now)); var t = gapText(x); el(el(b, 'span', '', (own ? '이 단지 · ' : '') + t[0]), 'small', '', t[1]); if (can) { b.type = 'button'; b.addEventListener('click', function () { o.go(x.id); }); } }); };
     if (r.rank) {
       var K = P.kind(r.kind), fold = el(box, 'details', 'pr-fold'); list(box, '비슷했던 단지들보다 많이 오른 곳', K.slice(0, 3)); list(box, '덜 오른 곳', K.slice(-3).reverse()); box.append(fold);
       el(fold, 'summary', '', '옛날에 값이 같던 아파트 점 그림'); dots(fold, K, r, won, el);

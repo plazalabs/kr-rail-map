@@ -33,7 +33,7 @@
     if (f.card === 'reach') add(92, then ? 'now' : 'then', then ? '지금은 몇 단지?' : '2031년에는 몇 단지?', f.reach2 === undefined ? null : f.reach2.toLocaleString() + '단지');
     else if (['land', 'insight', 'lines'].indexOf(f.kind) < 0 && (then || !f.soon)) add(then ? 58 : saved === 99 ? 99 : saved >= GAIN ? 85 : 34, then ? 'now' : 'then', then ? '지금은?' : f.car ? '동부간선 지하도로가 열리면?' : '2031년에는?', time ? same(o) : null);
     if (f.kind !== 'gate') { var g = then ? f.gateThen : f.gate, soon = !then && !near(f.gate) && near(f.gateThen);
-      add(near(g) || soon ? 75 : 20, soon ? 'gate31' : 'gate', soon ? 'GTX가 열리면 입구까지는?' : '걸어서 GTX 입구까지는?', soon ? f.gateThen + '분' : g === undefined ? null : g === null ? '30분 넘음' : g + '분'); }
+      add(near(g) || soon ? 75 : 20, soon ? 'gate31' : 'gate', soon ? 'GTX가 열리면 입구까지는?' : '걸어서 GTX 입구까지는?', soon ? f.gateThen + '분' : g === undefined ? null : g === null ? !then && f.gateThen != null ? '2031년 ' + f.gateThen + '분' : '30분 넘음' : g + '분'); }
     if (f.kind !== 'zero') { var z = then ? f.zeroThen : f.zero; add(f.tf >= 2 ? 48 : 30, 'zero', '안 갈아타고 가는 도심은?', hubs(z)); }
     if (f.card !== 'like' && f.like != null) add(60, 'like', '비슷한데 더 빨리 가는 단지는?', f.like + '분');
     if (f.card !== 'reach') add(50, 'reach', f.dest + '까지 30분 안 동네는?', f.reach === undefined ? null : f.reach.toLocaleString() + '단지');

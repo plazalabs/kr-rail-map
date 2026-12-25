@@ -514,6 +514,11 @@
     return best;
   }
   function railLeg(g, tb) { return W.path(tb, { from: { i: g.ai, ids: [g.a] }, to: { i: g.bi, ids: g.b ? [g.b] : W.ids(g.bi) }, floor: g.floor }); }
+  // 갈아타는 횟수: 탄 것(버스와 전철)의 수에서 하나를 뺀 것
+  function turns(r, w) {
+    var n = function (p) { return p ? Math.max(1, p.legs.length) : 1; }; if (r.foot) return 0; if (!r.bus) return n(W.path(rail(w), r)) - 1;
+    return Math.max(0, r.legs.reduce(function (s, g) { return s + (g.k === 'walk' ? 0 : g.k === 'bus' ? 1 : n(railLeg(g, rail(w)))); }, 0) - 1);
+  }
   showPast.my = 0; var seenPast = '';
   // 단지 집값 (js/home-price.js): 「더 보기」를 펴거나 「이 단지는 어떤 곳?」을 열 때만 받는다
   var price = null;
@@ -733,12 +738,12 @@
     [H, V].forEach(function (q, i) { var c = document.createElement('span'), k = document.createElement('i'), b = document.createElement('strong'); c.className = 'who' + i; b.textContent = say(m[i], '분'); c.append(k, q.name + ' ', b); how.append(c); });
     ['', H.name, V.name].forEach(function (x, i) { var c = document.createElement('th'); if (i) { c.scope = 'col'; c.className = 'who' + (i - 1); } c.textContent = x; hr.append(c); }); head.append(hr); T.append(head, body); T.className = 'duel';
     row(D.label + '까지, 지금', w === 'now' ? m : o, '분', 1); row('2031년에는', w === 'now' ? o : m, '분', 1);
-    var rl = both(function () { return withBus(0, function () { var r = answer(w); if (!r) return null; var p = r.foot ? null : W.path(rail(w), r); return { min: r.min, tf: p ? Math.max(0, p.legs.length - 1) : 0 }; }); });
-    row('전철 갈아타기', rl.map(function (r) { return r && r.tf; }), '번', 1); row('한 번에 10분씩 더 얹으면', rl.map(function (r) { return r && r.min + r.tf * 10; }), '분', 1, false, '갈아타는 수고까지 넣은 셈');
+    var rl = both(function () { var r = answer(w); return r && { min: r.min, tf: turns(r, w) }; });   // 위의 「까지」 줄과 같은 길로 센다 (버스를 넣었으면 버스까지)
+    row(S.bus ? '갈아타기' : '전철 갈아타기', rl.map(function (r) { return r && r.tf; }), '번', 1); row('한 번에 10분씩 더 얹으면', rl.map(function (r) { return r && r.min + r.tf * 10; }), '분', 1, false, '갈아타는 수고까지 넣은 셈' + (S.bus ? ', 전철과 버스로' : ''));
     if (L) {
       var hb = [H, V].map(function (q) { return L.hubs(endsOf(q), w); }), ok = hb.map(function (h) { return h.every(function (x) { return x.best < Infinity; }); });
       row('세 도심 평균', hb.map(function (h, i) { return ok[i] ? Math.round(h.reduce(function (s, x) { return s + x.best; }, 0) / h.length) : null; }), '분', 1, false, '도심·여의도·강남, 전철로');
-      row('안 갈아타고 가는 도심', hb.map(function (h) { return h.filter(function (x) { return x.zero != null; }).length; }), '곳', 1, true);
+      row('안 갈아타고 가는 도심', hb.map(function (h) { return h.filter(function (x) { return x.zero != null; }).length; }), '곳', 1, true, '전철로');
       row('걸어서 GTX 입구까지', [H, V].map(function (q) { var g = L.gate(endsOf(q), w); return g ? Math.round(g.min) : '30분 넘음'; }), '분', 0);
       var g2 = [H, V].map(function (q) { var g = L.gate(endsOf(q), w); return g ? g.min : null; }), wg = HomeDuel.better(g2[0], g2[1], 1); if (wg) body.lastChild.children[wg < 0 ? 1 : 2].className = 'win' + (wg < 0 ? 0 : 1);
     }

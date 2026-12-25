@@ -12,7 +12,7 @@ test('[v403] 번호가 둘인 단지: 같은 동 목록에 자기가 안 나오�
   const other = apts.find(x => x[3] === by.get(7)[3] && x[2] === by.get(7)[2] && x[0] !== 7 && x[0] !== 3929 && P.of(x[0]).length), L = near(draw(other[0])).map(r => r.textContent); assert.equal(new Set(L).size, L.length);
 });
 test('[v403] 앞선 곳 목록에서 자기 줄은 「이 단지」이고 눌리지 않는다', () => {
-  const own = draw(P.kind(4)[0].id, 4).find(k => k.className === 'row own'); assert.equal(own.length, 1); assert.equal(own[0].tag, 'div'); assert.match(own[0].textContent, /이 단지 · \+/);
+  const own = draw(P.kind(4)[0].id, 4).find(k => k.className === 'row own'); assert.equal(own.length, 1); assert.equal(own[0].tag, 'div'); assert.match(own[0].textContent, /이 단지 · [\d.]+% 높음비슷했던 단지들보다/);
 });
 test('[v403] 마지막 거래가 2026년이 아니면 끝 숫자는 그 해 자리에, 해를 붙여서', () => {
   let n = 0; for (const [id, L] of Object.entries(D.apts)) for (const r of L) { const y = r[11], e = y.reduce((a, v, i) => v ? i : a, -1); if (e >= 20 || y.filter(Boolean).length < 5 || !by.has(+id) || n > 20) continue; n++; const t = draw(+id, r[0]).find(k => k.tag === 'text' && k.textContent.startsWith((2006 + e) + '년 평균 ')); assert.equal(t.length, 1, id); assert.ok(t[0].attr.x <= Math.max(150, 22 + e * 15.3 + 17)); } assert.ok(n > 5);

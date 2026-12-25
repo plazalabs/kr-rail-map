@@ -25,7 +25,7 @@ test('[v401] 그때 갔다면: 지금 값의 차이만 말한다', () => {
   assert.deepEqual(M.sizes(3929), M.sizes(7)); assert.ok(M.sizes(7).length);   // 개포주공7단지는 우리 목록에 번호가 둘
 });
 test('[v401] 단지 집값: 2016년 한 해가 아니라 2006~2016년 평균, 예상 값과 차례, 번호 둘인 단지', () => {
-  const V = createRequire(import.meta.url)(join(ROOT, 'js/home-price.js')), Q = V.create(J('data/apt-price.json')), b = Q.best(1737); assert.deepEqual([b.area, b.old, b.now, b.exp, b.rank, Q.kind(b.kind).length], [85, 403, 1011, 1067, 549, 884]); assert.equal(V.gapText(b), '−5.2%');
+  const V = createRequire(import.meta.url)(join(ROOT, 'js/home-price.js')), Q = V.create(J('data/apt-price.json')), b = Q.best(1737); assert.deepEqual([b.area, b.old, b.now, b.exp, b.rank, Q.kind(b.kind).length], [85, 403, 1011, 1067, 549, 884]); assert.deepEqual(V.gapText(b), ['5.2% 낮음', '비슷했던 단지들보다']);
   assert.equal(b.year[10], 43); assert.deepEqual(Q.of(3929), Q.of(7)); assert.equal(Q.best(-1), null); for (let k = 1; k <= 6; k++) Q.kind(k).forEach((o, i) => { assert.equal(o.rank, i + 1); assert.ok(o.id == null ? o.name : A.has(o.id)); });
   // 두 자료의 요즘 평균은 같은 값이다 (단지를 잘못 붙였으면 여기서 어긋난다)
   let n = 0; D.groups.forEach(g => { const r = Q.of(g[0]).find(x => x.area === g[1] && x.nows === g[4]); if (r) { n++; assert.equal(r.now * 100, g[3], String(g)); assert.equal(r.year[10] * 1000, g[2], String(g)); } }); assert.ok(n > 1450, String(n));

@@ -105,6 +105,21 @@ canvas{display:block;width:100%}
 .seg button{flex:1;min-height:46px;border:0;background:var(--card);font-size:16px;font-weight:600;color:var(--text2);cursor:pointer}
 .seg button:focus-visible{outline-offset:-3px}
 .seg button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.seg.small button{min-height:44px;font-size:14px;padding:0 4px}
+#offkey{font-weight:400}
+#more h2{margin:18px 0 0;font-size:16px;font-weight:600;line-height:1.4}
+#more p{margin:2px 0 8px;font-size:13px;color:var(--text2)}
+.bands{display:grid;grid-template-columns:auto 1fr auto;gap:7px 10px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}
+.bands i{display:block;position:relative;height:14px;background:linear-gradient(var(--border),var(--border)) 0/var(--a) 100% no-repeat}
+.bands i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--b);background:var(--s3)}
+.bands b{font-weight:600}
+.places{margin:0;padding:0;list-style:none;max-height:354px;overflow:hidden auto;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.places button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:4px 6px;border:0;border-bottom:1px solid var(--border);background:none;text-align:left;font-size:14px;cursor:pointer}
+.places li:last-child button{border-bottom:0}
+.places button:hover{background:var(--surface)}
+.places button:focus-visible{outline-offset:-3px}
+.places small{font-size:12px;color:var(--muted);margin-left:6px}
+.places span:last-child{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
 .when p{margin:0;min-height:45px}
 .when p.key{min-height:20px;margin-top:2px}
 .send{margin-top:14px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-weight:600;font-size:14px;cursor:pointer}
@@ -118,6 +133,7 @@ main{max-width:1320px;display:grid;grid-template:1fr auto auto 1fr/380px 1fr;col
 .say{grid-area:2/1;padding:0}.foot{grid-area:3/1;padding:0}.map{grid-area:1/2/5/3;margin:auto}
 h1{font-size:24px}.f::after{top:20px}.sug{left:0;right:0}
 .num{margin:10px 0 14px;min-height:122px}.num b{font-size:132px}
+body.layer .map{align-self:start;position:sticky;top:16px;margin:0 auto}
 .pt span{font-size:14px}#on span{font-size:13px}
 }
 </style>
@@ -128,30 +144,34 @@ h1{font-size:24px}.f::after{top:20px}.sug{left:0;right:0}
 <nav aria-label="다른 화면"><a href="./">지도</a><a href="gtx.html?ref=entry-nav">우리 역 몇분</a><a href="rank.html">축지법 랭킹</a><a href="board.html">게시판</a><a href="data.html">자료</a></nav></div></header>
 <main>
 <section class="say">
-<h1><span class="sr">우리 집에서 몇 분: </span><span class="f"><input id="home" role="combobox" aria-label="우리 집 — 단지·동·역 이름" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="done"></span><span id="gate"> 정문에서</span><br><span class="f"><input id="dest" role="combobox" aria-label="가는 곳 — 역이나 단지 이름" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="done"></span>까지</h1>
+<h1><span class="sr">우리 집에서 몇 분: </span><span class="f"><input id="home" role="combobox" aria-label="우리 집 — 단지·동·역 이름" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="done"></span><span id="gate"> 정문에서</span><br><span class="f"><input id="dest" role="combobox" aria-label="가는 곳 — 역이나 단지 이름" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="done"></span><span id="tail">까지</span></h1>
 <ul class="sug" id="sug" role="listbox" aria-label="고를 곳" hidden></ul>
 <div class="num" id="num" aria-live="polite"><b id="big">–</b><div class="how" id="how">자료를 받는 중입니다</div></div>
 <div class="seg" id="seg" role="group" aria-label="언제"><button type="button" data-y="now" aria-pressed="true">지금</button><button type="button" data-y="then" aria-pressed="false">2031년</button></div>
+<div class="seg small" id="kind" role="group" aria-label="지도에 볼 것"><button type="button" data-v="time" aria-pressed="true">걸리는 시간</button><button type="button" data-v="gate" aria-pressed="false">GTX 입구</button><button type="button" data-v="zero" aria-pressed="false">환승 0번</button></div>
 <div class="pick" id="pick" role="group" aria-label="지도를 누르면 바뀌는 곳"><span>지도를 누르면 바뀌는 곳</span><button type="button" data-p="to" aria-pressed="true">가는 곳</button><button type="button" data-p="from" aria-pressed="false">우리 집</button></div>
 </section>
 <div class="map" id="map"><canvas id="c" width="347" height="289" role="img" aria-label="서울 100미터 칸마다 직장 역까지 걸리는 시간 지도"></canvas><div class="pt" id="on" hidden><span></span></div><div class="pt" id="goal" hidden><span></span></div><div class="pt" id="pin" hidden><span></span></div><div class="zoom" role="group" aria-label="지도 크기"><button type="button" id="zin" aria-label="지도 크게">+</button><button type="button" id="zout" aria-label="지도 작게">−</button><button type="button" id="zall" aria-label="경기도까지 보기">경기</button></div></div>
 <section class="foot">
 <div class="rule" id="rule" aria-hidden="true"></div>
 <p class="key" id="means">색 = 우리 집에서 그곳까지 걸리는 시간</p>
-<p class="key"><span><i style="background:var(--off)"></i>걸어서 30분 안에 다니는 역이 없는 곳</span></p>
+<p class="key"><span><i style="background:var(--off)"></i><b id="offkey">걸어서 30분 안에 다니는 역이 없는 곳</b></span></p>
 <p class="key"><span><i style="background:var(--s3);opacity:.45"></i>옅은 곳 = 건물이 없는 땅(걷는 시간 어림)</span></p>
 <p class="key"><span><i style="background:var(--text);height:2px;vertical-align:middle"></i>굵은 선 = 서울 경계</span></p>
 <div class="when">
+<p class="key" id="plan" style="margin-bottom:8px" hidden>2031년은 공사 중인 노선이 계획대로 열린다고 본 추정입니다. 안 연 노선의 배차와 역 사이 시간도 추정입니다. <a href="data.html#plans">개통 계획</a></p>
 <p id="diff" role="status">2031년을 누르면 새 노선이 열려 빨라지는 동네가 보입니다.</p>
 <p class="key" id="gain" style="visibility:hidden"><span><i style="background:var(--g1)"></i>3분 이상 빨라짐</span><span><i style="background:var(--g2)"></i>10분 이상 빨라짐</span></p></div>
+<div id="more" hidden></div>
 <button type="button" class="send" id="send">이 화면 보내기</button>
 <p class="src bus">버스는 아직 넣지 않았습니다. 걷기와 전철만 잰 시간입니다.</p>
-<p class="src"><span id="basis">정문에서 잰 걷기에 출근 시간 전철(역에서 열차를 기다리는 시간도 넣음)을 더한 추정값입니다.</span> 2031년은 개통 계획대로 열렸을 때입니다. <a href="data.html">자료와 계산 방법</a><br><span id="gg">동두천·가평·포천은 준비 중입니다.</span><br>© OpenStreetMap contributors, Overture Maps Foundation</p>
+<p class="src"><span id="basis">정문에서 잰 걷기에 출근 시간 전철(역에서 열차를 기다리는 시간도 넣음)을 더한 추정값입니다.</span> 2031년은 개통 계획대로 열렸을 때입니다. <a href="data.html">자료와 계산 방법</a><br><span id="gg">동두천·가평·포천·안성은 아직 없습니다.</span><br>© OpenStreetMap contributors, Overture Maps Foundation</p>
 </section>
 </main>
 <script src="js/track.js"></script>
 <script src="js/route.js"></script>
 <script src="js/walk-time.js"></script>
+<script src="js/home-layers.js"></script>
 <script src="js/home-page.js"></script>
 <script src="js/sw-register.js"></script>
 </body>

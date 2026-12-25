@@ -26,7 +26,7 @@ const FILES = [
   'data/station-market.json', 'data/station-price.json', 'data/station-region.json',
   'data/fares-special.json', 'data/headways.json', 'data/rank-top.json', 'data/rank-station.json', 'data/station-trend.json', 'data/gtx-card.json',
   'data/headways-off.json', 'data/minute-value.json', 'data/ladder-index.json', 'data/ladder-series-seoul.json', 'data/plan5.geojson',
-  'data/walk-cells.json', 'data/walk-cells.bin', 'data/walk-apts.json', 'data/walk-gg.json', 'data/walk-gg.bin',
+  'data/walk-cells.json', 'data/walk-cells.bin', 'data/walk-apts.json', 'data/walk-gg.json', 'data/walk-gg.bin', 'data/centers.json',
 ];
 const DIRS = ['js', 'css', 'line', 'icons', 'image', 'vendor'];
 

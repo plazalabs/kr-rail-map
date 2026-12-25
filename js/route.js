@@ -1551,6 +1551,8 @@ const RouteFinder = (() => {
     const allow = (opts && opts.allow) || null;
     const noWait = !!(opts && opts.noWait);
     const peakWait = !!(opts && opts.peakWait) && !!headwayDoc;
+    // opts.direct: 갈아타지 않는 길만 — 같은 열차로 이어 달리거나 같은 승강장 맞은편(10초)으로 건너는 것, 9호선 일반↔급행까지 (환승 0번 지도, data/build_centers.js)
+    const direct = !!(opts && opts.direct);
     const lastOnly = (opts && opts.lastOnly) || null, lastNot = (opts && opts.lastNot) || null;   // 마지막에 타고 오는 노선 (allTimesFrom 의 firstOnly/firstNot 과 짝)
     const rev = getReverseAdj();
     const END = '\u0000end';
@@ -1586,6 +1588,7 @@ const RouteFinder = (() => {
         if (openOnly && !e.open && !(allow && allow.has(e.lineId))) continue;
         if (stageBlocked(e, openOnly, allow)) continue;
         const prevLine = runOf(e);
+        if (direct && (prevLine === null || (nextLine !== END && !sameService(nextLine, prevLine) && !expressSwap(prevLine, nextLine) && !isPlatformTransfer(v, prevLine, nextLine, u, nv)))) continue;
         if (nextLine === END && (lastOnly ? !(prevLine && lastOnly.has(baseOf(prevLine))) : lastNot && prevLine && lastNot.has(baseOf(prevLine)))) continue;
         // 같은 열차로 왔던 역으로 되돌아가기 금지 (u --prevLine--> v --nextLine--> u)
         if (u === nv && nextLine !== END && nextLine !== null && prevLine !== null && sameService(prevLine, nextLine)) continue;

@@ -1,4 +1,4 @@
-/* WalkTime — '우리 집 정문 → 걷기 → 전철 → 걷기 → 가는 곳' 시간 계산 (화면 home.html, v387)
+/* WalkTime — '우리 집 정문 → 걷기 → 전철 → 걷기 → 가는 곳' 시간 계산 (화면 home.html, v388)
  *
  * 표는 두 방향이다 (회장 지적 12-25: 집은 그대로 두고 가는 곳을 바꿔 가며 본다).
  *  - from(집)  : 우리 집 → 모든 칸. 지도를 누르면 가는 곳이 바뀐다 (기본)
@@ -45,6 +45,9 @@
     };
 
     var sets = {}; Object.keys(only).forEach(function (i) { sets[i] = new Set(only[i]); });
+    // 그때 그 GTX 승강장이 열려 있는가. 열려 있으면 승강장까지 걸어간 것도 그 역에 닿은 것이다 (안 보면 서울역 GTX 입구 앞이 서울역까지 37분이 된다)
+    var openNow = new Set(); o.lines.forEach(function (f) { var p = f.properties; if (!p.status || p.status === 'open') openNow.add(p.id); });
+    function live(i, when) { return S[i].some(function (id) { return ((o.stops && o.stops.get(id)) || []).some(function (l) { return sets[i].has(l) && (openNow.has(l) || (when === 'then' && till.has(l))); }); }); }   // 역이 실제로 서는 노선(stops)으로 본다: 삼성역은 A노선이 다녀도 아직 안 선다
     // 곳 → 탐색을 시작할(끝낼) 역들. 역을 고르면 어느 승강장이든 되고, 칸·아파트는 GTX 승강장과 일반 출구의 걷는 시간이 다르다
     function gates(pl) {
       if (pl.ids) return pl.ids.map(function (id) { return { id: id, w: 0, i: -1, only: null, not: null }; });
@@ -52,7 +55,7 @@
       return o;
     }
     // dir: 1 = 이 곳에서 모든 역으로, -1 = 모든 역에서 이 곳으로. 돌려주는 t 에는 이 곳 쪽 걷는 분(g.w)까지 들어 있다
-    function scan(pl, opt, dir, tb, floor) {
+    function scan(pl, opt, dir, tb, floor) {   // 역을 고른 쪽(g.i = -1)만 승강장 = 역으로 본다
       gates(pl).forEach(function (g) {
         var side = new Map(), per = new Map(), all = dir > 0 ? RF.allTimesFrom(g.id, Object.assign({ lastRide: side, firstOnly: g.only, firstNot: g.not }, opt))
           : RF.allTimesTo(g.id, Object.assign({ firstRide: side, lastOnly: g.only, lastNot: g.not }, opt));
@@ -63,7 +66,8 @@
         for (var i = 0; i < S.length; i++) for (var j = 0; j < S[i].length; j++) {
           var id = S[i][j], b = Infinity;
           if (only[i]) (per.get(id) || []).forEach(function (r) { if (sets[i].has(r[0])) b = Math.min(b, Math.round(r[1])); });
-          else if (id === g.id) b = 0;
+          if (id === g.id && (!only[i] || (g.i < 0 && live(i, tb.when)))) b = 0;
+          else if (only[i]) { /* 위에서 정함 */ }
           else if (!where.has(id)) { var v = all.get(id); if (v != null) b = v; }
           else (per.get(id) || []).forEach(function (r) { if (!where.get(id).has(r[0])) b = Math.min(b, Math.round(r[1])); });
           if (b + g.w < tb.t[i]) { tb.t[i] = b + g.w; tb.w[i] = g.w; tb.g[i] = g; tb.src[i] = floor; }
@@ -73,16 +77,30 @@
       });
     }
     // when: 'now' | 'then'. 표의 t = 역 차례 번호마다 분(Infinity = 못 감), w·g = 이 곳 쪽 걷는 분과 역, src = 1 이면 바닥값 조건
-    function make(pl, when, dir) {
+    function make(pl, when, dir, plus) {
       var tb = { t: new Float64Array(S.length).fill(Infinity), w: new Float64Array(S.length), g: [], src: [], at: new Map(), when: when, dir: dir, place: pl };
-      scan(pl, OPT[when], dir, tb, 0); if (when === 'then') scan(pl, OPT.floor, dir, tb, 1);
+      scan(pl, Object.assign({}, OPT[when], plus), dir, tb, 0); if (when === 'then') scan(pl, Object.assign({}, OPT.floor, plus), dir, tb, 1);
       return tb;
     }
     // 이 곳에서 걸어갈 수 있는 역 가운데 다니는 역이 하나라도 있는가
     function served(pl, when) { var own = new Set(gates(pl).map(function (g) { return g.id; })), ok = false; if (own.size) make(pl, when, 1).at.forEach(function (v, id) { if (!own.has(id)) ok = true; }); return ok; }
+    // 모든 역 차례 번호 → 이 곳, 갈아타지 않고 가는 길만 (환승 0번 지도 자료 만들기, data/build_centers.js)
+    function direct(pl, when) { return make(pl, when, -1, { direct: true, decisionExtra: 0 }).t; }
+    // GTX 가 서는 자리 [{ i: 역 차례 번호, now, then: 그때 서는 노선 글자 'AC' }]. 승강장을 따로 잰 역은 그 승강장, 아니면 일반 출구
+    function gtxStops() {
+      var L = new Map(o.lines.map(function (f) { return [f.properties.id, f.properties]; })), out = [], tag = function (l) { return l === 'great-train-express-line-a' ? 'A' : (/^gtx-([a-z])(-|$)/.exec(l) || [])[1]; };
+      S.forEach(function (ids, i) {
+        if (!only[i] && ids.some(function (id) { return where.has(id); })) return;
+        var a = new Set(), b = new Set();
+        ids.forEach(function (id) { (o.stops.get(id) || []).forEach(function (l) { var t = tag(l), p = L.get(l); if (!t || !p || (sets[i] && !sets[i].has(l))) return; t = t.toUpperCase(); if (!p.status || p.status === 'open') { a.add(t); b.add(t); } else if (till.has(l)) b.add(t); }); });
+        if (b.size) out.push({ i: i, ids: ids, now: Array.from(a).sort().join(''), then: Array.from(b).sort().join('') });
+      });
+      return out;
+    }
     function table(ids, when) { return make({ ids: ids }, when, -1); }
 
-    // 아파트 표에는 GTX 승강장이 가장 가까운 하나뿐이라(서울역은 A·B 두 곳) 나머지는 그 아파트가 선 칸의 걷기로 채운다
+    // 아파트 표에는 일반역 셋과 GTX 승강장 하나(가장 가까운 것)뿐이라 나머지는 그 아파트가 선 칸의 걷기로 채운다.
+    // 표에 없는 일반역은 표에 있는 셋보다 가까울 수 없다 → 셋 가운데 가장 먼 것보다 짧게 잡지 않는다
     var B = doc.box, grid = new Int32Array(B.w * B.h).fill(-1); for (var g = 0; g < n; g++) grid[(Y[g] - B.y) * B.w + X[g] - B.x] = g;
     function at(x, y) { x -= B.x; y -= B.y; return x < 0 || y < 0 || x >= B.w || y >= B.h ? -1 : grid[y * B.w + x]; }   // 그 자리의 칸 번호, 없으면 -1
     function near(x, y, far) {
@@ -93,9 +111,12 @@
     }
     function cellEnds(i) { var o = []; for (var p = start[i]; p < start[i + 1]; p += 3) o.push([bin[p] | bin[p + 1] << 8, bin[p + 2] / 5]); return o; }
     function aptEnds(a) {
-      var m = new Map(), c = near(a[6], a[7], 2);
-      for (var p = 8; p < a.length; p += 2) m.set(a[p], a[p + 1] / 5);
-      if (c >= 0) cellEnds(c).forEach(function (e) { if (only[e[0]] && !(m.get(e[0]) <= e[1])) m.set(e[0], e[1]); });
+      var m = new Map(), c = near(a[6], a[7], 2), far = 0, own = 0;
+      for (var p = 8; p < a.length; p += 2) { m.set(a[p], a[p + 1] / 5); if (!only[a[p]]) { own++; far = Math.max(far, a[p + 1] / 5); } }
+      if (c >= 0) cellEnds(c).forEach(function (e) {
+        if (only[e[0]]) { if (!(m.get(e[0]) <= e[1])) m.set(e[0], e[1]); }
+        else if (own >= 3 && !m.has(e[0])) m.set(e[0], Math.max(far, e[1]));
+      });
       return Array.from(m);
     }
     function cellPlace(i) { return { ends: cellEnds(i), x: X[i], y: Y[i] }; }
@@ -112,7 +133,7 @@
       var b = Infinity, k = 0, i = -1, id = null, g = null, fl = 0;
       if (q.ids) q.ids.forEach(function (x) {
         // 역을 고른 쪽: 그 역으로 바로 걸어가면 전철을 안 탄다
-        gates(tb.place).forEach(function (h) { if (h.id === x && h.w < b && !(h.only && tb.when === 'now')) { b = h.w; g = h; id = x; fl = 0; } });
+        gates(tb.place).forEach(function (h) { if (h.id === x && h.w < b && !(h.only && !live(h.i, tb.when))) { b = h.w; g = h; id = x; fl = 0; } });
         var p = tb.at.get(x); if (p && p.b < b) { b = p.b; g = p.g; id = x; fl = p.floor; }
       });
       else for (var n1 = 0; n1 < q.ends.length; n1++) { var e = q.ends[n1], v = tb.t[e[0]] + e[1]; if (v < b) { b = v; k = e[1]; i = e[0]; g = tb.g[i]; fl = tb.src[i]; } }
@@ -149,7 +170,7 @@
       var g = lng - 127, l = lat - 37.55, v = [1, g, l, g * l, l * l, g * g, g * g * l, g * l * l, l * l * l, g * g * g];
       return ['x', 'y'].map(function (k) { return doc.fit[k].reduce(function (s, a, i) { return s + a * v[i]; }, 0); });
     }
-    return { n: n, seoul: doc.n, x: X, y: Y, bare: bare, gu: doc.gu, cities: o.more ? o.more.doc.cities : [], view: doc.view, box: doc.box, dong: function (i) { return dongs[D[i]]; }, at: at, from: function (pl, when) { return make(pl, when, 1); }, to: function (pl, when) { return make(pl, when, -1); }, table: table, meet: meet, cellPlace: cellPlace, aptPlace: aptPlace, fill: fill, path: path, near: near, toCell: toCell, served: served, stops: function (i) { return (start[i + 1] - start[i]) / 3; } };
+    return { n: n, seoul: doc.n, x: X, y: Y, bare: bare, gu: doc.gu, cities: o.more ? o.more.doc.cities : [], view: doc.view, box: doc.box, dong: function (i) { return dongs[D[i]]; }, at: at, from: function (pl, when) { return make(pl, when, 1); }, to: function (pl, when) { return make(pl, when, -1); }, table: table, direct: direct, gtxStops: gtxStops, ends: cellEnds, ids: function (i) { return S[i]; }, meet: meet, cellPlace: cellPlace, aptPlace: aptPlace, fill: fill, path: path, near: near, toCell: toCell, served: served, stops: function (i) { return (start[i + 1] - start[i]) / 3; } };
   }
   var api = { create: create, NONE: NONE, YEAR: YEAR };
   global.WalkTime = api;

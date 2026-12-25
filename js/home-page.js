@@ -660,7 +660,7 @@
     }
     var h = document.createElement('p'); h.className = 'lead'; h.textContent = grow ? '계획대로 열리면 점수가 많이 높아질 동 차례' : '동 평균 점수 차례'; u.append(h);
     if (then) press(u, [[grow ? '점수 높은 차례로 보기' : '많이 높아질 차례로 보기', '', null, function () { var t = snap(NAME.score); t.sub = grow ? 's' : 'g'; step(t); top2(); }]]);
-    press(u, T.slice().sort(function (a, b) { return grow ? (b.then - b.now) - (a.then - a.now) : then ? a.b - b.b : a.a - b.a; }).map(function (r, j) { return [j + 1 + '. ' + r.name, grow ? up(r.then - r.now) : f(then ? r.then : r.now) + '점', r === mine, function () { var z = 4; glideTo(W.x[r.x] - box.x - SV.w / z / 2, W.y[r.x] - box.y - SV.h / z / 2, z); top2(); }, then ? grow ? f(r.now) + ' → ' + f(r.then) + '점' : '지금보다 ' + up(r.then - r.now) + ', 지금 ' + r.a + '번째' : '']; }));
+    press(u, T.slice().sort(function (a, b) { return grow ? (b.then - b.now) - (a.then - a.now) : then ? a.b - b.b : a.a - b.a; }).map(function (r, j) { return [j + 1 + '. ' + r.name, grow ? up(+f(r.then) - f(r.now)) : f(then ? r.then : r.now) + '점', r === mine, function () { var z = 4; glideTo(W.x[r.x] - box.x - SV.w / z / 2, W.y[r.x] - box.y - SV.h / z / 2, z); top2(); }, then ? grow ? f(r.now) + ' → ' + f(r.then) + '점' : '지금보다 ' + up(+f(r.then) - f(r.now)) + ', 지금 ' + r.a + '번째' : '']; }));
     plain('색 = 그 자리의 교통 종합 점수'); chips(MARKS.slice().reverse().map(function (m, i, all) { return ['--s' + m[1], i ? i === all.length - 1 ? m[0] + '점까지' : all[i + 1][0] + 1 + '~' + m[0] : all[1][0] + 1 + '점부터']; }));
     $('basis').textContent = '배점은 몇분컷이 정한 것입니다: 전철 35, 차 25, GTX 15, 버스 10, 지하도로 10, 큰길 5. 세 도심은 도심·여의도·강남입니다. 교통만 본 점수이고 집값·학교·살기 좋은지는 넣지 않았습니다. 0.3㎢보다 작은 동은 차례에서 뺐습니다.'; paint();
   }

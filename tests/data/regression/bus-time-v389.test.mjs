@@ -55,7 +55,7 @@ test('[v389] 버스에서 내려 전철을 타는 계산 = 그 역에서 떠나�
 });
 test('[v389] 화면: 버스 코드와 자료는 누를 때만 받고, 배포 목록과 출처 표에 있다', () => {
   const h = rd('home.html'), p = rd('js/home-page.js'), b = rd('tools/build_public.js'), s = J('data/sources.json').sources;
-  assert.doesNotMatch(h, /<script[^>]*bus-time/); assert.match(p, /s\.src = 'js\/bus-time\.js'/);
+  assert.doesNotMatch(h, /<script[^>]*bus-time/); assert.match(p, /script\('js\/bus-time\.js'\)/);
   for (const f of ['bus-stops.bin', 'bus-names.json', 'bus-main.json', 'bus-main.bin', 'bus-town.json', 'bus-town.bin']) { assert.ok(b.includes(`'data/${f}'`), f); assert.ok(s.some(x => x.feeds.includes('data/' + f)), f); }
 });
 test('[v389] 자료를 받는 사이에 되돌려 누르면 앞서 누른 것은 없던 일이 된다 (v390 질문 카드의 turn)', async () => {
@@ -63,8 +63,8 @@ test('[v389] 자료를 받는 사이에 되돌려 누르면 앞서 누른 것은
   const line = n => { const a = src.indexOf('  function ' + n + '('); assert.ok(a > 0, n); return src.slice(a, src.indexOf('\n', a)); }, one = src.match(/  var ONE = .*/)[0], names = src.match(/  var NAME = .*/)[0];
   const load = (ready) => {   // 화면 없이 상태 옮기는 함수만 돌린다. 자료는 wait 에 모아 두었다가 시험이 풀어 준다
     const c = vm.createContext({ log: [], wait: [], setTimeout: f => f(), window: ready ? { BusTime: 1 } : {}, Promise });
-    vm.runInContext(`var H = { key: 'h' }, D = { key: 'd' }, S = { home: H, dest: D, kind: 'time', when: 'now', bus: 0, car: 0, card: null, pick: 'to', ask: 0 }, trail = [], seen = [], L = null, bus = { ask: 0, sets: [1, 1], made: [1, 1, 1] }, view = {}, $ = () => ({}), save = () => {}, track = () => {}, hush = () => {}, ask = () => {}, follow = () => log.push('follow'), recolor = () => log.push('recolor ' + S.kind), still = () => log.push('still ' + S.kind), show = still, grid = () => null, fade = () => {}, colorsOf = () => {}, paint = () => {}, tables = new Map();
-      var later = () => new Promise(ok => wait.push(ok)), car = {}, getCar = later, getBus = later, layers = later, papers = later;` + [one, names, line('snap'), line('alike'), line('twin'), line('step'), line('back'), cut('turn'), cut('go'), cut('move2'), cut('setWhen')].join('\n') + ';trail = [snap("처음")];this.S = S; this.go = go; this.back = back; this.setWhen = setWhen; this.move2 = move2; this.names = () => trail.map(t => t.name).join(">");', c);
+    vm.runInContext(`var H = { key: 'h' }, D = { key: 'd' }, S = { home: H, dest: D, kind: 'time', when: 'now', bus: 0, car: 0, card: null, pick: 'to', ask: 0 }, trail = [], seen = [], L = null, bus = { ask: 0, sets: [1, 1], made: [1, 1, 1] }, view = {}, $ = () => ({}), save = () => {}, track = () => {}, hush = () => {}, ask = () => {}, follow = () => log.push('follow'), recolor = () => log.push('recolor ' + S.kind), still = () => log.push('still ' + S.kind), show = still, grid = () => null, carFit = t => t, top2 = () => {}, fade = () => {}, colorsOf = () => {}, paint = () => {}, tables = new Map();
+      var later = () => new Promise(ok => wait.push(ok)), car = {}, getCar = later, getBus = later, busReady = () => !!window.BusTime, layers = later, papers = later, getPrice = later;` + [one, names, line('snap'), line('alike'), line('twin'), line('step'), line('back'), cut('turn'), cut('go'), cut('move2'), cut('setWhen')].join('\n') + ';trail = [snap("처음")];this.S = S; this.go = go; this.back = back; this.setWhen = setWhen; this.move2 = move2; this.names = () => trail.map(t => t.name).join(">");', c);
     c.done = async () => { for (let k = 0; k < 3; k++) { c.wait.splice(0).forEach(f => f()); for (let i = 0; i < 12; i++) await null; } }; return c;
   };
   let c = load(1); c.go('bus'); await c.done(); assert.equal(c.S.bus, 1); assert.equal(c.names(), '처음>버스'); assert.deepEqual([...c.log], ['recolor time']);

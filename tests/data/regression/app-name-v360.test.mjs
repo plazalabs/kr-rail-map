@@ -35,12 +35,13 @@ test('[R-360b] 제목·로고·manifest = 몇분컷', () => {
   for (const f of line.slice(0, 5)) assert.match(read('line/' + f), /\| 몇분컷<\/title>/, f);
 });
 
-test('[R-360c] gtx.html 칸 이름 = 우리 역 몇분 (머리 메뉴 다섯 화면 · 툴바 · 폰 알약 · 바로가기)', () => {
+test('[R-360c] gtx.html 칸 이름 = 우리 역 몇분 (머리 메뉴 다섯 화면 · 툴바 · 바로가기)', () => {
   for (const f of ['board.html', 'data.html', 'gtx.html', 'rank.html']) {
     assert.match(read(f), /<a href="gtx\.html\?ref=entry-nav"( aria-current="page")?>우리 역 몇분<\/a>/, f);
   }
   const idx = read('index.html');
-  assert.match(idx, /id="m-gtx"[^>]*aria-label="우리 역 몇분 — 역별 개통 전후 걸리는 시간"[^>]*>.*<span>우리 역 몇분<\/span>/);
+  // 폰 알약은 v401 부터 우리 집 몇 분 (회장 결정 12-25). 우리 역 몇분은 툴바(폰에서는 더보기 시트)에 남는다
+  assert.match(idx, /id="m-gtx" href="home\.html\?ref=entry-map"[^>]*>.*<span>우리 집 몇 분<\/span>/);
   assert.match(idx, /class="tb-gtx"[^>]*>.*<span>우리 역 몇분<\/span>/);
   assert.match(read('js/gtx-link.js'), /'우리 역 몇분 카드로 보기 →'/);
   assert.match(read('gtx.html'), /<p class="name">우리 역 몇분<\/p>/);

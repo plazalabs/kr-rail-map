@@ -9,7 +9,7 @@ const UIJ = 'st-7777463060';          // 의정부 (카드 자료에 있음)
 const SINCHON2 = 'st-l2-sinchon';     // 신촌(2호선) — 동명역 신촌(경의선) st-2346858838 과 다른 카드
 const DONGNAE = 'st-289245376';       // 동래(부산) — 랭킹에는 있고 카드 자료에는 없음
 const SEOMYEON = 'st-5782717000';     // 서면(부산) — 카드 자료에 없음
-const NAV = [['지도', './'], ['우리 역 몇분', 'gtx.html?ref=entry-nav'], ['축지법 랭킹', 'rank.html'], ['게시판', 'board.html'], ['자료', 'data.html']];
+const NAV = [['지도', './'], ['우리 집 몇 분', 'home.html?ref=entry-nav'], ['우리 역 몇분', 'gtx.html?ref=entry-nav'], ['축지법 랭킹', 'rank.html'], ['게시판', 'board.html'], ['자료', 'data.html']];
 const LABEL = '우리 역 몇분 — 역별 개통 전후 걸리는 시간';
 
 async function prep(page, { seen = true } = {}) {
@@ -40,16 +40,16 @@ for (const [w, h] of [[360, 740], [390, 844], [1440, 900]]) {
     const errs = await prep(page, { seen: false });   // 처음 온 사람 (안내 카드도 떠 있는 상태)
     await page.goto('./');
     await mapReady(page);
-    const sel = mobile ? '#m-gtx' : '#toolbar .tb-gtx';
+    const sel = mobile ? '#m-gtx' : '#toolbar .tb-gtx:not(.tb-home)';   // v401: 폰 알약은 우리 집 몇 분
     const e = page.locator(sel);
     await expect(e).toBeVisible();
-    await expect(e).toHaveAttribute('aria-label', LABEL);
+    await expect(e).toHaveAttribute('aria-label', mobile ? '우리 집 몇 분 — 정문에서 직장 역까지 걸리는 시간 지도' : LABEL);
     if (!mobile) await expect(e).toHaveAttribute('title', LABEL);
     const box = await e.boundingBox();
     expect(box.height).toBeGreaterThanOrEqual(mobile ? 44 : 36);
     expect(box.x >= 0 && box.x + box.width <= w && box.y >= 0, '화면 안').toBe(true);
     // 다른 쪽 입구는 숨김 (휴대폰 더보기 시트에 PC 버튼이 섞이지 않게)
-    await expect(page.locator(mobile ? '#toolbar .tb-gtx' : '#m-gtx')).toBeHidden();
+    await expect(page.locator(mobile ? '#toolbar .tb-home' : '#m-gtx')).toBeHidden();
     if (mobile) {
       const ms = await page.locator('#m-search').boundingBox();
       expect(ms.x + ms.width <= box.x, '검색 칸과 겹치지 않음').toBe(true);
@@ -57,8 +57,8 @@ for (const [w, h] of [[360, 740], [390, 844], [1440, 900]]) {
     }
     expect(await e.evaluate(a => a.scrollWidth <= a.clientWidth + 1 && a.getClientRects().length === 1), '줄바꿈·잘림 없음').toBe(true);
     await e.click();
-    await expect(page).toHaveURL(/gtx\.html/);
-    await gtxReady(page);
+    await expect(page).toHaveURL(mobile ? /home\.html/ : /gtx\.html/);
+    if (mobile) await expect(page.locator('body')).toHaveAttribute('data-ready', '1', { timeout: 30000 }); else await gtxReady(page);
     await cameFrom(page, 'entry-map');
     expect(errs).toEqual([]);
     await ctx.close();
@@ -67,7 +67,7 @@ for (const [w, h] of [[360, 740], [390, 844], [1440, 900]]) {
 
 test('[R-93] 입구 글자 대비 — 테마 7종 모두 4.5 이상 (PC 테두리 버튼 · 휴대폰 알약)', async ({ browser }) => {
   const THEMES = ['light', 'dark', 'eclipse', 'pink', 'neon', 'hospital', 'win95'];
-  for (const [w, sel, mobile] of [[1440, '#toolbar .tb-gtx', false], [390, '#m-gtx', true]]) {
+  for (const [w, sel, mobile] of [[1440, '#toolbar .tb-gtx:not(.tb-home)', false], [390, '#m-gtx', true]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 844 }, isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block' });
     const page = await ctx.newPage();
     await prep(page);

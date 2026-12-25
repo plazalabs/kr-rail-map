@@ -26,7 +26,7 @@ const FILES = [
   'data/station-market.json', 'data/station-price.json', 'data/station-region.json',
   'data/fares-special.json', 'data/headways.json', 'data/rank-top.json', 'data/rank-station.json', 'data/station-trend.json', 'data/gtx-card.json',
   'data/headways-off.json', 'data/minute-value.json', 'data/ladder-index.json', 'data/ladder-series-seoul.json', 'data/plan5.geojson',
-  'data/walk-cells.json', 'data/walk-cells.bin', 'data/walk-apts.json', 'data/walk-apts-gg.json', 'data/permit.json', 'data/land-zone.json', 'data/land-road.json', 'data/land-redev.json', 'data/score.json', 'data/insight.json', 'data/score.bin', 'data/car-road.json', 'data/car-road.bin', 'data/walk-gg.json', 'data/walk-gg.bin', 'data/centers.json',
+  'data/walk-cells.json', 'data/walk-cells.bin', 'data/walk-apts.json', 'data/walk-apts-gg.json', 'data/permit.json', 'data/land-zone.json', 'data/land-road.json', 'data/land-redev.json', 'data/score.json', 'data/insight.json', 'data/pair.json', 'data/apt-price.json', 'data/score.bin', 'data/car-road.json', 'data/car-road.bin', 'data/walk-gg.json', 'data/walk-gg.bin', 'data/centers.json',
   'data/bus-stops.bin', 'data/bus-names.json', 'data/bus-main.json', 'data/bus-main.bin', 'data/bus-town.json', 'data/bus-town.bin',
 ];
 const DIRS = ['js', 'css', 'line', 'icons', 'image', 'vendor'];

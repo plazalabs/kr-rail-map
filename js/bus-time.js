@@ -138,14 +138,19 @@
       return { min: Math.round(b), bus: true, legs: L.filter(function (g) { return g.k !== 'walk' || g.min > 0; }), guess: L.some(function (g) { return g.guess; }) };
     }
     // ---- 버스 보기(v398): 이 곳에서 걸어서 10분 안에 서는 노선들과, 버스 한 번으로 닿는 분
+    // 자리 p 에서 타면 내릴 데가 있는가: 마지막·돌아 나오는 곳에서는 못 타고, 경기도 광역버스는 서울에서 타고 서울에서 못 내린다 (bus() 의 규칙과 같다)
+    function boards(r, p) {
+      if (skip[p]) return false; var cut = o.through ? -1 : r.turn, ban = r.kind === REGIONAL && seoul[at[p]];
+      for (var q = p + 1; q < r.z; q++) { if (!skip[q] && !(ban && seoul[at[q]])) return true; if (q === cut) return false; } return false;
+    }
     function here(pl) {
       var H = blank(n), list = []; feet(pl, 'now').forEach(function (f) { H[f[0]] = f[1]; });
-      R.forEach(function (r, k) { var m = Infinity, s = -1; for (var p = r.a; p < r.z - 1; p++) if (!skip[p] && H[at[p]] < m) { m = H[at[p]]; s = at[p]; } if (s >= 0) list.push({ k: k, name: r.name, kind: r.kind, every: r.wait * 2, walk: m, stop: s }); });   // 마지막 정류소에서는 탈 수 없다
+      R.forEach(function (r, k) { var m = Infinity, s = -1; for (var p = r.a; p < r.z - 1; p++) if (H[at[p]] < m && boards(r, p)) { m = H[at[p]]; s = at[p]; } if (s >= 0) list.push({ k: k, name: r.name, kind: r.kind, every: r.wait * 2, walk: m, stop: s }); });
       return { H: H, list: list.sort(function (a, b) { return a.walk + a.every / 2 - b.walk - b.every / 2 || a.k - b.k; }) };
     }
     function once(h, only) { return bus(h.H, 1, only); }
     // 한 번 타고 q 까지 { min, k: 노선 } | null
-    function direct(T, q) { var b = Infinity, s = -1; feet(q, 'now').forEach(function (f) { if (T.t[f[0]] + f[1] < b) { b = T.t[f[0]] + f[1]; s = f[0]; } }); if (!(b < 250)) return null; var k = 0; while (R[k].z <= T.on[s]) k++; return { min: Math.round(b), k: k }; }
+    function direct(T, q) { var b = Infinity, s = -1; feet(q, 'now').forEach(function (f) { if (T.t[f[0]] + f[1] < b) { b = T.t[f[0]] + f[1]; s = f[0]; } }); if (!(b < 250)) return null; var k = 0; while (R[k].z <= T.on[s]) k++; return { min: Math.round(b), k: k, stop: at[T.on[s]] }; }   // stop = 타는 정류소
     function paint(T) { var o = new Uint8Array(W.n).fill(NONE); for (var s = 0; s < n; s++) if (T.t[s] < 250) for (var p = cA[s]; p < cA[s + 1]; p++) { var v = Math.min(250, Math.round(T.t[s] + cW[p] / 20)); if (v < o[cI[p]]) o[cI[p]] = v; } return o; }
     // 노선이 서는 구·시 (서는 차례)
     function towns(k) { var o = [], r = R[k]; for (var p = r.a; p < r.z; p++) { var c = skip[p] ? -1 : cell[at[p]]; if (c < 0) continue; var g = W.dong(c).split(' ')[0]; if (o.indexOf(g) < 0) o.push(g); } return o; }

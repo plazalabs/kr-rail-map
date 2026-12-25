@@ -287,9 +287,11 @@
       "licence": "data-go-kr-open",
       "obtained": "국토교통부 실거래가 공개시스템 조건별 자료 (서울 아파트 매매)",
       "snapshot": "2006-01 ~ 2026-11",
-      "used_for": "서울 동마다 비슷한 아파트보다 집값이 앞선 정도 (교통과 집값 카드)",
+      "used_for": "서울 동마다 비슷한 아파트보다 집값이 앞선 정도 (교통과 집값 카드) · 2016년에 값이 같던 집 (그때 이 집 카드) · 단지 집값",
       "feeds": [
-        "data/insight.json"
+        "data/insight.json",
+        "data/pair.json",
+        "data/apt-price.json"
       ],
       "affects": [],
       "intermediate": [

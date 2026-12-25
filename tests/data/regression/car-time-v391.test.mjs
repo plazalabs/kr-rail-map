@@ -34,9 +34,9 @@ test('[v391] 그릴 길은 집에서 가는 곳 차례로 이어진다', () => {
 });
 test('[v391] 화면: 차 자료는 나중에 받고, 배포·출처·내려받기 안내가 있다', () => {
   const h = rd('home.html'), p = rd('js/home-page.js'), s = J('data/sources.json').sources, d = rd('data.html'), pub = rd('tools/build_public.js');
-  assert.doesNotMatch(h, /<script[^>]*car-time/); assert.match(p, /s\.src = 'js\/car-time\.js'/); assert.match(p, /saveData/);
+  assert.doesNotMatch(h, /<script[^>]*car-time/); assert.match(p, /script\('js\/car-time\.js'\)/); assert.match(p, /saveData/);
   for (const f of ['data/car-road.json', 'data/car-road.bin']) { assert.ok(pub.includes("'" + f + "'")); assert.ok(s.some(x => x.feeds.includes(f)), f); assert.ok(d.includes('href="' + f + '"'), 'ODbL: 자료를 받을 수 있게 ' + f); }
-  assert.match(p, /주차하는 시간은 빠짐/); assert.match(p, /2029년 완공 목표/);
+  assert.match(p, /주차하는 시간은 빠짐/); assert.match(p, /2029년 9월 목표였지만/);
 });
 test('[v391] 질문: 차가 10분 넘게 빠르면 맨 앞, 서울 밖이면 안 묻는다', () => {
   const A = req(join(ROOT, 'js/home-asks.js')), base = { card: null, kind: 'time', when: 'now', bus: 0, car: 0, dest: '강남역', apt: true, min: 38, walk: 3, tf: 0, other: 38, gate: null, gateThen: null, zero: [], zeroThen: [], like: 32, reach: 1200, info: 'x', carOk: true }, all = r => r.top.concat(r.rest);

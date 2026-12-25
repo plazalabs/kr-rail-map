@@ -10,8 +10,8 @@ const one = re => { const m = re.exec(P); assert.ok(m, String(re)); return m[0];
 const code = [one(/var KEY = \{[^}]*\};/), one(/var NAME = \{[^}]*\};/), one(/LIMS = \[[^\]]*\]/).replace(/^/, 'var ') + ';', cut('  function url(t, all)', '  function revisit(')].join('\n');
 const apts = [[1, '가', '구', '첫동'], [2, '나', '구', '동'], [3, '다', '구', '동']], dests = [{ ids: ['g'], key: 'sg', name: '강남', label: '강남역' }, { ids: ['s'], key: 'ss', name: '서울', label: '서울역' }];
 const calls = [], history = { pushState: (s, t, u) => calls.push(['push', JSON.parse(JSON.stringify(s)), u]), replaceState: (s, t, u) => calls.push(['replace', JSON.parse(JSON.stringify(s)), u]) };
-const M = new Function('apts', 'dests', 'W', 'FIRST', 'LAND', 'aptOf', 'cellOf', 'depart', 'foe', 'history', 'location', 'env', code + '\nvar S, trail; return { url, read, kept, pathOf, save: function (s, t, push) { S = s; trail = t; save(push); } };')(
-  apts, dests, { at: (u, v) => (u === 5 && v === -7 ? 9 : -1) }, { name: '가', dong: '첫동', dest: '강남' }, { z: 1, c: 1, w: 1, r: 1 }, a => ({ apt: a, key: 'a' + a[0] }), () => ({ spot: '5_-7', key: 'c9' }), d => ({ ...d }), h => ({ apt: apts[2], key: 'a3' }), history, { pathname: '/home.html' });
+const M = new Function('apts', 'dests', 'W', 'FIRST', 'LAND', 'aptOf', 'cellOf', 'depart', 'foe', 'history', 'location', 'extra', code + '\nvar S, trail; return { url, read, kept, pathOf, save: function (s, t, push) { S = s; trail = t; save(push); } };')(
+  apts, dests, { at: (u, v) => (u === 5 && v === -7 ? 9 : -1) }, { name: '가', dong: '첫동', dest: '강남' }, { z: 1, c: 1, w: 1, r: 1 }, a => ({ apt: a, key: 'a' + a[0] }), () => ({ spot: '5_-7', key: 'c9' }), d => ({ ...d }), h => ({ apt: apts[2], key: 'a3' }), history, { pathname: '/home.html' }, () => '');
 const flat = t => ({ ...t, home: t.home.key, dest: t.dest.key, vs: t.vs && t.vs.key });
 test('[v396] 상태 → 주소 → 상태가 그대로 돌아온다 (모든 카드 × 때 × 타는 것)', () => {
   const H = M.read(''), seen = [];

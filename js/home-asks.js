@@ -2,7 +2,7 @@
  *
  * 보기 열 가지를 단추로 늘어놓지 않는다. 지도 하나 + 답 한 장 + 그 집에서 눈에 띄는 질문 셋 (회장 결정 12-25).
  *  - 질문 오른쪽에는 개수가 아니라 답을 미리 적는다. 아직 못 센 답은 a = null → 화면이 「재 보기」라고 적는다.
- *  - 셋에 못 든 질문은 rest 로 준다 → 화면의 「다른 질문」에서 모두 누를 수 있다. 없어지는 기능이 없게.
+ *  - 셋에 못 든 질문은 rest 로, 네 묶음으로 나눈 것은 groups 로 준다 → 화면의 「다른 질문」에서 모두 누를 수 있다. 없어지는 기능이 없게.
  *  - 비슷한 단지: 세대수 0.7~1.4배, 준공 7년 안쪽 차이, 가는 곳까지 5분 이상 짧은 단지를 우리 집에서 가까운 차례로. 권하는 말은 쓰지 않는다.
  * 화면(document)을 안 쓴다 — node 시험이 그대로 부른다.
  */
@@ -10,15 +10,18 @@
   'use strict';
   var FAR_WALK = 15, NEAR_GATE = 15, GAIN = 5, SOME = 0.7, MORE = 1.4, AGE = 7, REACH = 30, FASTER = 10;
 
+  // 셋에 못 든 질문은 네 묶음으로 접는다 (회장 결정 12-25). 새 질문을 만들면 여기에도 넣을 것 — 빠지면 시험이 잡는다
+  var GROUPS = [['가는 길', ['time', 'rail', 'bus', 'town', 'car', 'morn', 'eve', 'then', 'now', 'lines', 'zero', 'gate', 'gate31']], ['동네', ['reach', 'wave', 'score']], ['견주기', ['like', 'duel', 'swap', 'gu']], ['땅과 집값', ['land', 'insight', 'info']]];
+
   // f: { card, kind, when, bus, car(0 | 1 출근 | 2 낮 | 3 저녁), carOk(두 곳 다 서울), carMin([출근, 낮, 저녁] | undefined), carThen, place, dest(이름), apt, min(지금 보는 답, 없으면 null), walk(타는 역까지), tf(갈아타는 횟수), other(다른 때의 분),
-  //      railMin, busMin(모르면 undefined), townMin, gate, gateThen(분 | null), zero(도심 이름들), zeroThen, like(첫 단지의 분 | null), reach·reach2(단지 수, 다른 때의 단지 수), info(짧은 답), seen(본 질문들) }
+  //      railMin, busMin(모르면 undefined), townMin, gate, gateThen(분 | null), zero(도심 이름들), zeroThen, like(첫 단지의 분 | null), reach·reach2(단지 수, 다른 때의 단지 수), info(짧은 답), score(그 집의 종합 점수, 자료를 안 받았으면 없음), past(「그때 이 집」 카드가 떴나 — 떴으면 「새 노선이 열릴 동네」는 그 카드 밑 「더 보기」에 있다), seen(본 질문들) }
   function asks(f) {
     var Q = [], min = function (v) { return v === undefined ? null : v === null ? '길 없음' : v + '분'; };
     var same = function (v) { return v === undefined ? null : v === f.min ? '그대로' : min(v); };
     var add = function (w, k, q, a) { Q.push({ w: w, k: k, q: q, a: a }); };
     var time = f.kind === 'time' && !f.card, then = f.when === 'then', near = function (v) { return v != null && v <= NEAR_GATE; };
     var hubs = function (z) { return z === undefined ? null : !z ? '걸어갈 역 없음' : z.length === 3 ? '세 곳 다' : z.length ? z.join('·') : '없음'; };
-    if (!time) add(100, 'time', f.dest + '까지 몇 분?', min(f.min));
+    if (!time) add(100, 'time', (then && ['land', 'insight', 'lines'].indexOf(f.kind) >= 0 ? '2031년에 ' : '') + f.dest + '까지 몇 분?', min(f.min));
     if (time && f.bus) add(70, 'rail', '전철만 타면?', same(f.railMin));
     if (time && f.car) add(90, 'rail', '전철로 가면?', min(f.railMin));
     var C = f.carMin || [];   // 차: 전철보다 10분 넘게 빠르면 앞으로. 이미 차를 보고 있으면 저녁(또는 아침)에는?
@@ -35,11 +38,11 @@
     if (f.card !== 'like' && f.like != null) add(60, 'like', '비슷한데 더 빨리 가는 단지는?', f.like + '분');
     if (f.card !== 'reach') add(50, 'reach', f.dest + '까지 30분 안 동네는?', f.reach === undefined ? null : f.reach.toLocaleString() + '단지');
     if (f.kind !== 'duel') add(f.card ? 66 : 52, 'duel', '다른 집과 견주면?', '맞대결'); else add(88, 'swap', '두 집을 바꿔 보면?', '자리 바꾸기');
-    if (f.kind !== 'wave') add(f.card === 'reach' ? 78 : 46, 'wave', f.dest + '까지 30분 물결은?', '지도로 보기');
+    if (f.kind !== 'wave') add(f.card === 'reach' ? 78 : 46, 'wave', f.dest + '까지 30분 안 지도', '지도로 보기');
     if (f.kind !== 'gu') add(f.kind === 'wave' || f.card === 'reach' ? 74 : 44, 'gu', '구마다 견주면?', '평균 몇 분');
-    if (f.seoul !== false && f.kind !== 'score') add(f.kind === 'land' ? 72 : 43, 'score', '교통 종합 점수는?', '100점 만점');
+    if (f.seoul !== false && f.kind !== 'score') add(f.kind === 'land' ? 72 : 43, 'score', '교통 종합 점수는?', f.score == null ? null : f.score.toFixed(1) + '점');
     if (f.kind !== 'lines') add(f.bus ? 73 : f.walk > FAR_WALK || f.min == null ? 76 : 41, 'lines', '집 앞 버스는 어디로 가?', '노선 보기');
-    if (f.seoul && f.kind !== 'insight') add(then && time ? 51 : f.kind === 'score' ? 73 : 41, 'insight', '새 노선이 열릴 동네, 집값은?', '교통과 집값');
+    if (f.seoul && f.kind !== 'insight' && !f.past) add(5, 'insight', '새 노선이 열릴 동네, 집값은?', '교통과 집값');
     if (f.kind !== 'land') add(f.card === 'info' ? 76 : time && !f.bus && !f.car ? 74 : 42, 'land', '집 둘레는 어떤 땅?', '용도지역·큰길·정비구역');
     if (f.card !== 'info' && f.apt) add(40, 'info', '이 단지는 어떤 곳?', f.info || null);
     var seen = f.seen || [];
@@ -47,7 +50,8 @@
     Q.forEach(function (q, i) { q.i = i; if (seen.indexOf(q.k) >= 0) q.w -= 60; if (/^(그대로|없음|30분 넘음|길 없음|걸어갈 역 없음)$/.test(q.a || '')) q.w -= 25; });
     Q.sort(function (a, b) { return b.w - a.w || a.i - b.i; });
     var out = Q.map(function (q) { return { k: q.k, q: q.q, a: q.a }; });
-    return { top: out.slice(0, 3), rest: out.slice(3) };
+    var rest = out.slice(3);
+    return { top: out.slice(0, 3), rest: rest, groups: GROUPS.map(function (g) { return { name: g[0], list: rest.filter(function (q) { return g[1].indexOf(q.k) >= 0; }) }; }).filter(function (g) { return g.list.length; }) };
   }
 
   // list = [{ a: 단지, y: 준공 연도 }], home = 그 가운데 하나, own = 우리 집의 분, time(a) = 그 단지의 분(없으면 null)

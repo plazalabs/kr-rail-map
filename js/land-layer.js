@@ -11,7 +11,7 @@
     w: { name: '큰길 (광로·대로)', file: 'land-road', head: '큰길 (광로·대로)', note: '선 = 폭 25m가 넘는 길. 서울과 경기도', key: [['w4', '폭 50m부터'], ['w3', '35~50m'], ['w2', '25~35m'], ['w1', '폭이 고르지 않아 모름']] },
     z: { name: '용도지역', file: 'land-zone', head: '용도지역 (도시계획)', note: '색 = 도시계획으로 정한 땅의 쓰임. 서울과 경기도', key: [['z1', '상업지역'], ['z2', '준주거지역'], ['z3', '준공업지역']] },
     c: { name: '중심지', file: 'land-zone', head: '서울 중심지 75곳', note: '서울 도시기본계획이 정한 곳, 2021년 기준', key: [['c1', '도심 3'], ['c2', '광역중심 7'], ['c3', '지역중심 12'], ['c4', '지구중심 53']] },
-    r: { name: '정비구역', file: 'land-redev', head: '정비구역 (서울)', note: '색 = 재개발·재건축 따위가 나아간 단계. 자료는 늦을 수 있습니다', key: [['r1', '준비(테두리만)'], ['r2', '구역 정함'], ['r3', '조합'], ['r4', '허가'], ['r5', '공사 중'], ['r6', '끝남']] }
+    r: { name: '정비구역', file: 'land-redev', head: '정비구역 (서울)', note: '색 = 재개발·재건축 따위가 나아간 단계. 자료는 늦을 수 있습니다', key: [['r1', '준비·큰 묶음(테두리만)'], ['r2', '구역 정함'], ['r3', '조합'], ['r4', '허가'], ['r5', '공사 중'], ['r6', '끝남']] }
   };
   var LIGHT = { z1: '#d63d3d', z2: '#e8962e', z3: '#7a5bc7', c1: '#7a1f5c', c2: '#b0447f', c3: '#cf7fa8', c4: '#e0b0c8', w1: '#8e979f', w2: '#5f86c9', w3: '#1b64da', w4: '#0a1f4d', r1: '#7d868e', r2: '#9ccfb0', r3: '#4fae7a', r4: '#1f8453', r5: '#0b4f30', r6: '#a9a49a' };
   var DARK = { z1: '#f0605c', z2: '#f2ae4e', z3: '#a48bea', c1: '#ffc4e2', c2: '#ea86b9', c3: '#b05c88', c4: '#76435f', w1: '#8b949c', w2: '#5f86c9', w3: '#82adfa', w4: '#f1f6ff', r1: '#a0a8b0', r2: '#2f6b4a', r3: '#3f9a68', r4: '#6fcf99', r5: '#c8f7dc', r6: '#6d6961' };
@@ -45,7 +45,7 @@
     if (on === 'w') map.addLayer({ id: 'land-line', type: 'line', source: SRC, layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['match', ['get', 'k'], 'w4', 3, 'w3', 2, 'w2', 1, 0] }, paint: { 'line-color': col, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, ['match', ['get', 'k'], 'w4', 2, 'w3', 1.2, 'w2', 0.7, 0.5], 12, ['match', ['get', 'k'], 'w4', 5, 'w3', 3.4, 'w2', 2.2, 1.6], 16, ['match', ['get', 'k'], 'w4', 14, 'w3', 10, 'w2', 7, 5]] } }, under);
     else {
       map.addLayer({ id: 'land-fill', type: 'fill', source: SRC, filter: ['all', ['!=', ['get', 'k'], 'r1'], ['!=', ['get', 'wide'], 1]], paint: { 'fill-color': col, 'fill-opacity': on === 'c' ? 0.6 : 0.8 } }, under);
-      map.addLayer({ id: 'land-edge', type: 'line', source: SRC, paint: { 'line-color': col, 'line-width': 1.2 } }, under);
+      map.addLayer({ id: 'land-edge', type: 'line', source: SRC, paint: { 'line-color': ['case', ['==', ['get', 'wide'], 1], (dark() ? DARK : LIGHT).r1, col], 'line-width': 1.2 } }, under);
     }
     dim();
   }
@@ -85,7 +85,7 @@
     if (price) price.addEventListener('change', function () { if (price.checked && on) set(null); });
     if (plan) plan.addEventListener('change', function () { setTimeout(dim, 0); });
   }
-  var api = { init: init, set: set, restore: function () { if (on) { add(); legend(); } }, sync: dim, isOn: function () { return on; }, name: function () { return on ? KINDS[on].name : ''; }, geo: geo, build: build, FIT: FIT, KINDS: KINDS, LIGHT: LIGHT, DARK: DARK };
+  var api = { init: init, set: set, restore: function () { if (on) { add(); legend(made[on] ? '' : '자료를 받는 중입니다.'); } }, sync: dim, isOn: function () { return on; }, name: function () { return on ? KINDS[on].name : ''; }, geo: geo, build: build, FIT: FIT, KINDS: KINDS, LIGHT: LIGHT, DARK: DARK };
   global.LandLayer = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

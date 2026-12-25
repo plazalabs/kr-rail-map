@@ -9,7 +9,7 @@ const UIJ = 'st-7777463060';          // 의정부 (카드 자료에 있음)
 const SINCHON2 = 'st-l2-sinchon';     // 신촌(2호선) — 동명역 신촌(경의선) st-2346858838 과 다른 카드
 const DONGNAE = 'st-289245376';       // 동래(부산) — 랭킹에는 있고 카드 자료에는 없음
 const SEOMYEON = 'st-5782717000';     // 서면(부산) — 카드 자료에 없음
-const NAV = [['지도', './'], ['우리 역 몇분', 'gtx.html?ref=entry-nav'], ['축지법 랭킹', 'rank.html'], ['게시판', 'board.html'], ['자료', 'data.html']];
+const NAV = [['지도', './'], ['우리 집 몇 분', 'home.html?ref=entry-nav'], ['우리 역 몇분', 'gtx.html?ref=entry-nav'], ['축지법 랭킹', 'rank.html'], ['게시판', 'board.html'], ['자료', 'data.html']];
 const LABEL = '우리 역 몇분 — 역별 개통 전후 걸리는 시간';
 
 async function prep(page, { seen = true } = {}) {
@@ -47,13 +47,13 @@ test('[R-93] 머리 메뉴 네 화면 + 지도 입구: 글자·순서·주소가
   await page.goto('./');
   // 지도는 머리 메뉴가 없다 — 같은 이름의 입구가 머리 메뉴와 같은 화면(경로)으로 가는지 본다. ?ref= 는 들어온 곳 표시라 다르다
   const path = h => h.split('?')[0];
-  const tb = page.locator('#toolbar .tb-gtx');
+  const tb = page.locator('#toolbar .tb-gtx:not(.tb-home)');
   await expect(tb).toHaveText(/^우리 역 몇분/);
-  expect(path(await tb.getAttribute('href'))).toBe(path(NAV[1][1]));
+  expect(path(await tb.getAttribute('href'))).toBe(path(NAV[2][1]));
   expect(path(await page.locator('#m-gtx').getAttribute('href'))).toBe(path(NAV[1][1]));
-  await expect(page.locator('#m-gtx')).toHaveText(NAV[1][0]);
-  expect(await page.locator('#tabbar [data-tab="board"]').getAttribute('href')).toBe(NAV[3][1]);
-  await expect(page.locator('#tabbar [data-tab="board"] span').first()).toHaveText(NAV[3][0]);
+  await expect(page.locator('#m-gtx')).toHaveText(NAV[1][0]);   // v401: 폰 알약 = 우리 집 몇 분
+  expect(await page.locator('#tabbar [data-tab="board"]').getAttribute('href')).toBe(NAV[4][1]);
+  await expect(page.locator('#tabbar [data-tab="board"] span').first()).toHaveText(NAV[4][0]);
 });
 
 for (const w of [360, 390, 768, 1280, 1920]) {

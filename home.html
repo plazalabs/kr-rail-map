@@ -55,8 +55,9 @@ main{max-width:520px;margin:0 auto}
 h1{margin:0;font-size:20px;font-weight:600;line-height:44px;letter-spacing:-.02em}
 .f{position:relative;display:inline-block;vertical-align:top;height:44px}
 .f input{height:44px;padding:0 20px 0 0;border:0;border-radius:0;background:none;font-weight:600;letter-spacing:-.02em;text-overflow:ellipsis;cursor:pointer;outline-offset:-2px}
-.f input:focus{cursor:text}
+.f input:focus{cursor:text}#gate{white-space:nowrap}
 .f::before{content:"";position:absolute;left:0;right:0;bottom:7px;height:1.5px;background:var(--text);pointer-events:none}
+.f.new::before{background:var(--accent)}.f.new::after{border-top-color:var(--accent)}.f input::placeholder{color:var(--accent);opacity:1}
 .f::after{content:"";position:absolute;right:3px;top:19px;border:5px solid transparent;border-top:6px solid var(--text);border-bottom:0;pointer-events:none}
 .sug{position:absolute;z-index:5;left:20px;right:20px;margin:0;padding:0;list-style:none;background:var(--card);border:1px solid var(--text);max-height:310px;overflow:hidden auto}
 .sug li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:4px 14px;cursor:pointer}
@@ -64,7 +65,7 @@ h1{margin:0;font-size:20px;font-weight:600;line-height:44px;letter-spacing:-.02e
 .sug li.no{color:var(--text2);cursor:default;font-size:14px}
 .sug li.hd{min-height:32px;padding:4px 14px;font-size:12px;font-weight:600;color:var(--text2);background:var(--surface);cursor:default}
 .sug span{color:var(--muted);font-size:13px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.card{padding:14px 20px 0}
+.card{padding:8px 20px 0}
 .trail{display:flex;flex-wrap:wrap;align-items:center;margin:-10px 0 0 -6px;font-size:14px}
 .trail button{min-height:44px;padding:0 6px;border:0;background:none;color:var(--accent);font-weight:500;cursor:pointer}
 .trail b{padding:0 6px;font-weight:600}.trail i{font-style:normal;color:var(--muted)}
@@ -79,14 +80,17 @@ h1{margin:0;font-size:20px;font-weight:600;line-height:44px;letter-spacing:-.02e
 .asks b.no{font-weight:500;font-size:14px;color:var(--muted)}
 .asks button::after{content:"";flex:0 0 auto;width:7px;height:7px;border:solid var(--muted);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
 .asks p{margin:0;padding:15px 20px;font-size:14px;color:var(--muted)}
-.other{min-height:46px;margin-left:-6px;padding:0 6px;border:0;background:none;font-size:14px;font-weight:600;color:var(--accent);cursor:pointer}
+.other{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.other button{flex:1 1 auto;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:14px;font-weight:600;color:var(--text2);white-space:nowrap;cursor:pointer}
+.other button:hover{background:var(--surface)}.other button[aria-expanded=true]{background:var(--text);border-color:var(--text);color:var(--bg)}
+.asks.sub{min-height:0;margin-top:10px}
 .rows{margin-top:12px}
 .rows p{margin:0 0 6px;font-size:13px;color:var(--text2)}
 .places button[aria-pressed=true]{font-weight:700}.places button[aria-pressed=true] span:first-child::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:2px}
-.rule.chips{display:flex;flex-wrap:wrap;gap:4px 14px;height:auto;padding:0;font-size:14px}.rule.chips span{display:flex;align-items:center;gap:6px}.rule.chips i{width:14px;height:14px;border-radius:3px}body.land .when2,body.still .when2{display:none}body.land .foot>.key:not(#means):not(:has(#offkey)){display:none}body.land #means{display:block}
+.rule.chips{display:flex;flex-wrap:wrap;gap:4px 14px;height:auto;padding:8px 0 2px;font-size:14px}.rule.chips span{display:flex;align-items:center;gap:6px}.rule.chips i{width:14px;height:14px;border-radius:3px}body.land .when2,body.still .when2{display:none}body.land .legend .bare,body.land .legend .edge{display:none}
 .duel{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.duel th,.duel td{padding:9px 0 9px 10px;border-bottom:1px solid var(--border);text-align:right;vertical-align:top;font-weight:600}.duel tbody th{padding-left:0;text-align:left;font-weight:400;color:var(--text2)}.duel th small{display:block;font-size:12px;color:var(--muted)}.duel thead th{font-size:13px;line-height:1.35;max-width:110px;overflow-wrap:anywhere}
 .duel td{white-space:nowrap}.duel td.win0{color:var(--da)}.duel td.win1{color:var(--db)}.duel .who0{color:var(--da)}.duel .who1{color:var(--db)}.how .who0 i,.how .who1 i{display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--d1);border-radius:50%}.how .who1 i{background:var(--d5);border-radius:0;transform:rotate(45deg) scale(.85)}.rows p.lead{margin:0 0 8px;font-size:15px;color:var(--text)}
-body.duel .foot>.key:not(#means):not(:has(#offkey)):not(:has([style*=height])){display:none}
+body.duel .legend .bare{display:none}
 .places.hours span:last-child{text-align:right}
 .rows dl{margin:0;border-top:1px solid var(--border)}
 .rows dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--border)}
@@ -105,7 +109,8 @@ body.duel .foot>.key:not(#means):not(:has(#offkey)):not(:has([style*=height])){d
 .pick span{margin-right:auto}
 .pick button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-weight:600;color:var(--text2);cursor:pointer}
 .pick button[aria-pressed=true]{background:var(--text);border-color:var(--text);color:var(--bg)}
-.map{overflow:hidden;position:relative;margin:8px auto 0;touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.mapbox{margin:8px auto 0}
+.map{overflow:hidden;position:relative;touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
 canvas{display:block;width:100%}
 .map.zoomed{touch-action:none;cursor:grab}
 .map.drag{cursor:grabbing}
@@ -133,8 +138,11 @@ canvas{display:block;width:100%}
 .pt.low.flip span{left:auto;right:-6px}
 .pt.high span{top:auto;bottom:9px;left:-6px}
 .pt.high.flip span{left:auto;right:-6px}
-.foot{padding:0 20px 28px}
-.rule{position:relative;height:46px;margin-top:12px}
+.foot{padding:12px 20px 28px}
+.legend{padding:0 20px}.legend #means{white-space:normal;margin:0}
+.legend summary{line-height:26px;cursor:pointer;list-style:none}.legend summary::-webkit-details-marker{display:none}
+.legend summary::after{content:"";display:inline-block;width:6px;height:6px;margin:0 3px 3px 5px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}.legend details[open] summary::after{transform:rotate(225deg);margin-bottom:-1px}.legend .flat summary{pointer-events:none}.legend .flat summary::after{display:none}
+.rule{position:relative;height:42px}
 .rule .bar{position:absolute;inset:8px 0 auto;height:12px;display:flex}
 .rule .bar i{display:block;height:100%}
 .rule em{position:absolute;top:24px;font-style:normal;font-size:12px;color:var(--muted);transform:translateX(-50%);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -158,16 +166,32 @@ canvas{display:block;width:100%}
 .places small{font-size:12px;color:var(--muted);margin-left:6px}.rows .places button{padding:7px 2px}.rows .places small{display:block;margin:0;font-size:13px}.rows .places span:first-child{font-weight:600}.rows .places span:last-child{font-size:16px;font-weight:700}
 .places span:last-child{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
 .when p{margin:0;min-height:45px}
-.when p.key{min-height:20px;margin-top:2px}
+.when p.key{min-height:20px;margin-top:2px}.legend #gain{padding:2px 0}
 .send{margin-top:14px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-weight:600;font-size:14px;cursor:pointer}
 .send:hover{background:var(--surface)}
+.past{margin-top:20px;padding-top:20px;border-top:1px solid var(--border)}
+.past h2{margin:0;font-size:22px;line-height:1.3;letter-spacing:-.02em}.past p{margin:0}.past .pa-k{margin-bottom:2px;font-size:14px;font-weight:600;color:var(--muted)}
+.past .pa-size{margin-top:6px}.pa-size{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;font-size:14px;color:var(--text2)}.pa-size button{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-weight:600;cursor:pointer}.pa-size button[aria-pressed=true]{background:var(--text);border-color:var(--text);color:var(--bg)}
+.pa-fig{position:relative;margin-top:6px;font-variant-numeric:tabular-nums}.pa-fig svg{position:absolute;left:0;top:0;overflow:visible}.pa-fig line{stroke:var(--muted);stroke-width:2.5;opacity:.65}.pa-fig line.few{stroke-dasharray:5 4}.pa-fig circle{fill:var(--muted)}.pa-fig line.ax{stroke:var(--border);stroke-width:1;opacity:1}.pa-fig line.me{stroke:var(--accent);stroke-width:5;opacity:1}.pa-fig circle.me{fill:var(--accent)}
+.pa-fig span{position:absolute;line-height:1.3}.pa-h{top:0;transform:translateX(-50%);font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.pa-l{left:0;text-align:right;font-size:12px;color:var(--text2);white-space:nowrap}.pa-r em{display:block;font-style:normal;font-size:13px;color:var(--text2);overflow-wrap:anywhere}.pa-r b{display:block;font-size:16px;white-space:nowrap}.pa-r small{display:block;font-size:12px;color:var(--muted)}.pa-l.me,.pa-r.me b,.pa-r.me em{color:var(--accent);font-weight:700}
+.past .pa-if{margin-top:8px;font-size:15px;line-height:1.4}.pa-if b{font-size:19px;white-space:nowrap}.pa-if.up b{color:var(--ok)}.past .pa-say{margin-top:10px;font-size:15px;color:var(--text2)}
+.pr{color:var(--text)}.pr h3{margin:6px 0 0;font-size:18px}.pr h4{margin:18px 0 4px;font-size:15px}.pr p,.etc .pr p{margin:0;padding:0;border:0}.etc .pr .pa-size{margin-top:6px}.etc .pr .pa-size button{width:auto;min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}.etc .pr .pa-size button[aria-pressed=true]{background:var(--text);border-color:var(--text);color:var(--bg)}.pr .places{max-height:none}.pr .places .row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 0;border:0;border-bottom:1px solid var(--border);font-size:15px}.pr .places li:last-child .row{border-bottom:0}.pr .places small{display:block;margin:0;font-size:13px}.pr .places .row span:first-child{font-weight:600}.pr .places .row span:last-child{font-size:14px;font-weight:600}.pr .pr-big{margin-top:8px;font-size:18px;color:var(--text)}.pr-big b{font-size:24px;color:var(--ok)}.pr .pr-sub{font-size:14px;color:var(--text2)}.pr .pa-note{margin-top:14px;font-size:13px;color:var(--muted)}
+.pr-bars{list-style:none;margin:10px 0 0;padding:0}.pr-bars li{display:flex;flex-wrap:wrap;justify-content:space-between;padding:5px 0;font-size:14px}.pr-bars i{flex:0 0 auto;height:8px;margin:3px 100% 0 0;background:var(--line)}.pr-bars .ex i{background:none;border:1.5px dashed var(--muted)}.pr-bars .me i{background:var(--accent)}.pr-bars b{font-variant-numeric:tabular-nums}
+.pr-svg{display:block;width:100%;max-width:400px;height:auto}.pr-svg text{font-size:12px;fill:var(--text)}.pr-svg .dim{fill:var(--muted)}.pr-svg .ax{stroke:var(--border)}.pr-svg .ln{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linejoin:round}.pr-svg .me{fill:var(--accent)}.pr-svg .dot{fill:var(--muted);opacity:.45}.pr-svg .fit{stroke:var(--text);stroke-width:1.5;stroke-dasharray:5 4}.pr-svg .own{fill:var(--accent);stroke:var(--bg);stroke-width:2}.pa-next{min-height:44px;padding:0;border:0;background:none;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+.pa-after{margin-top:14px;padding-top:20px;border-top:1px solid var(--border)}.pa-after ul{list-style:none;margin:12px 0 0;padding:0}.pa-after li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:52px;padding:8px 14px;border-bottom:1px solid var(--border);color:var(--text2)}.pa-after li:last-child{border-bottom:0}
+.pa-after span{min-width:0}.pa-after b{margin-left:auto;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.pa-after i{padding:2px 8px;border-radius:5px;background:var(--surface);font-style:normal;font-size:13px;font-weight:600;white-space:nowrap}.pa-after i:empty{display:none}
+.pa-after li.me{border:1.5px solid var(--accent);border-radius:8px;background:var(--surface);color:var(--accent);font-weight:700}.pa-after li.me b{font-size:18px;font-weight:700}.pa-after li.me i{background:var(--accent);color:var(--bg)}
+.past .pa-note{font-size:12.5px;line-height:1.5;color:var(--muted)}.pa-after+.pa-note{margin-top:10px}
+.sendin .send{width:100%;min-height:52px;border-color:var(--accent);border-radius:8px;background:var(--accent);color:var(--bg);font-size:16px}
+.etc{margin-top:8px}.etc p{margin:0;padding:10px 0 4px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}.etc summary{min-height:44px;line-height:44px;font-size:14px;font-weight:600;color:var(--text2);cursor:pointer}.etc button,.etc a{display:flex;align-items:center;width:100%;min-height:48px;padding:0;border:0;border-top:1px solid var(--border);background:none;color:var(--text);font-size:15px;font-weight:500;text-align:left;text-decoration:none;cursor:pointer}
 .src{margin:14px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}
 .src a{color:inherit}
 .src.bus{font-size:13px;color:var(--text2)}.src.bus+.src{margin-top:4px}
 @media(max-width:350px){.num b{font-size:72px}.asks button{font-size:15px}}
 @media(min-width:900px){
 main{max-width:1320px;display:grid;grid-template:auto auto 1fr/400px 1fr;column-gap:40px;padding:16px 20px;min-height:calc(100vh - 50px)}
-.say{grid-area:1/1;padding:0}.card{grid-area:2/1;padding:12px 0 0}.foot{grid-area:3/1;padding:0 0 28px}.map{grid-area:1/2/4/3;align-self:start;position:sticky;top:16px;margin:0 auto}
+.say{grid-area:1/1;padding:0}.card{grid-area:2/1;padding:12px 0 0}.foot{grid-area:3/1;padding:12px 0 28px}.mapbox{grid-area:1/2/4/3;align-self:start;position:sticky;top:16px;margin:0 auto}.legend{padding:2px 0 0}
 .asks{margin:0}.asks button,.asks p{padding-left:0;padding-right:4px}
 h1{font-size:24px}.f::after{top:20px}.sug{left:0;right:0}
 .num{min-height:110px}.num b{font-size:116px}.num b i{font-size:34px}
@@ -185,30 +209,37 @@ h1{font-size:24px}.f::after{top:20px}.sug{left:0;right:0}
 <h1><span class="sr">우리 집에서 몇 분: </span><span class="f"><input id="home" role="combobox" aria-label="우리 집 — 단지·동·역 이름" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="done"></span><span id="gate"> 정문에서</span><br><span class="f"><input id="dest" role="combobox" aria-label="가는 곳 — 역이나 단지 이름" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="done"></span><span id="tail">까지</span><span id="vsl" hidden><br><span class="f"><input id="vs" role="combobox" aria-label="견줄 집 — 단지·동·역 이름" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="done"></span><span> 하고 견주기</span></span></h1>
 <ul class="sug" id="sug" role="listbox" aria-label="고를 곳" hidden></ul>
 </section>
-<div class="map" id="map"><canvas id="c" width="347" height="289" role="img" aria-label="서울 100미터 칸마다 직장 역까지 걸리는 시간 지도"></canvas><div class="pt" id="on" hidden><span></span></div><div class="pt" id="goal" hidden><span></span></div><div class="pt" id="foe" hidden><span></span></div><div class="pt" id="pin" hidden><span></span></div><div class="zoom" role="group" aria-label="지도 크기"><button type="button" id="zin" aria-label="지도 크게">+</button><button type="button" id="zout" aria-label="지도 작게">−</button><button type="button" id="zall" aria-label="경기도까지 보기">경기</button></div>
+<div class="mapbox" id="mapbox"><div class="map" id="map"><canvas id="c" width="347" height="289" role="img" aria-label="서울 100미터 칸마다 직장 역까지 걸리는 시간 지도"></canvas><div class="pt" id="on" hidden><span></span></div><div class="pt" id="goal" hidden><span></span></div><div class="pt" id="foe" hidden><span></span></div><div class="pt" id="pin" hidden><span></span></div><div class="zoom" role="group" aria-label="지도 크기"><button type="button" id="zin" aria-label="지도 크게">+</button><button type="button" id="zout" aria-label="지도 작게">−</button><button type="button" id="zall" aria-label="경기도까지 보기">경기</button></div>
 <div class="when2" id="seg" role="group" aria-label="언제"><button type="button" data-y="now" aria-pressed="true">지금</button><button type="button" data-y="then" aria-pressed="false">2031년</button></div></div>
+<div class="legend">
+<div class="rule" id="rule" aria-hidden="true"></div>
+<p class="key" id="gain" hidden><span><i style="background:var(--g1)"></i>3분 이상 빨라짐</span><span><i style="background:var(--g2)"></i>10분 이상 빨라짐</span></p>
+<details><summary class="key"><span id="means">색 = 우리 집에서 그곳까지 걸리는 시간</span></summary>
+<p class="key"><span><i style="background:var(--off)"></i><b id="offkey">걸어서 30분 안에 다니는 역이 없는 곳</b></span></p>
+<p class="key bare"><span><i style="background:var(--s3);opacity:.45"></i>옅은 곳 = 건물이 없는 땅(걷는 시간 어림)</span></p>
+<p class="key edge"><span><i style="background:var(--text);height:2px;vertical-align:middle"></i>굵은 선 = 서울 경계</span></p>
+</details>
+</div></div>
 <section class="card" aria-label="답">
 <nav class="trail" id="trail" aria-label="지나온 질문" hidden></nav>
 <p class="cap" id="cap"></p>
 <div class="num" id="num" aria-live="polite"><b id="big">–</b><div class="how" id="how">자료를 받는 중입니다</div></div>
 <div class="rows" id="rows" hidden></div>
+<section class="past" id="past" aria-label="그때 이 집" hidden></section>
+<div class="sendin" id="sendin" hidden></div>
+<details class="etc" id="etc" hidden><summary>더 보기</summary><div class="pr" id="price"></div><button type="button" id="past2">새 노선이 열릴 동네, 집값은?</button><a id="ladder" href="ladder.html">아파트 계보</a><p>「그때 이 집」의 짝: 2006~2016년 내내 해마다 값 차이가 평균 5% 안이던, 크기가 같은 서울 아파트입니다. 그 가운데 지금 값이 많이 벌어진 집부터 보여 줍니다. 점선은 요즘 거래가 5건보다 적은 집이고, 직거래도 들어 있습니다.</p></details>
 <h2 class="nx" id="nx">다음에 궁금한 것</h2>
 <div class="asks" id="asks"></div>
-<button type="button" class="other" id="other" aria-expanded="false" aria-controls="asks" hidden>다른 질문 모두 보기</button>
+<div class="other" id="other" role="group" aria-label="다른 질문" hidden></div>
+<div class="asks sub" id="asks2" hidden></div>
 </section>
 <section class="foot">
 <div class="pick" id="pick" role="group" aria-label="지도를 누르면 바뀌는 곳"><span>지도를 누르면 바뀌는 곳</span><button type="button" data-p="to" aria-pressed="true">가는 곳</button><button type="button" data-p="from" aria-pressed="false">우리 집</button></div>
-<div class="rule" id="rule" aria-hidden="true"></div>
-<p class="key" id="means">색 = 우리 집에서 그곳까지 걸리는 시간</p>
-<p class="key"><span><i style="background:var(--off)"></i><b id="offkey">걸어서 30분 안에 다니는 역이 없는 곳</b></span></p>
-<p class="key"><span><i style="background:var(--s3);opacity:.45"></i>옅은 곳 = 건물이 없는 땅(걷는 시간 어림)</span></p>
-<p class="key"><span><i style="background:var(--text);height:2px;vertical-align:middle"></i>굵은 선 = 서울 경계</span></p>
 <div class="when">
 <p class="key" id="plan" style="margin-bottom:8px" hidden>2031년 말, 공사 중인 노선이 모두 계획대로 열렸을 때의 추정입니다. 늦어지는 노선이 많습니다. 안 연 노선의 배차와 역 사이 시간도 추정입니다. <a href="data.html#plans">개통 계획</a></p>
-<p id="diff" role="status">2031년을 누르면 새 노선이 열려 빨라지는 동네가 보입니다.</p>
-<p class="key" id="gain" style="visibility:hidden"><span><i style="background:var(--g1)"></i>3분 이상 빨라짐</span><span><i style="background:var(--g2)"></i>10분 이상 빨라짐</span></p></div>
+<p id="diff" role="status">2031년을 누르면 새 노선이 열려 빨라지는 동네가 보입니다.</p></div>
 <div id="more" hidden></div>
-<button type="button" class="send" id="send">이 화면 보내기</button>
+<div id="sendout"><button type="button" class="send" id="send">보내기</button></div>
 <p class="src bus" id="bus" role="status">걷기와 전철만 잰 시간입니다.</p>
 <p class="src"><span id="basis">정문에서 잰 걷기에 출근 시간 전철(역에서 열차를 기다리는 시간도 넣음)을 더한 추정값입니다.</span> 2031년은 개통 계획대로 열렸을 때입니다. <a href="data.html">자료와 계산 방법</a><br><span id="gg">동두천·가평·포천·안성은 아직 없습니다.</span><br>© OpenStreetMap contributors, Overture Maps Foundation</p>
 </section>
@@ -220,6 +251,7 @@ h1{font-size:24px}.f::after{top:20px}.sug{left:0;right:0}
 <script src="js/home-asks.js"></script>
 <script src="js/home-duel.js"></script>
 <script src="js/home-towns.js"></script>
+<script src="js/home-pair.js"></script>
 <script src="js/home-page.js"></script>
 <script src="js/sw-register.js"></script>
 </body>

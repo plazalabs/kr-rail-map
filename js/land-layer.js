@@ -68,6 +68,7 @@
   function set(k) {
     var my = ++ask, was = on; on = k && KINDS[k] ? k : null; marks();
     if (!on) { clear(); if (was) bright(); legend(); return Promise.resolve(); }
+    if (global.Guide) global.Guide.close();   // 첫 방문 안내 창이 범례를 덮는다. 지도를 쓰기 시작했으니 닫는다
     var price = document.getElementById('layer-price'); if (price && price.checked) price.click();   // 범례 자리가 같다
     clear(); legend(made[on] ? '' : '자료를 받는 중입니다.');
     return get(on).then(function (d) { if (my !== ask) return; made[on] = made[on] || build(on, d); add(); legend(); })

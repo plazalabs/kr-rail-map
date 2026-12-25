@@ -21,7 +21,7 @@ test('[v393] 처음 견줄 집: 3km 밖 · 세대수 0.7~1.4배 · 가장 가까
 });
 test('[v393] 나은 쪽 가리기', () => { assert.deepEqual([D.better(20, 25, 1), D.better(25, 20, 1), D.better(20, 20, 1), D.better(null, 20, 1), D.better(20, null, 1), D.better(null, null, 1), D.better(1, 3, 1, true)], [-1, 1, 0, 1, -1, 0, 1]); });
 test('[v393] 화면: 파일이 실리고 저장본·질문에 들어 있다, 이름에 조사를 붙이지 않는다', () => {
-  assert.match(rd('home.html'), /js\/home-duel\.js/); assert.ok(rd('sw.js').includes("'./js/home-duel.js'")); const p = rd('js/home-page.js'); assert.match(p, /' 쪽이 '/); assert.match(p, /d: 'duel'/);
+  assert.match(rd('home.html'), /js\/home-duel\.js/); assert.ok(rd('sw.js').includes("'./js/home-duel.js'")); const p = rd('js/home-page.js'); assert.match(p, /' 쪽이 '/); assert.match(p, /duel: 'd'/);
   const H = req(join(ROOT, 'js/home-asks.js')), base = { card: null, kind: 'time', when: 'now', bus: 0, car: 0, dest: '강남역', apt: true, min: 38, walk: 3, tf: 0, other: 38 }, ks = f => { const r = H.asks({ ...base, ...f }); return r.top.concat(r.rest).map(q => q.k); };
   assert.ok(ks({}).includes('duel')); const k = ks({ kind: 'duel' }); assert.ok(k.includes('swap') && !k.includes('duel') && k[0] === 'time');
 });

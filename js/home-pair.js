@@ -31,7 +31,7 @@
   function spread(now) {
     var r = Math.max.apply(null, now) / Math.min.apply(null, now), who = '값이 같던 ' + (now.length > 2 ? '세' : '두') + ' 집이 지금은 ', t = Math.floor(r * 10) / 10;
     if (r < 1.1) return who.replace(/이 지금은 $/, '은 지금도') + ' 값이 비슷합니다.';
-    if (r >= 3) return who + '세 배 넘게 벌어졌습니다.'; if (r >= 2) return who + '두 배 넘게 벌어졌습니다.'; if (r >= 1.8) return who + '두 배 가까이 벌어졌습니다.';
+    if (r >= 3) return who + (r > 3 ? '세 배 넘게' : '세 배로') + ' 벌어졌습니다.'; if (r >= 2) return who + (r > 2 ? '두 배 넘게' : '두 배로') + ' 벌어졌습니다.'; if (r >= 1.8) return who + '두 배 가까이 벌어졌습니다.';
     return who + t.toFixed(1) + '배로 벌어졌습니다.';
   }
   // 이름표가 겹치지 않게: at = 바라는 가운데 자리, h = 높이, [lo, hi] 안. 돌려주는 것 = 위쪽 자리 (at 의 차례 그대로)
@@ -41,10 +41,10 @@
     y = hi; L.slice().reverse().forEach(function (i) { top[i] = Math.min(top[i], y - h[i]); y = top[i] - gap; }); return top;
   }
   // 그때 그 집을 골랐다면: 지금 값의 차이 [앞 글, 큰 글] (신고된 거래의 평균끼리 뺀 것)
-  function regret(name, now, own) { var d = now - own; return ['그때 ' + name + '에 갔다면 지금 ', won(Math.abs(d)) + (d > 0 ? ' 더' : ' 덜')]; }
-  // 지금 분 → 2031년 분 (null = 길 없음): [적을 글, 배지]
-  function minutes(a, b) {
-    var t = function (v) { return v == null ? '길 없음' : v + '분'; };
+  function regret(name, now, own) { var d = now - own; if (!d) return ['그때 ' + name + '에 갔어도 지금 ', '같은 값']; return ['그때 ' + name + '에 갔다면 지금 ', won(Math.abs(d)) + (d > 0 ? ' 더' : ' 덜')]; }
+  // 지금 분 → 2031년 분 (null = 길 없음, 차는 none 의 글): [적을 글, 배지]
+  function minutes(a, b, none) {
+    var t = function (v) { return v == null ? none || '길 없음' : v + '분'; };
     if (a === b) return [a == null ? t(a) : t(a) + ' 그대로', '']; return [t(a) + ' → ' + t(b), a == null || b == null ? '' : Math.abs(a - b) + '분 ' + (b < a ? '빨라짐' : '늦어짐')];
   }
   var api = { create: create, won: won, regret: regret, spread: spread, place: place, minutes: minutes };

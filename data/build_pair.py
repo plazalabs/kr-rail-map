@@ -53,7 +53,7 @@ for r in P05:
     v = [k, round(num(r['묶음 평균 전용면적(㎡)'])), round(num(r['옛날 평균(만원) 2006-01~2016-12']) / 100), int(num(r['옛날 거래수'])), round(num(r['요즘 평균(만원) 2026-06~11']) / 100), int(num(r['요즘 거래수'])), round(num(r['예상 값(만원)']) / 100) if rank else 0, rank]
     if i is None or i in twice:
         miss.add((r['구'], r['동'], r['단지'], r['준공']))
-        if rank: rest.append([k, v[1], v[2], v[4], v[6], rank, r['동'] + ' ' + r['단지'].strip()])
+        if rank: rest.append([k, v[1], v[2], v[4], v[6], rank, r['단지'].strip() if r['단지'].strip().startswith(r['동']) else r['동'] + ' ' + r['단지'].strip()])
         continue
     y = [round(num(r['%d년 평균(만원)' % n]) / 1000) for n in range(2006, 2027)]
     A[i].append(v + [int(r['마지막 거래 월'][2:].replace('-', '')), round(num(r['마지막 거래(만원)']) / 100), num(r['마지막 거래 전용면적(㎡)']), y])

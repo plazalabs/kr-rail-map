@@ -23,12 +23,16 @@ test('[v404-3] 짝이 없어도 카드가 남는다: 집값이 있으면 지금 
 });
 test('[v404-4] 버스가 더 빠르면 버스가 큰 글자, 전철은 바로 아래 줄', () => {
   const f = { card: null, kind: 'time', when: 'now', bus: 1, auto: true, dest: '강남역', apt: true, seoul: false, carOk: false, min: 62, railMin: 102, walk: 1, tf: 0, other: 62, soon: true, seen: [] }; assert.deepEqual(Q.asks(f).top[0], { k: 'rail', q: '전철만 타면?', a: '102분' });
-  assert.match(page, /f\.min == null \|\| f\.walk > 15 && f\.busMin < f\.min/); assert.match(page, /only === pairKey\(S\)/);
+  assert.match(page, /b\.min < r\.min/); assert.match(page, /S\.how === 'only'/);
 });
-test('[v404-4] 저절로 버스로 바꾼 집은 주소에 b 를 안 적고, 「전철만」을 고르면 b=0. 방문 기록에서 되살아난다', () => {
-  const cut = (a, b) => { const i = page.indexOf(a), j = page.indexOf(b, i); assert.ok(i >= 0 && j > i, a); return page.slice(i, j).replace(/\r/g, ''); }, m = new Function(page.match(/var auto = .*/)[0] + '\nvar KEY = {}, eg = false; function sample() { return false; }\n' + cut('  function url(t, all)', '  /* 고른 집은') + '\nreturn { url: url, set: function (a, o) { auto = a; only = o; } };')();
-  const t = { kind: 'time', when: 'now', bus: 1, car: 0, sub: '', card: null, pick: 'to', home: { key: 'a1', apt: [1] }, dest: { key: 's2', ids: ['2'] }, vs: null }; m.set('a1|s2', ''); assert.equal(m.url(t), 'h=1&to=2'); assert.equal(m.url(t, true), 'h=1&to=2&b=1&ab=1'); m.set('', ''); assert.equal(m.url(t), 'h=1&to=2&b=1'); m.set('', 'a1|s2'); assert.equal(m.url({ ...t, bus: 0 }), 'h=1&to=2&b=0'); assert.equal(m.url({ ...t, bus: 0, car: 1 }), 'h=1&to=2&r=1');
-  assert.match(page, /if \(q\.get\('ab'\) === '1'\) auto = pairKey\(o\); if \(q\.get\('b'\) === '0'\) only = pairKey\(o\);/);
+test('[v404-4] 저절로 버스로 바꾼 집은 주소에 b 를 안 적고(다른 지도·카드는 적음), 「전철만」을 고르면 b=0. 방문 기록에는 표시가 남고, 집이 바뀌면 지운다', () => {
+  const cut = (a, b) => { const i = page.indexOf(a), j = page.indexOf(b, i); assert.ok(i >= 0 && j > i, a); return page.slice(i, j).replace(/\r/g, ''); }, m = new Function('var KEY = { duel: "d" }, eg = false; function sample() { return false; }\n' + cut('  function url(t, all)', '  /* 고른 집은') + cut('  function leave(t)', '  function railNow') + '\nreturn { url: url, leave: leave };')();
+  const t = { how: 'auto', kind: 'time', when: 'now', bus: 1, car: 0, sub: '', card: null, pick: 'to', home: { key: 'a1', apt: [1] }, dest: { key: 's2', ids: ['2'] }, vs: null }; assert.equal(m.url(t), 'h=1&to=2'); assert.equal(m.url(t, true), 'h=1&to=2&b=1&ab=1'); assert.equal(m.url({ ...t, how: '' }), 'h=1&to=2&b=1'); assert.equal(m.url({ ...t, how: 'only', bus: 0 }), 'h=1&to=2&b=0'); assert.equal(m.url({ ...t, how: 'only', bus: 0, car: 1 }), 'h=1&to=2&r=1');
+  assert.match(m.url({ ...t, kind: 'duel' }), /b=1/); assert.match(m.url({ ...t, card: 'like' }), /b=1/); assert.deepEqual([m.leave({ how: 'auto', bus: 1 }), m.leave({ how: '', bus: 1 }), m.leave({ how: 'only', bus: 0 })], [{ how: '', bus: 0 }, { how: '', bus: 1 }, { how: '', bus: 0 }]);
+  assert.match(page, /S\.bus !== bus0\)\) recolor\(\)/); assert.match(page, /year: years\.get\(a\[0\]\)/);
+});
+test('[v404 검사] 제목과 글: 늦어지기만 하면 「2031년에는」, 새로 갈 수 있게 된 집에 「만」을 안 붙이고, 「(예)」는 떼고 적는다', () => {
+  assert.equal(H.soon([{ ...me, a: 30, b: 32 }, { name: '가', a: 20, b: 20 }], '강남역').title, '2031년에는'); assert.equal(H.soon([{ ...me, a: null, b: 40, line: C }, { name: '가', a: 20, b: 20 }], '강남역').rows[0].text, '우리 집 갈 수 있게 됨'); assert.equal(H.soon([{ me: true, name: '창동 쌍용 (예)', a: 35, b: 35 }, { name: '가', a: 20, b: 20 }], '강남역').same, '두 집 모두 강남역까지 그대로: 창동 쌍용 35분, 가 20분');
 });
 test('[v404-7·8] 카드가 2031년을 보여 주면 「2031년에는?」을 안 묻고, 모두 그대로면 한 줄', () => {
   const f = { card: null, kind: 'time', when: 'now', bus: 0, dest: '강남역', apt: true, seoul: true, carOk: true, min: 67, walk: 15, tf: 2, other: 47, seen: [] }, k = o => { const r = Q.asks({ ...f, ...o }); return r.top.concat(r.rest).map(q => q.k); }; assert.ok(k({}).includes('then')); assert.ok(!k({ soon: true }).includes('then')); assert.ok(k({ soon: true, when: 'then' }).includes('now'));

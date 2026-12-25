@@ -24,7 +24,7 @@ test('[v403] 짝이 있는 묶음은 모두 집값에도 있고, 새 파일은 �
   for (const g of J('data/pair.json').groups) assert.ok(P.of(g[0]).some(r => r.now && Math.abs(r.area - g[1]) <= 3), String(g)); assert.match(rd('data/sources.json'), /data\/apt-price\.json/); const b = rd('tools/build_public.js'); assert.ok(b.includes('data/apt-price.json')); assert.equal(new Set(D.rest.map(r => r[6].split(' ')[0])).has(''), false);
 });
 test('[v403] 화면 연결: 뒤로 가기에 크기와 짝, 받는 사이 옮기기, 차로 서울 밖, 거래 적은 우리 집 점선', () => {
-  const p = rd('js/home-page.js'); assert.match(p, /revisit\(kept\(e\.state\) \|\| pathOf\(location\.search\), location\.search\)/); assert.match(p, /showPrice\(box, S\.home\.apt\); box\.dataset\.id = k;/); assert.match(p, /if \(S\.car && spot\(S\.dest\) < 0\) out\.textContent = '차 시간은 아직 서울 안끼리만 셉니다\.'/); assert.match(p, /c \+ \(o\.few \? ' few' : ''\)/);
+  const p = rd('js/home-page.js'); assert.match(p, /revisit\(kept\(e\.state\) \|\| pathOf\(location\.search\), location\.search\)/); assert.match(p, /showPrice\(box, S\.home\.apt\); box\.dataset\.id = k;/); assert.match(p, /outside = S\.car && \(spot\(S\.dest\) < 0 \|\| [^;]*; if \(outside\) out\.firstChild\.textContent = '차 시간은 아직 서울 안끼리만 셉니다\.'/); assert.match(p, /c \+ \(o\.few \? ' few' : ''\)/);
   // 우리 집으로 골랐을 때와 견주는 집일 때 차 시간의 자리를 똑같이(500m) 찾는다
   assert.match(p, /p\.car = W\.near\(a\[6\], a\[7\], 5\)/); assert.match(p, /o\.cc = W\.near\(o\.x, o\.y, 5\)/); assert.deepEqual(H.minutes(null, null, '차 시간 없음'), ['차 시간 없음', '']); assert.deepEqual(H.minutes(null, null), ['길 없음', '']);
 });

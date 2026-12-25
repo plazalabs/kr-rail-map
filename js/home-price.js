@@ -32,7 +32,7 @@
       el(box, 'p', 'pr-sub', '크기가 비슷한 서울 단지 ' + all.length.toLocaleString() + '곳 중 ' + r.rank.toLocaleString() + '번째 (비슷했던 단지들보다 더 오른 차례)');
     }
     if (r.now) {
-      var top = Math.max(r.old, r.now, r.exp), ul = el(box, 'ul', 'pr-bars'); [['2006~2016년 평균', r.rank ? r.old : 0, ''], ['비슷했던 단지들만큼 올랐다면 (계산)', r.exp, 'ex'], ['지금', r.now, 'me']].filter(function (b) { return b[1]; }).forEach(function (b) { var li = el(ul, 'li', b[2]); el(li, 'span', '', b[0]); el(li, 'b', '', won(b[1])); el(li, 'i').style.width = b[1] / top * 100 + '%'; });
+      var top = Math.max(r.rank ? r.old : 0, r.now, r.exp), ul = el(box, 'ul', 'pr-bars'); [['2006~2016년 평균', r.rank ? r.old : 0, ''], ['비슷했던 단지들만큼 올랐다면 (계산)', r.exp, 'ex'], ['지금', r.now, 'me']].filter(function (b) { return b[1]; }).forEach(function (b) { var li = el(ul, 'li', b[2]); el(li, 'span', '', b[0]); el(li, 'b', '', won(b[1])); el(li, 'i').style.width = b[1] / top * 100 + '%'; });
     }
     line(box, r, won, el);
     el(box, 'p', 'pr-sub', '가장 최근 거래 ' + month(r.ym) + ', 전용 ' + r.size + '㎡, ' + won(r.last) + (r.rank ? '. 「지금」은 2026년 6~11월 거래 ' + r.nows + '건의 평균, 2006~2016년은 ' + r.olds + '건' : o.year >= 2014 ? '. 2014년 이후에 지은 단지라 옛날 값으로 견주지 않았습니다' : '. 2006~2016년이나 요즘 거래가 적어 견주지 않았습니다'));
@@ -42,7 +42,7 @@
       el(fold, 'summary', '', '옛날에 값이 같던 아파트 점 그림'); dots(fold, K, r, won, el);
     }
     var around = near.map(function (id) { var b = P.best(id); return b && b.rank ? { id: id, area: b.area, old: b.old, now: b.now, exp: b.exp } : null; }).filter(Boolean).sort(function (a, b) { return b.now / b.exp - a.now / a.exp; }); if (around.length) { var f2 = el(box, 'details', 'pr-fold'); el(f2, 'summary', '', '같은 동의 다른 단지 ' + around.length + '곳'); list(f2, '', around); }
-    el(box, 'p', 'pa-note', '값은 모두 국토교통부에 신고된 실거래가의 평균입니다.' + (r.rank ? ' 「비슷했던 단지들만큼 올랐다면」과 %만 계산한 값으로, 2006~2016년 평균이 비슷했던 단지들이 지금 얼마가 됐는지로 셈했습니다(「그때 이 집」 그림은 2016년 한 해 값). 나이와 재건축은 맞추지 않았고, 2014년 이후에 지은 단지는 뺐습니다. 앞으로의 값이 아닙니다.' : ''));
+    el(box, 'p', 'pa-note', '값은 모두 국토교통부에 신고된 실거래가의 평균입니다.' + (r.rank ? ' 「비슷했던 단지들만큼 올랐다면」과 %만 계산한 값으로, 2006~2016년 평균이 비슷했던 단지들이 지금 얼마가 됐는지로 셈했습니다(「그때 이 집」 그림은 2016년 한 해 값). 나이와 재건축은 맞추지 않았고, 2014년 이후에 지은 단지는 뺐습니다. 앞으로의 값이 아닙니다.' : around.length ? ' 같은 동 목록의 %만 계산한 값으로, 2006~2016년 평균이 비슷했던 단지들보다 더 오르거나 덜 오른 정도입니다.' : ''));
     return true;
   }
   var NS = 'http://www.w3.org/2000/svg';
@@ -53,7 +53,7 @@
     el(box, 'h4', '', '해마다 팔린 값의 평균'); var hi = Math.max.apply(null, Y.map(function (a) { return a[1]; })), X = function (i) { return 22 + i * 15.3; }, H = function (v) { return 104 - v / hi * 78; }, put = pen(box, 350, 126, Y.map(function (a) { return 2006 + a[0] + '년 ' + won(a[1] * 10); }).join(', '), 'pr-svg'), uk = function (v) { return (v / 10).toFixed(1) + '억'; };
     put('line', { x1: 14, x2: 340, y1: 104, y2: 104, class: 'ax' }); put('path', { d: 'M' + Y.map(function (a) { return X(a[0]).toFixed(1) + ' ' + H(a[1]).toFixed(1); }).join('L'), class: 'ln' });
     Y.forEach(function (a) { put('circle', { cx: X(a[0]), cy: H(a[1]), r: 2.6, class: 'me' }); });
-    var F = Y[0], E = Y[Y.length - 1], M = Y.reduce(function (a, b) { return b[1] > a[1] ? b : a; }); put('text', { x: X(F[0]) - 6, y: H(F[1]) - 10 }, uk(F[1])); put('text', { x: Math.max(150, Math.min(344, X(E[0]) + 16)), y: H(E[1]) - 10, 'text-anchor': 'end' }, 2006 + E[0] + '년 평균 ' + uk(E[1])); if (E[0] - M[0] > 3 && M[0] - F[0] > 3) put('text', { x: X(M[0]), y: H(M[1]) - 8, 'text-anchor': 'middle' }, uk(M[1]));
+    var F = Y[0], E = Y[Y.length - 1], M = Y.reduce(function (a, b) { return b[1] > a[1] ? b : a; }); put('text', { x: X(F[0]) - 6, y: H(F[1]) - 10 }, uk(F[1])); put('text', { x: Math.max(150, Math.min(344, X(E[0]) + 16)), y: H(E[1]) - 10, 'text-anchor': 'end' }, 2006 + E[0] + '년 평균 ' + uk(E[1])); if (E[0] - M[0] > 3 && M[0] - F[0] > 3 && (E[0] - M[0] > 7 || H(E[1]) - H(M[1]) > 15)) put('text', { x: X(M[0]), y: H(M[1]) - 8, 'text-anchor': 'middle' }, uk(M[1]));
     [0, 5, 10, 15, 20].forEach(function (i) { put('text', { x: X(i), y: 121, 'text-anchor': 'middle', class: 'dim' }, 2006 + i); });
   }
   // 옛날 값(가로)과 요즘 값(세로), 둘 다 로그. 점선 = 예상

@@ -43,19 +43,19 @@
     if (a === b) return [a == null ? t(a) : t(a) + ' 그대로', '']; return [t(a) + ' → ' + t(b), a == null || b == null ? '' : Math.abs(a - b) + '분 ' + (b < a ? '빨라짐' : '늦어짐')];
   }
   // 노선 이름을 짧게: 「GTX-A 서울역~수서」 → GTX-A, 「7호선 도봉산~옥정 연장」 → 7호선 연장, 「위례선(트램)」 → 위례선
-  function shortLine(n) { var g = /^GTX-[A-Z]/.exec(n); if (g) return g[0]; n = n.replace(/\(.*?\)/g, ''); return n.split(' ')[0] + (/ 연장$/.test(n) ? ' 연장' : / 직결$/.test(n) ? ' 직결' : ''); }
+  function shortLine(n) { var g = /^GTX-[A-Z]/.exec(n); if (g) return g[0]; n = n.replace(/\(.*?\)/g, '').trim(); return n.split(' ')[0] + (/ 연장$/.test(n) ? ' 연장' : / 직결$/.test(n) ? ' 직결' : ''); }
   function by(w) { var c = w.charCodeAt(w.length - 1) - 0xac00, t = c >= 0 && c < 11172 ? c % 28 : 0; return w + (t && t !== 8 ? '으로' : '로'); }
   // 새 노선으로 빨라진 것을 한마디로: 「창동역 GTX-C로 20분 빨라짐」. line = { stn, name } | null (모르면 「지금보다」)
   function faster(line, a, b) { return (line ? line.stn + ' ' + by(line.name) : '지금보다') + ' ' + (a - b) + '분 빨라짐'; }
   // 「GTX가 열리면」 칸. rows = [{ name, me, a: 지금 분, b: 2031년 분, line }] (우리 집이 처음, null = 길 없음) → { title, rows: [{ me, text, sub, min }] 달라지는 집과 우리 집, same: 그대로인 집들 한 줄 }
   function soon(rows, dest, car) {
-    var none = car ? '차 시간 없음' : '길 없음', num = function (r) { return r.name + ' ' + (r.a == null ? none : r.a + '분'); };
+    var none = car ? '차 시간 없음' : '길 없음', bare = function (r) { return r.name.replace(/ \(예\)$/, ''); }, num = function (r) { return bare(r) + ' ' + (r.a == null ? none : r.a + '분'); };
     var up = function (r) { return r.b != null && (r.a == null || r.b < r.a); }, moved = rows.filter(function (r) { return r.a !== r.b; }), used = moved.filter(function (r) { return r.line && up(r); }), still = rows.filter(function (r) { return r.a === r.b && r.a != null; }), lost = rows.filter(function (r) { return r.a == null && r.b == null; });
     // GTX 를 타는 집이 하나도 없는데 다른 새 노선으로 빨라지면 「GTX가 열리면」은 거짓말이 된다
-    var title = car ? '동부간선 지하도로가 열리면' : used.length && !used.some(function (r) { return /^GTX/.test(r.line.name); }) ? '새 노선이 열리면' : 'GTX가 열리면';
+    var title = car ? '동부간선 지하도로가 열리면' : !moved.length || used.some(function (r) { return /^GTX/.test(r.line.name); }) ? 'GTX가 열리면' : used.length ? '새 노선이 열리면' : '2031년에는';
     if (!moved.length) return { title: title, rows: [], same: rows.length > 1 ? (lost.length ? '' : (rows.length > 2 ? '세' : '두') + ' 집 모두 ') + dest + '까지 그대로: ' + rows.map(num).join(', ') : dest + '까지 ' + (rows[0].a == null ? none : rows[0].a + '분 그대로') };
     var out = rows.filter(function (r) { return r.a !== r.b; }).map(function (r) {
-      return { me: !!r.me, text: r.name.replace(/ \(예\)$/, '') + (r.me && rows.length > 1 && moved.length === 1 ? '만 ' : ' ') + (r.a == null ? '갈 수 있게 됨' : r.b == null ? '길이 없어짐' : Math.abs(r.a - r.b) + '분 ' + (up(r) ? '빨라짐' : '늦어짐')), sub: (r.line && up(r) ? r.line.stn + ' ' + r.line.name + ' · ' : '') + dest + '까지', min: minutes(r.a, r.b, none)[0] };
+      return { me: !!r.me, text: bare(r) + (r.me && r.a != null && rows.length > 1 && moved.length === 1 ? '만 ' : ' ') + (r.a == null ? '갈 수 있게 됨' : r.b == null ? '길이 없어짐' : Math.abs(r.a - r.b) + '분 ' + (up(r) ? '빨라짐' : '늦어짐')), sub: (r.line && up(r) ? r.line.stn + ' ' + r.line.name + ' · ' : '') + dest + '까지', min: minutes(r.a, r.b, none)[0] };
     });
     return { title: title, rows: out, same: [still.length ? still.map(num).join(', ') + '은 그대로' : ''].concat(lost.map(num)).filter(Boolean).join(', ') };
   }

@@ -6,7 +6,7 @@ const apts = [[1, '쌍용', '도봉구', '창동'], [2, '은마', '강남구', '
 // 한 기기 = 저장소 하나. visit(search) = 그 주소로 새로 들어옴. shut = 저장을 막은 브라우저
 function device(shut) {
   const box = {}, deny = () => { throw new Error('막힘'); }, localStorage = shut ? { getItem: deny, setItem: deny } : { getItem: k => box[k] ?? null, setItem: (k, v) => { box[k] = v; } };
-  const code = [one(/var auto = .*/), one(/var KEY = \{[^}]*\};/), one(/var NAME = \{[^}]*\};/), 'var ' + one(/LIMS = \[[^\]]*\]/) + ';', cut('  function url(t, all)', '  function revisit(')].join('\n'), start = one(/eg = !homeOf\(own\(\)\) && [^;]*;/);
+  const code = [one(/var KEY = \{[^}]*\};/), one(/var NAME = \{[^}]*\};/), 'var ' + one(/LIMS = \[[^\]]*\]/) + ';', cut('  function url(t, all)', '  function revisit(')].join('\n'), start = one(/eg = !homeOf\(own\(\)\) && [^;]*;/);
   const visit = (search = '') => new Function('apts', 'dests', 'W', 'FIRST', 'LAND', 'aptOf', 'cellOf', 'depart', 'foe', 'history', 'location', 'localStorage', 'extra', code + '\nvar trail = [], S; ' + start + ' S = pathOf(location.search).pop(); return { S, demo, keepHome, link, url, kept, pick: function (o) { keepHome(o); S.home = o; }, look: function (o) { S.home = o; } };')(
     apts, dests, { at: (u, v) => (u === 5 && v === -7 ? 9 : -1) }, { name: '쌍용', dong: '창동', dest: '강남' }, {}, a => ({ apt: a, key: 'a' + a[0] }), () => ({ spot: '5_-7', key: 'c9' }), d => ({ ...d }), () => null, {}, { origin: 'https://x', pathname: '/home.html', search }, localStorage, () => '');
   return { visit, box };

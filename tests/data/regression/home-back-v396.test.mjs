@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..'), P = readFileSync(join(ROOT, 'js/home-page.js'), 'utf8').replace(/\r\n/g, '\n');
 const cut = (a, b) => { const i = P.indexOf(a), j = P.indexOf(b, i); assert.ok(i >= 0 && j > i, a); return P.slice(i, j); };
 const one = re => { const m = re.exec(P); assert.ok(m, String(re)); return m[0]; };
-const code = [one(/var auto = .*/), one(/var KEY = \{[^}]*\};/), one(/var NAME = \{[^}]*\};/), one(/LIMS = \[[^\]]*\]/).replace(/^/, 'var ') + ';', cut('  function url(t, all)', '  function revisit(')].join('\n');
+const code = [one(/var KEY = \{[^}]*\};/), one(/var NAME = \{[^}]*\};/), one(/LIMS = \[[^\]]*\]/).replace(/^/, 'var ') + ';', cut('  function url(t, all)', '  function revisit(')].join('\n');
 const apts = [[1, '가', '구', '첫동'], [2, '나', '구', '동'], [3, '다', '구', '동']], dests = [{ ids: ['g'], key: 'sg', name: '강남', label: '강남역' }, { ids: ['s'], key: 'ss', name: '서울', label: '서울역' }];
 const calls = [], history = { pushState: (s, t, u) => calls.push(['push', JSON.parse(JSON.stringify(s)), u]), replaceState: (s, t, u) => calls.push(['replace', JSON.parse(JSON.stringify(s)), u]) };
 const M = new Function('apts', 'dests', 'W', 'FIRST', 'LAND', 'aptOf', 'cellOf', 'depart', 'foe', 'history', 'location', 'extra', code + '\nvar S, trail; return { url, read, kept, pathOf, save: function (s, t, push) { S = s; trail = t; save(push); } };')(

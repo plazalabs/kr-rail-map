@@ -280,7 +280,7 @@
     },
     {
       "id": "molit-rt-dong-price",
-      "title": "우리 집에서 몇 분 · 동별 집값",
+      "title": "우리 집에서 몇 분 · 동별 집값 · 그때 이 집 · 단지 집값",
       "provider": "국토교통부 — 아파트 매매 실거래가",
       "attribution": "국토교통부 아파트 매매 실거래가",
       "url": "https://rt.molit.go.kr/",

@@ -279,6 +279,26 @@
       "caveat": "서울 25구 실거래 관측 기록이다. 등재 단지는 350세대 이상 국평(80~86㎡), 몇분컷 55 시가총액은 전 평형 실거래 기준이다."
     },
     {
+      "id": "molit-rt-dong-price",
+      "title": "우리 집에서 몇 분 · 동별 집값",
+      "provider": "국토교통부 — 아파트 매매 실거래가",
+      "attribution": "국토교통부 아파트 매매 실거래가",
+      "url": "https://rt.molit.go.kr/",
+      "licence": "data-go-kr-open",
+      "obtained": "국토교통부 실거래가 공개시스템 조건별 자료 (서울 아파트 매매)",
+      "snapshot": "2006-01 ~ 2026-11",
+      "used_for": "서울 동마다 비슷한 아파트보다 집값이 앞선 정도 (교통과 집값 카드)",
+      "feeds": [
+        "data/insight.json"
+      ],
+      "affects": [],
+      "intermediate": [
+        "data/_walk/"
+      ],
+      "commercial": "allowed",
+      "caveat": "두 기간에 모두 팔린 단지만 센다. 거래가 적은 동은 비어 있다. 같은 신고 자료가 공공데이터포털에도 있다."
+    },
+    {
       "id": "molit-rtms-apt-rent",
       "title": "실거래 7종 · 아파트 전월세",
       "provider": "국토교통부 — 아파트 전월세 실거래가",
@@ -649,7 +669,8 @@
       "feeds": [
         "data/centers.json",
         "data/score.bin",
-        "data/score.json"
+        "data/score.json",
+        "data/insight.json"
       ],
       "affects": [
         "data/lines.geojson",

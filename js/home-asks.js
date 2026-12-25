@@ -38,6 +38,7 @@
     if (f.kind !== 'wave') add(f.card === 'reach' ? 78 : 46, 'wave', f.dest + '까지 30분 물결은?', '지도로 보기');
     if (f.kind !== 'gu') add(f.kind === 'wave' || f.card === 'reach' ? 74 : 44, 'gu', '구마다 견주면?', '평균 몇 분');
     if (f.carOk !== false && f.kind !== 'score') add(f.kind === 'land' ? 72 : 43, 'score', '교통 종합 점수는?', '100점 만점');
+    if (f.seoul && f.kind !== 'insight') add(then && time ? 51 : f.kind === 'score' ? 73 : 41, 'insight', '새 노선이 열리는 동네, 집값은?', '교통과 집값');
     if (f.kind !== 'land') add(f.card === 'info' ? 76 : 42, 'land', '집 둘레는 어떤 땅?', '용도지역·큰길·정비구역');
     if (f.card !== 'info' && f.apt) add(40, 'info', '이 단지는 어떤 곳?', f.info || null);
     var seen = f.seen || [];

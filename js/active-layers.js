@@ -12,6 +12,7 @@
     { id: 'area', label: '역세권 범위', hint: '근사', on: function () { var c = document.getElementById('layer-station-area'); return !!(c && c.checked); } },
     { id: 'commute', label: '통근권', hint: '색 = 목적지 역까지 분', on: function () { return !!(global.CommuteMap && CommuteMap.isActive && CommuteMap.isActive()); } },
     { id: 'coverage', label: '노선 영향권', hint: '', on: function () { return !!(global.CoverageMap && CoverageMap.isActive && CoverageMap.isActive()); } },
+    { id: 'land', label: '큰길·도시계획', hint: '한 번에 하나', on: function () { return !!(global.LandLayer && LandLayer.isOn()); } },
     { id: 'plan5', label: '5차 철도망 계획(안)', hint: '진한 선 = 계획 반영 · 점선 = 추가 검토', on: function () { var c = document.getElementById('layer-plan5'); return !!(c && c.checked); } },
   ];
   var el = null, last = '';

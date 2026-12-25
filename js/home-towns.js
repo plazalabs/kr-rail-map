@@ -11,10 +11,12 @@
     var s = N.list.map(function () { return [0, 0, 0]; }); for (var i = 0; i < T.length; i++) { if (bare[i]) continue; var q = s[N.id[i]]; q[2]++; if (T[i] !== NONE) { q[0] += T[i]; q[1]++; } }
     return s.map(function (q) { return { avg: q[1] ? q[0] / q[1] : null, has: q[2] ? Math.round(q[1] / q[2] * 100) : 0 }; });
   }
+  // 구마다 몇 분 빨라졌나: 두 때 모두 갈 수 있는 칸끼리만 견준다 (새로 갈 수 있게 된 먼 칸이 섞이면 평균이 거꾸로 간다)
+  function gain(A, B, N, bare) { var s = N.list.map(function () { return [0, 0]; }); for (var i = 0; i < A.length; i++) if (!bare[i] && A[i] !== NONE && B[i] !== NONE) { var q = s[N.id[i]]; q[0] += A[i] - B[i]; q[1]++; } return s.map(function (q) { return q[1] ? Math.round(q[0] / q[1]) : 0; }); }
   function paint(M, N, n) { var o = new Uint8Array(n); for (var i = 0; i < n; i++) { var a = M[N.id[i]].avg; o[i] = a == null ? NONE : Math.min(250, Math.round(a)); } return o; }
   // lim 분 안에 닿는 땅의 몫 (%), 앞 n 칸
   function within(T, lim, n, bare) { var a = 0, t = 0; for (var i = 0; i < n; i++) if (!bare[i]) { t++; if (T[i] <= lim) a++; } return t ? a / t * 100 : 0; }
-  var api = { names: names, mean: mean, paint: paint, within: within };
+  var api = { names: names, mean: mean, paint: paint, within: within, gain: gain };
   global.HomeTowns = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : this);

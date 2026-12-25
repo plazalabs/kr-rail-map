@@ -87,6 +87,10 @@
 
     <div class="panel-head">지도 레이어</div>
     <div class="layer-row">
+      <label class="layer-opt"><input type="checkbox" id="layer-land-w"> 큰길 (광로·대로) <span class="sa-approx">서울·경기</span></label>
+      <label class="layer-opt"><input type="checkbox" id="layer-land-z"> 용도지역 <span class="sa-approx">서울·경기</span></label>
+      <label class="layer-opt"><input type="checkbox" id="layer-land-c"> 중심지 <span class="sa-approx">서울</span></label>
+      <label class="layer-opt"><input type="checkbox" id="layer-land-r"> 정비구역 <span class="sa-approx">서울</span></label>
       <label class="layer-opt"><input type="checkbox" id="layer-station-area"> 역세권 범위 <span class="sa-approx">근사</span></label>
       <label class="layer-opt"><input type="checkbox" id="layer-rocket"> <i data-ic="trend"></i> 개통 효과 지도 <span class="sa-approx">GTX 개통 후</span></label>
       <div id="rk-legend" class="jn-legend" hidden><span><i style="background:var(--map-rocket)"></i><span data-tier-label="rocket"></span> ▲100+</span><span><i style="background:var(--map-up)"></i><span data-tier-label="up"></span> ▲10+</span><span><i style="background:var(--map-flat)"></i><span data-tier-label="flat"></span></span><span><i style="background:var(--map-down)"></i><span data-tier-label="down"></span></span><span><i style="background:var(--map-new)"></i><span data-tier-label="new"></span></span><span class="rk-more">▲ = 개통 후 접근성 <b>순위가 오른 계단 수</b> (집값 아님) · 상대 하락 = 다른 역이 더 좋아져 밀림 · 수도권 역만 · 점이 클수록 업무지구에 가깝다</span></div>
@@ -147,6 +151,12 @@
             <button type="button" data-style="satellite" role="menuitemradio" aria-checked="false" title="위성 지도" aria-label="위성 지도로 보기"><span>위성</span><i class="tb-chk" data-ic="check"></i></button>
             <button type="button" data-style="gray" role="menuitemradio" aria-checked="false" title="흑백 지도" aria-label="흑백 지도로 보기"><span>흑백</span><i class="tb-chk" data-ic="check"></i></button>
           </div>
+          <hr class="tb-sep" aria-hidden="true">
+          <div class="tb-subhead">큰길·도시계획</div>
+          <button type="button" data-land="w" aria-pressed="false"><span>큰길 (광로·대로)</span><i class="tb-chk" data-ic="check"></i></button>
+          <button type="button" data-land="z" aria-pressed="false"><span>용도지역</span><i class="tb-chk" data-ic="check"></i></button>
+          <button type="button" data-land="c" aria-pressed="false"><span>중심지</span><i class="tb-chk" data-ic="check"></i></button>
+          <button type="button" data-land="r" aria-pressed="false"><span>정비구역</span><i class="tb-chk" data-ic="check"></i></button>
           <hr class="tb-sep" aria-hidden="true">
           <button id="maponly-btn" type="button" class="tb-maponly" aria-pressed="false" title="지도만 보기 (왼쪽·오른쪽 창 한 번에 접기)"><i data-ic="map"></i><span class="tb-mo-label">지도만 보기</span><i class="tb-chk" data-ic="check"></i><small class="tb-desc">왼쪽·오른쪽 창 한 번에 접기</small></button>
           <button id="diagram-btn" type="button" title="45도 개략 노선도"><span>노선도</span><i class="tb-chk" data-ic="check"></i><small class="tb-desc">45도 개략 노선도</small></button>
@@ -288,6 +298,7 @@
 <script defer src="js/home-cards.js"></script>
 <script defer src="js/active-layers.js"></script>
 <script defer src="js/plan5-layer.js"></script>
+<script defer src="js/land-layer.js"></script>
 <script defer src="js/station-talk.js"></script>
 <script defer src="js/guide.js"></script>
 <script defer src="js/tabbar.js"></script>

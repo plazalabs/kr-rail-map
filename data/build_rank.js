@@ -166,7 +166,7 @@ const doc = {
 };
 // 노선이 아닌 '정차 단계'(js/route.js STOP_STAGES)도 연도 칩에 이름이 나오게 — 2028 '개통:' 줄이 비지 않게 (11-15)
 // y(개통 연도)는 정차 단계 연도(_access_years.json year_stages)에서 채운다
-const STAGE_META = { 'gtx-a-samseong-stop': { n: 'GTX-A 삼성역 정차', c: '#9A6292', s: 'construction', o: '2028년 예정 (2027 개통 땐 무정차 통과)' } };
+const STAGE_META = { 'gtx-a-samseong-stop': { n: 'GTX-A 삼성역 정차', c: '#9A6292', s: 'construction', o: '2028년 10월 목표보다 늦어짐, 새 날짜 미정 (2027 개통 땐 무정차 통과)' } };
 Object.entries(doc.year_stages).forEach(([yr, ids]) => ids.forEach(id => { if (!doc.lines[id] && STAGE_META[id]) doc.lines[id] = Object.assign({}, STAGE_META[id], { y: +yr }); }));
 fs.writeFileSync(path.join(ROOT, 'data/rank.json'), JSON.stringify(doc));
 const bySido = {};

@@ -20,7 +20,7 @@ const P = path.join(__dirname, 'lines.geojson');
 const CHECKED = '2026-11-14';
 
 const PLAN = {
-  'gtx-a-seoul-suseo': { year: 2027, stage: '공사 중', basis: '국토교통부: 삼성역 구간 보강 후 2027년 상반기 무정차 통과 전망, 삼성역 정차는 2028년 (2026-11-03 보도)', url: 'https://news.bizwatch.co.kr/article/real_estate/2026/11/03/0012' },
+  'gtx-a-seoul-suseo': { year: 2027, stage: '공사 중', basis: '국토교통부: 삼성역 구간 보강 후 2027년 상반기 무정차 통과 전망, 삼성역 정차는 2028년 10월 목표보다 늦어지고 새 날짜는 없음 (2026-12-21 보도)', checked: '2026-12-25', url: 'https://www.khan.co.kr/article/202612212026015/' },
   'gtx-a-changneung': { year: 2030, stage: '신설 승인', basis: '2021-08 신설 승인(LH 비용 부담), LH 광역교통개선대책 개통 2030년으로 변경 (2026-09 보도)', url: 'https://biz.newdaily.co.kr/site/data/html/2026/09/30/2026093000143.html' },
   'gtx-a-pyeongtaek': { year: null, stage: '설계 중', basis: '국가철도공단: 2027년 4분기 설계 마치고 2028년 착공 구상 — 개통 시기 미확정 (2026-04 보도)', url: 'https://news.mtn.co.kr/news-detail/2026042005021558065' },
   'gtx-b': { year: 2031, stage: '공사 중', basis: '민자 구간 착공 보고(2025-03), 공사 72개월 — 2031년 운행 목표 (보도)', url: 'https://news.mtn.co.kr/news-detail/2025080716382129857' },
@@ -42,10 +42,10 @@ const PLAN = {
   'indeogwon-dongtan-line': { year: 2029, stage: '공사 중', checked: '2026-12-25', basis: '전 구간 노반공사 시작, 2029년 개통 목표(2026-08-20 보도). 공정률 20.4%(국가철도공단 2026-09)', url: 'https://www.kyeongin.com/article/1769309', opened: '2029년 목표 (공정률 20%대라 늦어질 수 있음)' },
   'shinbundang-line-homaesil': { year: 2029, stage: '공사 중', checked: '2026-12-04', basis: '국가철도공단 표: 2024-04-26 착공 · 국토교통부 고시 제2024-314호 실시계획 승인, 2029년 개통 목표', url: 'https://www.korea.kr/news/policyNewsView.do?newsId=148972101', opened: '2029년 목표' },
   'daejang-hongdae-line': { year: 2031, stage: '공사 중', checked: '2026-12-04', basis: '국토교통부 2025-12-15 착공식(공단 표 착공 2026-04-30), 공사 72개월 — 2031년 개통 목표', url: 'https://biz.sbs.co.kr/amp/article/20000278547', opened: '2031년 목표' },
-  'seoul-subway-line-7-cheongna': { year: 2029, stage: '공사 중', checked: '2026-12-25', basis: '인천시 2026-12-16: 2027년 개통 어려움, 1단계 공사를 2028-09까지 끝낼 계획(개통일 미정). 6월 인수위 예상은 1단계 2030-04, 2단계 2033-04 — 청라국제도시역은 2단계', url: 'https://www.inews24.com/view/2037933', opened: '2029년 전망 (1단계, 개통일 미정) · 청라국제도시역은 2단계로 더 늦음' },
+  'seoul-subway-line-7-cheongna': { year: 2029, stage: '공사 중', checked: '2026-12-25', basis: '인천시 2026-12-16: 2027년 개통 어려움, 1단계 공사를 2028-09까지 끝낼 계획, 협의와 공사가 잘되면 2029-07 개통 가능(조건 붙음). 6월 인수위 예상은 1단계 2030-04, 2단계 2033-04 — 청라국제도시역은 2단계', url: 'https://www.inews24.com/view/2037933', opened: '2029년 7월 목표 (1단계, 조건 붙음) · 청라국제도시역은 2단계로 더 늦음' },
   'dobongsan-okjeong-line': { year: 2029, stage: '공사 중', checked: '2026-12-25', basis: '서울시 안내(2026-10-27): 2029년 예정. 경기도 계약 준공은 2027-12, 집행부 "실제 준공 2029 하반기 전망"(2026-09 도의회)', url: 'https://mediahub.seoul.go.kr/archives/2019857', opened: '2029년 예정' },
-  'okjeong-pocheon-line': { year: 2030, stage: '공사 중', checked: '2026-12-04', basis: '경기도: 2025-03 착공, 전 구간 사업계획 승인, 2030년 개통 목표', url: 'https://gnews.gg.go.kr/briefing/brief_gongbo_view.do?BS_CODE=s017&number=66542', opened: '2030년 목표' },
-  'wirye-line': { year: 2027, stage: '공사 중', checked: '2026-12-04', basis: '서울시 2026-10-28: 공정률 97%, 교통시설안전진단 2027-03까지 → 2027 상반기 중 개통 일정 발표 (2026-12 개통 무산)', url: 'https://biz.sbs.co.kr/amp/article/20000342611', opened: '2027년 (서울시 상반기 중 일정 발표 예정)' },
+  'okjeong-pocheon-line': { year: 2031, stage: '공사 중', checked: '2026-12-25', basis: '경기도: 2025-03 착공, 2030년 하반기 공사 완료 계획. 개통은 2031년 목표라는 보도(서울경제 2025-03-26)', url: 'https://gnews.gg.go.kr/briefing/brief_gongbo_view.do?BS_CODE=s017&number=66542', opened: '2030년 하반기 공사 끝 · 개통은 2031년 보도' },
+  'wirye-line': { year: 2027, stage: '공사 중', checked: '2026-12-25', basis: '서울시 2026-10-28: 공정률 97%, 교통시설안전진단 2027-03까지 → 2027 상반기 중 개통 일정 발표 (2026-12 개통 무산)', url: 'https://biz.sbs.co.kr/amp/article/20000342611', opened: '날짜 미정 (서울시가 2027년 상반기에 날짜를 발표할 예정)' },
   // 수도권 공사 중 남은 4노선 (2026-12-05 추가)
   'ui-sinseol-bangak': {
     year: 2032, stage: '공사 중', checked: '2026-12-08',
@@ -58,7 +58,7 @@ const PLAN = {
     ],
     opened: '2032년 목표 (본공사 착공 지연)',
   },
-  'incheon-ktx-link': { year: 2026, stage: '공사 중', checked: '2026-12-05', basis: '국가철도공단: 송도~초지~어천(수인선) + 어천~경부고속선 연결선 3.19km, 종합시운전 중 — 2026년 12월 말 개통 목표', url: 'https://www.sidae.com/article/2026091608541171107', opened: '2026년 12월 말 목표 (국가철도공단, 종합시운전 중)' },
+  'incheon-ktx-link': { year: 2027, stage: '공사 중', checked: '2026-12-25', basis: '국가철도공단(2026-12-10 보도): 개통 목표는 2027년 상반기, 구체적인 날짜는 정해지지 않음 (전에는 2026년 12월 말 목표)', url: 'https://www.incheontoday.com/news/articleView.html?idxno=327585', opened: '2027년 상반기 목표 (날짜 미정)' },
   'suwon-ktx-link': { year: 2027, stage: '공사 중', checked: '2026-12-05', basis: '수원시: 서정리~평택지제 연결선 L=9.99km, 수원역·평택지제역 정차 — 공단 사업기간 2016~2027, 2027년 개통 예정', url: 'https://www.suwon.go.kr/sw-www/deptHome/dep_traffic/traffic01/traffic01_03.jsp', opened: '2027년 개통 예정 (공단 사업기간 2016~2027)' },
   'yeoju-wonju-line': { year: 2029, stage: '공사 중', checked: '2026-12-05', basis: '국가철도공단 표: 2023-12-26 착공, 사업기간 2014~2029 (여주~서원주 약 22km 복선전철)', url: 'https://www.kr.or.kr/sub/info.do?m=05010102', opened: '2029년 (공단 사업기간 2014~2029, 착공 2023-12-26)' },
   'gwangju-metro-line-2-inner-circle-line': { year: 2028, stage: '공사 중', basis: '전남광주통합특별시 발표(2026-10-02): 1단계 2028년 12월, 2단계 2035년 12월로 연기', url: 'https://news.mtn.co.kr/news-detail/2026100214544582969' },

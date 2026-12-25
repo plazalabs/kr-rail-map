@@ -2692,9 +2692,11 @@ function clearRouteHighlight() {
   if (map.getLayer('station-labels') && typeof updateFilters === 'function') updateFilters();
   if (typeof Plan5Layer !== 'undefined' && Plan5Layer.syncDim) Plan5Layer.syncDim();
   if (typeof Plan5Layer !== 'undefined' && Plan5Layer.syncRoute) Plan5Layer.syncRoute(false);
+  if (typeof LandLayer !== 'undefined') LandLayer.sync();
 }
 window.clearRouteHighlight = clearRouteHighlight;
 window.highlightRoute = highlightRoute;
+window.KR_routeOn = () => !!lastRoute;
 
 /* ---------- 시작 ---------- */
 renderThemes();
@@ -2898,6 +2900,7 @@ Promise.all([styleReadyP, dataPromise]).then(() => {
     const baseOpacities = { 'rail-lines': 0.9, 'rail-lines-casing': CASING_OPACITY };
     UNOPENED_LINE_LAYERS.forEach(id => { baseOpacities[id] = UNOPENED_OPACITY; });
     Plan5Layer.init(map, { baseOpacities });
+    if (typeof LandLayer !== 'undefined') LandLayer.init(map, { base: baseOpacities });   // 큰길·용도지역·중심지·정비구역 (v399, 켤 때 받음)
   }
   if (!focusLineFromUrl()) { restoreViewFromUrl(); restoreFromUrl(); }
 }).catch(e => { console.error('첫 화면 준비 실패', e); setStatus('지도 자료를 불러오지 못했습니다. 새로고침해 주세요.'); });
@@ -2914,6 +2917,7 @@ function restoreCustomLayers(styleReady) {
     if (typeof StationJeonse !== 'undefined' && StationJeonse.restore) StationJeonse.restore();
     if (typeof StationRocket !== 'undefined') StationRocket.restore();
     if (typeof Plan5Layer !== 'undefined' && Plan5Layer.restore) Plan5Layer.restore();
+    if (typeof LandLayer !== 'undefined') LandLayer.restore();
     // K10: 배경(일반·위성·흑백)·테마를 바꾸면 경로 선은 스타일과 함께 사라지고 역 칩만 남던 것 → 경로를 다시 그린다
     if (lastRoute) { const r = lastRoute; highlightRoute(r.path, r.legs, { keepView: true }); }
   }

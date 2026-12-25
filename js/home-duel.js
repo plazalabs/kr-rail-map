@@ -11,7 +11,7 @@
   // 건물 있는 서울 땅 가운데 우리 집이 빠른 몫 · 비슷한 몫 · 견줄 집이 빠른 몫 (%). 셋을 더하면 100
   function share(m, n, bare) {
     var c = [0, 0, 0], t = 0, i; for (i = 0; i < n; i++) if (!bare[i] && m[i] !== NONE) { t++; c[m[i] < 2 ? 0 : m[i] > 2 ? 2 : 1]++; }
-    if (!t) return null; var a = Math.round(c[0] / t * 100), b = Math.round(c[2] / t * 100); return { a: a, b: b, same: Math.max(0, 100 - a - b) };
+    if (!t) return null; var p = c[0] / t * 100, q = c[2] / t * 100, a = Math.round(p), b = Math.round(q); if (a + b > 100) { if (p % 1 < q % 1) a--; else b--; } return { a: a, b: b, same: Math.max(0, 100 - a - b) };
   }
   // 처음 견줄 집: 3km 넘게 떨어진 단지 가운데 세대수가 비슷하고(0.7~1.4배) 가장 가까운 곳. 세대수를 모르면 300세대 넘는 곳
   function rival(list, home) {

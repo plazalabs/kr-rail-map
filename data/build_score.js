@@ -23,7 +23,7 @@ for (const [q, w] of [[0, 'now'], [1, 'then']]) for (let i = 0; i < n; i++) {
   const e = W.ends(i), h = L.hubs(e, w), g = L.gate(e, w); out[q][i] = h.every(x => x.best < Infinity) ? cl((65 - (h[0].best + h[1].best + h[2].best) / 3) / 45) : 0; out[4 + q][i] = g ? cl((30 - g.min) / 25) : 0;
 }
 for (const [q, tn] of [[2, false], [3, true]]) {
-  const sum = new Float64Array(n); for (const ids of hubs) { const near = new Float64Array(n).fill(1e9), seen = new Set(); for (const id of ids) { const [x, y] = W.toCell(...at.get(id)), c = W.near(x, y, 5); if (c < 0 || c >= n || seen.has(c)) continue; seen.add(c); const t = C.to(c, 2, tn); for (let i = 0; i < n; i++) { const m = C.min(t, i); if (m < near[i]) near[i] = m; } } for (let i = 0; i < n; i++) sum[i] += near[i]; }
+  const sum = new Float64Array(n); for (const ids of hubs) { const near = new Float64Array(n).fill(1e9), seen = new Set(); for (const id of ids) { const [x, y] = W.toCell(...at.get(id)), c = W.near(x, y, 5); if (c < 0 || c >= n || seen.has(c)) continue; seen.add(c); const t = C.to(c, 2, tn); for (let i = 0; i < n; i++) { const m = C.min(t, i); if (m != null && m < near[i]) near[i] = m; } } for (let i = 0; i < n; i++) sum[i] += near[i]; }
   for (let i = 0; i < n; i++) out[q][i] = cl((50 - sum[i] / 3) / 40);
 }
 for (const ids of hubs) {   // 도심 쪽 정류소에서 거꾸로 버스 한 번
@@ -32,7 +32,7 @@ for (const ids of hubs) {   // 도심 쪽 정류소에서 거꾸로 버스 한 �
 }
 const byRow = (a, b) => a[2] - b[2] || (a[5] + a[6] < b[5] + b[6] ? -1 : a[5] + a[6] > b[5] + b[6] ? 1 : 0) || a[1] - b[1], csv = f => fs.readFileSync(path.join(__dirname, '_walk', f), 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/).map(l => l.split(','));
 const cell = new Map(csv('cells.csv').slice(1).sort(byRow).map((c, i) => [c[0], i])), T = csv('duet_1225f/car2/04_서울_칸_차시간_마켓용_2판.csv'), kw = T[0].findIndex(h => h.includes('월릉나들목')), kg = T[0].findIndex(h => h.includes('군자나들목')); if (kw < 0 || kg < 0) throw new Error('나들목 칸 없음');
-for (const r of T.slice(1)) out[7][cell.get(r[0])] = cl((20 - Math.min(+r[kw], +r[kg])) / 15);
+for (const r of T.slice(1)) if (r[kw] === '' || r[kg] === '') throw new Error('나들목 빈 칸 ' + r[0]); else out[7][cell.get(r[0])] = cl((20 - Math.min(+r[kw], +r[kg])) / 15);
 { // 큰길: 줄을 25m 마다 찍어 가까운 점까지의 거리
   const D = J('data/land-road.json'), G = new Map(), key = (x, y) => (x + 1000) * 4096 + y + 1000; for (const [, w, l] of D.road) { let x = 0, y = 0, px, py; for (let i = 0; i < l.length; i += 2) { x += l[i]; y += l[i + 1]; const X = x / D.scale, Y = y / D.scale; if (i) { const m = Math.ceil(Math.hypot(X - px, Y - py) * 4) || 1; for (let k = 0; k <= m; k++) { const u = px + (X - px) * k / m, v = py + (Y - py) * k / m, c = key(Math.floor(u), Math.floor(v)); (G.get(c) || G.set(c, []).get(c)).push(u, v); } } px = X; py = Y; } }
   for (let i = 0; i < n; i++) { let m = 6; const X = W.x[i], Y = W.y[i]; for (let u = -5; u <= 5; u++) for (let v = -5; v <= 5; v++) { const a = G.get(key(Math.floor(X) + u, Math.floor(Y) + v)); if (a) for (let k = 0; k < a.length; k += 2) { const d = Math.hypot(a[k] - X, a[k + 1] - Y); if (d < m) m = d; } } out[8][i] = cl((5 - m) / 4); }

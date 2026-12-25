@@ -70,9 +70,9 @@
     }
     function blank(len) { return new Float64Array(len).fill(Infinity); }
     // 정류소마다 A(그 정류소에 닿은 분) → 버스를 한 번 탄 뒤 정류소마다의 분. on·of = 탄(먼저)·내린(나중) 자리(노선을 이어 붙인 줄의 차례)
-    function bus(A, dir) {
+    function bus(A, dir, only) {   // only = 노선 하나만
       var t = blank(n), on = new Int32Array(n), of = new Int32Array(n);
-      for (var k = 0; k < R.length; k++) {
+      for (var k = only == null ? 0 : only, kz = only == null ? R.length : only + 1; k < kz; k++) {
         var r = R[k], ban = r.kind === REGIONAL, cut = o.through ? -1 : r.turn, x = Infinity, y = Infinity, px = 0, py = 0, p, s, v, g;   // x = 서울 밖(광역이 아니면 아무 데나)에서 탄 것, y = 광역버스를 서울에서 탄 것
         if (dir > 0) for (p = r.a; p < r.z; p++) {
           x += run[p]; y += run[p]; if (skip[p]) { if (p === cut) x = y = Infinity; continue; } s = at[p]; g = ban && seoul[s];
@@ -137,8 +137,21 @@
       if (x.dir > 0) L.reverse(); else L.forEach(function (g) { if (g.k === 'rail') { var a = g.a, i = g.ai; g.a = g.b; g.ai = g.bi; g.b = a; g.bi = i; } });
       return { min: Math.round(b), bus: true, legs: L.filter(function (g) { return g.k !== 'walk' || g.min > 0; }), guess: L.some(function (g) { return g.guess; }) };
     }
+    // ---- 버스 보기(v398): 이 곳에서 걸어서 10분 안에 서는 노선들과, 버스 한 번으로 닿는 분
+    function here(pl) {
+      var H = blank(n), list = []; feet(pl, 'now').forEach(function (f) { H[f[0]] = f[1]; });
+      R.forEach(function (r, k) { var m = Infinity, s = -1; for (var p = r.a; p < r.z - 1; p++) if (!skip[p] && H[at[p]] < m) { m = H[at[p]]; s = at[p]; } if (s >= 0) list.push({ k: k, name: r.name, kind: r.kind, every: r.wait * 2, walk: m, stop: s }); });   // 마지막 정류소에서는 탈 수 없다
+      return { H: H, list: list.sort(function (a, b) { return a.walk + a.every / 2 - b.walk - b.every / 2 || a.k - b.k; }) };
+    }
+    function once(h, only) { return bus(h.H, 1, only); }
+    // 한 번 타고 q 까지 { min, k: 노선 } | null
+    function direct(T, q) { var b = Infinity, s = -1; feet(q, 'now').forEach(function (f) { if (T.t[f[0]] + f[1] < b) { b = T.t[f[0]] + f[1]; s = f[0]; } }); if (!(b < 250)) return null; var k = 0; while (R[k].z <= T.on[s]) k++; return { min: Math.round(b), k: k }; }
+    function paint(T) { var o = new Uint8Array(W.n).fill(NONE); for (var s = 0; s < n; s++) if (T.t[s] < 250) for (var p = cA[s]; p < cA[s + 1]; p++) { var v = Math.min(250, Math.round(T.t[s] + cW[p] / 20)); if (v < o[cI[p]]) o[cI[p]] = v; } return o; }
+    // 노선이 서는 구·시 (서는 차례)
+    function towns(k) { var o = [], r = R[k]; for (var p = r.a; p < r.z; p++) { var c = skip[p] ? -1 : cell[at[p]]; if (c < 0) continue; var g = W.dong(c).split(' ')[0]; if (o.indexOf(g) < 0) o.push(g); } return o; }
+    function whole(k) { return line({ a: R[k].a, b: R[k].z - 1 }); }
     function line(g) { var o = []; for (var p = g.a; p <= g.b; p++) o.push([sx[at[p]], sy[at[p]]]); return o; }   // 버스 토막이 지나는 정류소 자리(칸 자리 단위)
-    return { make: make, fill: fill, meet: meet, line: line, routes: R, n: n, x: sx, y: sy, pairs: cn, _: { bus: bus, feet: feet, at: at, run: run, skip: skip, seoul: seoul, eA: eA, eI: eI, eW: eW, hA: hA, hI: hI, hW: hW } };
+    return { here: here, once: once, direct: direct, paint: paint, towns: towns, whole: whole, make: make, fill: fill, meet: meet, line: line, routes: R, n: n, x: sx, y: sy, pairs: cn, _: { bus: bus, feet: feet, at: at, run: run, skip: skip, seoul: seoul, eA: eA, eI: eI, eW: eW, hA: hA, hI: hI, hW: hW } };
   }
   var api = { create: create, NONE: NONE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else global.BusTime = api;

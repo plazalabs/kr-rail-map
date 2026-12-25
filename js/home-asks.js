@@ -28,7 +28,7 @@
     if (!f.bus) add(f.car ? 44 : f.min == null ? 95 : f.walk > FAR_WALK ? 90 : f.tf >= 2 ? 58 : 45, 'bus', f.car ? '버스와 전철로는?' : f.walk > FAR_WALK || f.min == null ? '역이 먼데 버스는?' : '버스도 타면?', same(f.busMin));
     var o = f.other, saved = then || o == null ? 0 : f.min == null ? 99 : f.min - o;   // 지금은 못 가는데 2031년에는 가면 99
     if (f.card === 'reach') add(92, then ? 'now' : 'then', then ? '지금은 몇 단지?' : '2031년에는 몇 단지로 늘어?', f.reach2 === undefined ? null : f.reach2.toLocaleString() + '단지');
-    else add(then ? 58 : saved === 99 ? 99 : saved >= GAIN ? 85 : 34, then ? 'now' : 'then', then ? '지금은?' : f.car ? '동부간선 지하도로가 열리면?' : '2031년에는?', time ? same(o) : null);
+    else if (['land', 'insight', 'lines'].indexOf(f.kind) < 0) add(then ? 58 : saved === 99 ? 99 : saved >= GAIN ? 85 : 34, then ? 'now' : 'then', then ? '지금은?' : f.car ? '동부간선 지하도로가 열리면?' : '2031년에는?', time ? same(o) : null);
     if (f.kind !== 'gate') { var g = then ? f.gateThen : f.gate, soon = !then && !near(f.gate) && near(f.gateThen);
       add(near(g) || soon ? 75 : 20, soon ? 'gate31' : 'gate', soon ? 'GTX가 열리면 입구까지는?' : '걸어서 GTX 입구까지는?', soon ? f.gateThen + '분' : g === undefined ? null : g === null ? '30분 넘음' : g + '분'); }
     if (f.kind !== 'zero') { var z = then ? f.zeroThen : f.zero; add(f.tf >= 2 ? 48 : 30, 'zero', '안 갈아타고 가는 도심은?', hubs(z)); }
@@ -38,6 +38,7 @@
     if (f.kind !== 'wave') add(f.card === 'reach' ? 78 : 46, 'wave', f.dest + '까지 30분 물결은?', '지도로 보기');
     if (f.kind !== 'gu') add(f.kind === 'wave' || f.card === 'reach' ? 74 : 44, 'gu', '구마다 견주면?', '평균 몇 분');
     if (f.carOk !== false && f.kind !== 'score') add(f.kind === 'land' ? 72 : 43, 'score', '교통 종합 점수는?', '100점 만점');
+    if (f.kind !== 'lines') add(f.bus ? 73 : f.walk > FAR_WALK || f.min == null ? 76 : 41, 'lines', '집 앞 버스는 어디로 가?', '노선 보기');
     if (f.seoul && f.kind !== 'insight') add(then && time ? 51 : f.kind === 'score' ? 73 : 41, 'insight', '새 노선이 열리는 동네, 집값은?', '교통과 집값');
     if (f.kind !== 'land') add(f.card === 'info' ? 76 : 42, 'land', '집 둘레는 어떤 땅?', '용도지역·큰길·정비구역');
     if (f.card !== 'info' && f.apt) add(40, 'info', '이 단지는 어떤 곳?', f.info || null);

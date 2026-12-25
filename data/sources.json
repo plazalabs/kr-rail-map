@@ -714,6 +714,86 @@
       "affects": [],
       "commercial": "allowed",
       "caveat": "세대수는 공동주택 아파트 정보에 있는 단지만 적는다."
+    },
+    {
+      "id": "seoul-bus-runtimes",
+      "title": "버스 정류장 사이 걸린 시간",
+      "provider": "서울특별시 — 정류장 구간별 버스 운행시간 (OA-21217)",
+      "attribution": "서울특별시, 서울 열린데이터광장",
+      "url": "https://data.seoul.go.kr/dataList/OA-21217/S/1/datasetView.do",
+      "licence": "data-go-kr-open",
+      "obtained": "서울 열린데이터광장 내려받기 (이용허락범위 제한 없음)",
+      "snapshot": "2026-11-16~30 평일 10일",
+      "used_for": "우리 집에서 몇 분 — 버스가 달린 시간",
+      "feeds": [
+        "data/bus-main.bin",
+        "data/bus-town.bin"
+      ],
+      "affects": [],
+      "commercial": "allowed",
+      "caveat": "서울을 드나드는 노선만 있다. 자료가 없는 경기도 구간은 이 자료로 만든 거리별 평균 시간으로 어림한다."
+    },
+    {
+      "id": "seoul-bus-stops",
+      "title": "서울 버스 노선별 정류소",
+      "provider": "서울특별시 — 버스 노선별 정류소 (OA-1095)",
+      "attribution": "서울특별시, 서울 열린데이터광장",
+      "url": "https://data.seoul.go.kr/dataList/OA-1095/F/1/datasetView.do",
+      "licence": "data-go-kr-open",
+      "obtained": "서울 열린데이터광장 내려받기 (이용허락범위 제한 없음)",
+      "snapshot": "2026-11-19",
+      "used_for": "우리 집에서 몇 분 — 정류소 자리와 차례",
+      "feeds": [
+        "data/bus-stops.bin",
+        "data/bus-main.bin",
+        "data/bus-main.json",
+        "data/bus-town.bin",
+        "data/bus-town.json",
+        "data/bus-names.json"
+      ],
+      "affects": [],
+      "commercial": "allowed",
+      "caveat": ""
+    },
+    {
+      "id": "seoul-bus-headways",
+      "title": "서울 버스 배차·첫차·막차",
+      "provider": "서울특별시 교통정보시스템(TOPIS), 서울 열린데이터광장",
+      "attribution": "서울특별시 교통정보시스템(TOPIS)",
+      "url": "https://topis.seoul.go.kr/",
+      "licence": "KOGL-1",
+      "obtained": "「서울대중교통맵」 공개 자료(v1/seoul_bus_routes.csv)에 실린 표",
+      "snapshot": "2026-12-24 받음",
+      "used_for": "우리 집에서 몇 분 — 버스 기다림(배차의 절반)",
+      "feeds": [
+        "data/bus-main.json",
+        "data/bus-town.json"
+      ],
+      "affects": [],
+      "commercial": "allowed",
+      "caveat": "배차는 하루 한 값뿐이라 출퇴근과 낮을 나누지 못한다."
+    },
+    {
+      "id": "gyeonggi-bus-base",
+      "title": "경기도 버스 노선·정류소·배차",
+      "provider": "경기도 — 경기도 버스 기반정보 (경기버스정보시스템)",
+      "attribution": "경기도, 공공데이터포털",
+      "url": "https://www.data.go.kr/data/15080658/openapi.do",
+      "licence": "data-go-kr-open",
+      "obtained": "공공데이터포털 (이용허락범위 제한 없음)",
+      "snapshot": "2026-12-24",
+      "used_for": "우리 집에서 몇 분 — 경기도 버스 노선·정류소·배차",
+      "feeds": [
+        "data/bus-stops.bin",
+        "data/bus-main.bin",
+        "data/bus-main.json",
+        "data/bus-town.bin",
+        "data/bus-town.json",
+        "data/bus-names.json"
+      ],
+      "affects": [],
+      "commercial": "allowed",
+      "caveat": "배차를 모르거나 한 시간에 한 대가 안 되는 노선, 예약·학생·심야·공항·시외버스는 시간 계산에서 뺐다."
     }
   ],
   "not_used": [

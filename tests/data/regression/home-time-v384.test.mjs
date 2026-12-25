@@ -52,7 +52,7 @@ test('[v384] 화면의 전철 시간 = 길찾기(findRoute) 시간, 우리 집�
 });
 test('[v384] 지도를 누르면 집은 그대로, 가는 곳이 바뀐다 (회장 지적 12-25)', () => {
   const j = rd('js/home-page.js'), h = rd('home.html');
-  assert.match(j, /pick: 'to' \}/); assert.match(j, /if \(S\.pick === 'to'\) \{[^}]*setDest\(cellOf\(i\)\)/);
+  assert.match(j, /pick: 'to', bus: 0 \}/); assert.match(j, /if \(S\.pick === 'to'\) \{[^}]*setDest\(cellOf\(i\)\)/);
   assert.match(h, /data-p="to" aria-pressed="true">가는 곳</);
   const home = W.aptPlace(apts[100]), F = W.from(home, 'now'), all = W.fill(F);
   for (let c = 0; c < W.n; c += 1500) { const r = W.meet(F, W.cellPlace(c)); assert.ok(r ? Math.abs(all[c] - Math.min(250, r.min)) <= 1 : all[c] === 255, '칸 색 = 누른 값 ' + c); }
@@ -104,7 +104,7 @@ test('[v385] 집(아파트·역·짚은 곳) × 가는 곳(아파트·역·짚�
 });
 test('[v385] 역이 없을 때 어느 쪽인지 안다 · 굵은 선 · 버스 안내 · 2031년 단추는 숫자 곁', () => {
   assert.equal(W.served({ ids: id('강남') }, 'now'), true); assert.equal(W.served({ ends: [], x: 0, y: 0 }, 'now'), false);
-  const h = rd('home.html'); assert.match(h, /버스는 아직 넣지 않았습니다/); assert.ok(!h.includes('검은 금')); assert.ok(h.indexOf('id="seg"') < h.indexOf('id="map"'));
+  const h = rd('home.html'); assert.match(h, /걷기와 전철만 잰 시간입니다\. 「버스도」를 누르면 버스를 넣습니다/); assert.ok(!h.includes('검은 금')); assert.ok(h.indexOf('id="seg"') < h.indexOf('id="map"'));
 });
 test('[v386] 정문을 주소로 짐작한 단지는 "정문 근처에서"라고 적는다 (회장 결정 12-25)', () => {
   assert.match(rd('js/home-page.js'), /H\.apt\[5\] === 1 \? ' 정문에서' : ' 정문 근처에서'/);

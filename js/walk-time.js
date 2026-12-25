@@ -82,6 +82,25 @@
       scan(pl, Object.assign({}, OPT[when], plus), dir, tb, 0); if (when === 'then') scan(pl, Object.assign({}, OPT.floor, plus), dir, tb, 1);
       return tb;
     }
+    // 버스에서 내려 전철을 타는 것 (js/bus-time.js). E = 역 차례 번호마다 그 역에 닿은 분(Infinity = 안 닿음) → 전철을 타고 내린 분.
+    // src = 바닥값인가, a·b = 떠난(내려야 할) 쪽 역 id 와 닿은 쪽 역 id, i = 떠난 쪽 역 차례 번호. scan 과 같은 규칙이고 역만 여럿이다
+    function ride(E, when, dir) {
+      var N = S.length, o = { t: new Float64Array(N).fill(Infinity), src: new Uint8Array(N), i: new Int32Array(N).fill(-1), a: [], b: [] };
+      (when === 'then' ? [OPT.then, OPT.floor] : [OPT.now]).forEach(function (opt, floor) { [false, true].forEach(function (gtx) {
+        var seeds = new Map(), own = new Map(), per = new Map(), L = new Map();
+        for (var i = 0; i < N; i++) if (E[i] < Infinity && !!only[i] === gtx) S[i].forEach(function (id) { if (!(seeds.get(id) <= E[i])) { seeds.set(id, E[i]); own.set(id, i); } });
+        if (!seeds.size) return;
+        var arg = { seeds: seeds, gate: function (id, l) { var s = where.get(id), g = !!(s && l && s.has(l)); return gtx ? g : !g; } };
+        if (dir > 0) RF.allTimesFrom(null, Object.assign(arg, { lastRide: L }, opt)); else RF.allTimesTo(null, Object.assign(arg, { firstRide: L }, opt));
+        L.forEach(function (v, k) { var c = k.indexOf('|'), id = k.slice(0, c), a = per.get(id); if (!a) per.set(id, a = []); a.push([k.slice(c + 1), v]); });
+        for (i = 0; i < N; i++) for (var j = 0; j < S[i].length; j++) {
+          var id = S[i][j], W = where.get(id), best = null, k = W ? 1 : 0;   // GTX 가 서는 역은 승강장을 가린 뒤 분이 가장 짧은 것, 아니면 비용이 가장 싼 것의 분 (scan 과 같음)
+          (per.get(id) || []).forEach(function (r) { if (only[i] ? !sets[i].has(r[0]) : W && W.has(r[0])) return; if (!best || r[1][k] < best[k]) best = r[1]; });
+          if (best && best[1] < o.t[i]) { o.t[i] = best[1]; o.src[i] = floor; o.a[i] = best[2]; o.b[i] = id; o.i[i] = own.get(best[2]); }
+        }
+      }); });
+      return o;
+    }
     // 이 곳에서 걸어갈 수 있는 역 가운데 다니는 역이 하나라도 있는가
     function served(pl, when) { var own = new Set(gates(pl).map(function (g) { return g.id; })), ok = false; if (own.size) make(pl, when, 1).at.forEach(function (v, id) { if (!own.has(id)) ok = true; }); return ok; }
     // 모든 역 차례 번호 → 이 곳, 갈아타지 않고 가는 길만 (환승 0번 지도 자료 만들기, data/build_centers.js)
@@ -170,7 +189,7 @@
       var g = lng - 127, l = lat - 37.55, v = [1, g, l, g * l, l * l, g * g, g * g * l, g * l * l, l * l * l, g * g * g];
       return ['x', 'y'].map(function (k) { return doc.fit[k].reduce(function (s, a, i) { return s + a * v[i]; }, 0); });
     }
-    return { n: n, seoul: doc.n, x: X, y: Y, bare: bare, gu: doc.gu, cities: o.more ? o.more.doc.cities : [], view: doc.view, box: doc.box, dong: function (i) { return dongs[D[i]]; }, at: at, from: function (pl, when) { return make(pl, when, 1); }, to: function (pl, when) { return make(pl, when, -1); }, table: table, direct: direct, gtxStops: gtxStops, ends: cellEnds, ids: function (i) { return S[i]; }, meet: meet, cellPlace: cellPlace, aptPlace: aptPlace, fill: fill, path: path, near: near, toCell: toCell, served: served, stops: function (i) { return (start[i + 1] - start[i]) / 3; } };
+    return { n: n, seoul: doc.n, x: X, y: Y, bare: bare, gu: doc.gu, cities: o.more ? o.more.doc.cities : [], view: doc.view, box: doc.box, dong: function (i) { return dongs[D[i]]; }, at: at, from: function (pl, when) { return make(pl, when, 1); }, to: function (pl, when) { return make(pl, when, -1); }, table: table, direct: direct, gtxStops: gtxStops, ends: cellEnds, ids: function (i) { return S[i]; }, meet: meet, cellPlace: cellPlace, aptPlace: aptPlace, fill: fill, path: path, near: near, toCell: toCell, served: served, stops: function (i) { return (start[i + 1] - start[i]) / 3; }, ride: ride, live: live, only: function (i) { return !!only[i]; }, stations: S.length, start: start, bin: bin };
   }
   var api = { create: create, NONE: NONE, YEAR: YEAR };
   global.WalkTime = api;

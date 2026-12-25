@@ -1449,7 +1449,9 @@ const RouteFinder = (() => {
   function allTimesFrom(fromId, opts) {
     const extraBase = (opts && opts.decisionExtra != null) ? opts.decisionExtra : TRANSFER_DECISION_EXTRA;
     const out = new Map();
-    if (!stationsById.has(fromId)) return out;
+    // opts.seeds(Map 역 → 이미 든 분) + opts.gate(역, 노선): 버스에서 내려 여러 역에서 한꺼번에 출발한다 (js/bus-time.js). 어느 역에서 탔는지는 lastRide 값의 셋째 칸
+    const seeds = (opts && opts.seeds) || null, gate = (opts && opts.gate) || null, root = seeds ? new Map() : null;
+    if (!seeds && !stationsById.has(fromId)) return out;
     const openOnly = !!(opts && opts.openOnly);
     const allow = (opts && opts.allow) || null;   // 연도별: 그 해까지 개통한 노선 (findRoute 와 같은 뜻)
     // opts.noWait: 기다리는 시간을 하나도 넣지 않는다 — 타고 가는 시간 + 환승 걷기만. 역 순위(도심 접근성)용
@@ -1468,7 +1470,8 @@ const RouteFinder = (() => {
     const dist = new Map([[skey(fromId, START), 0]]);
     const disp = new Map([[skey(fromId, START), 0]]);
     const pq = [];
-    heapPush(pq, [0, fromId, START]);
+    if (seeds) { dist.clear(); disp.clear(); seeds.forEach((t, id) => { const k = skey(id, START); dist.set(k, t); disp.set(k, t); root.set(k, id); heapPush(pq, [t, id, START]); }); }
+    else heapPush(pq, [0, fromId, START]);
     const best = new Map();   // 역 → [탐색 비용, 표시 분]
     while (pq.length) {
       const [d, u, line, k0] = heapPop(pq);
@@ -1478,12 +1481,13 @@ const RouteFinder = (() => {
       const pu = pfrom.get(k) || null;
       const prev = best.get(u);
       if (prev == null || d < prev[0]) best.set(u, [d, m]);
-      if (lastRide && line !== START) { const lk = u + '|' + (line ? baseOf(line) : ''), lp = lastRide.get(lk); if (!lp || d < lp[0]) lastRide.set(lk, [d, m]); }
+      if (lastRide && line !== START) { const lk = u + '|' + (line ? baseOf(line) : ''), lp = lastRide.get(lk); if (!lp || d < lp[0]) lastRide.set(lk, root ? [d, m, root.get(k)] : [d, m]); }
       for (const e of (adj.get(u) || [])) {
         if (openOnly && !e.open && !(allow && allow.has(e.lineId))) continue;
         // 개통 후엔 새 역에 선다 (창릉) — '그 해까지 개통' 계산(allow)에서도 새 역이 열렸으면 무정차 길은 없다
         if (stageBlocked(e, openOnly, allow)) continue;
         const nl = runOf(e);
+        if (gate && line === START && !gate(u, nl && baseOf(nl))) continue;
         if (line === START && (firstOnly ? !(nl && firstOnly.has(baseOf(nl))) : firstNot && nl && firstNot.has(baseOf(nl)))) continue;
         // 같은 열차로 왔던 역으로 되돌아가기 금지 — 되돌아가려면 내려서 반대편 열차를 타야 한다. 전엔 구일→구로→신도림→구로→가산디지털단지처럼
         // 한 정거장 더 갔다 돌아와 갈림목 갈아타기를 공짜로 피했다 (v277)
@@ -1513,7 +1517,7 @@ const RouteFinder = (() => {
         if (nd < (dist.get(nk) ?? Infinity)) {
           dist.set(nk, nd);
           disp.set(nk, m + shown);
-          pfrom.set(nk, u);
+          pfrom.set(nk, u); if (root) root.set(nk, root.get(k));
           heapPush(pq, [nd, e.to, nl, nk]);
         }
       }
@@ -1546,7 +1550,8 @@ const RouteFinder = (() => {
   function allTimesTo(toId, opts) {
     const extraBase = (opts && opts.decisionExtra != null) ? opts.decisionExtra : TRANSFER_DECISION_EXTRA;
     const out = new Map();
-    if (!stationsById.has(toId)) return out;
+    const seeds = (opts && opts.seeds) || null, gate = (opts && opts.gate) || null, root = seeds ? new Map() : null;   // allTimesFrom 의 seeds·gate 와 짝 (firstRide 값의 셋째 칸 = 내리는 역)
+    if (!seeds && !stationsById.has(toId)) return out;
     const openOnly = !!(opts && opts.openOnly);
     const allow = (opts && opts.allow) || null;
     const noWait = !!(opts && opts.noWait);
@@ -1561,8 +1566,9 @@ const RouteFinder = (() => {
     const dist = new Map([[startK, 0]]);
     const disp = new Map([[startK, 0]]);
     const pq = [];
-    heapPush(pq, [0, toId, END, null, startK]);
-    const best = new Map([[toId, [0, 0]]]);   // 출발역 → [탐색 비용, 표시 분]
+    if (seeds) { dist.clear(); disp.clear(); seeds.forEach((t, id) => { const k = rkey(id, END, null); dist.set(k, t); disp.set(k, t); root.set(k, id); heapPush(pq, [t, id, END, null, k]); }); }
+    else heapPush(pq, [0, toId, END, null, startK]);
+    const best = new Map(seeds ? [] : [[toId, [0, 0]]]);   // 출발역 → [탐색 비용, 표시 분]
     while (pq.length) {
       const [d, v, nextLine, nv, k] = heapPop(pq);
       if (d > (dist.get(k) ?? Infinity)) continue;   // 낡은 항목
@@ -1577,7 +1583,7 @@ const RouteFinder = (() => {
         // 그 노선을 탈 때만의 시간이 필요하다 (js/walk-time.js, v384)
         if (opts && opts.firstRide && nextLine) {
           const fk = v + '|' + baseOf(nextLine), fp = opts.firstRide.get(fk);
-          if (!fp || td < fp[0]) opts.firstRide.set(fk, [td, tm]);
+          if (!fp || td < fp[0]) opts.firstRide.set(fk, root ? [td, tm, root.get(k)] : [td, tm]);
         }
         const prev = best.get(v);
         if (prev == null || td < prev[0] - 1e-9 || (Math.abs(td - prev[0]) <= 1e-9 && tm < prev[1])) {
@@ -1589,6 +1595,7 @@ const RouteFinder = (() => {
         if (stageBlocked(e, openOnly, allow)) continue;
         const prevLine = runOf(e);
         if (direct && (prevLine === null || (nextLine !== END && !sameService(nextLine, prevLine) && !expressSwap(prevLine, nextLine) && !isPlatformTransfer(v, prevLine, nextLine, u, nv)))) continue;
+        if (gate && nextLine === END && !gate(v, prevLine && baseOf(prevLine))) continue;
         if (nextLine === END && (lastOnly ? !(prevLine && lastOnly.has(baseOf(prevLine))) : lastNot && prevLine && lastNot.has(baseOf(prevLine)))) continue;
         // 같은 열차로 왔던 역으로 되돌아가기 금지 (u --prevLine--> v --nextLine--> u)
         if (u === nv && nextLine !== END && nextLine !== null && prevLine !== null && sameService(prevLine, nextLine)) continue;
@@ -1625,6 +1632,7 @@ const RouteFinder = (() => {
         if (nd < (dist.get(nk) ?? Infinity)) {
           dist.set(nk, nd);
           disp.set(nk, m + shown);
+          if (root) root.set(nk, root.get(k));
           heapPush(pq, [nd, u, prevLine, v, nk]);
         }
       }

@@ -33,7 +33,7 @@ test('[R-87] og-rank 그림 숫자 = 지금 rank.json 으로 다시 계산한 �
   assert.equal(jpg_sha1, sha, 'image/og-rank.jpg 가 data/og-rank.json 과 같이 구운 그림이 아님');
 });
 
-test('[R-87] og-rank 그림 숫자 = rank-top.json = 홈 카드 (의정부 460→129위)', () => {
+test('[R-87] og-rank 그림 숫자 = rank-top.json = 홈 카드 (의정부 460→148위)', () => {
   const og = json('data/og-rank.json'), top = json('data/rank-top.json');
   assert.equal(og.year, String(top.year), `그림 '${og.year}' ≠ rank-top '${top.year}'`);
   assert.equal(og.total, top.total);
@@ -41,7 +41,8 @@ test('[R-87] og-rank 그림 숫자 = rank-top.json = 홈 카드 (의정부 460�
   assert.deepEqual(og.top.slice(0, top.top.length).map(pick), top.top.map(pick));
   // 2026-12-04: 수도권 공사 중 노선 10개 추가로 수도권 순위 대상 675→707역, 의정부 117→118위 (다른 역이 새 노선으로 오름)
   // 2026-12-13 (v376): 9호선 급행이 길찾기에 들어가 9호선 역들의 '지금' 시간이 줄어 의정부 지금 순위 448→460, 개통 뒤 118→129 (의정부 값은 그대로, 다른 역이 오름)
-  assert.deepEqual(pick(og.top[0]), { n: '의정부', now: 460, aft: 129, ch: 331 });
+  // 2026-12-25 (v395): 수도권 공사 중 노선을 더 넣어 순위 대상 707→740역, 의정부 개통 뒤 129→148위 (의정부 시간은 그대로, 다른 역이 오름)
+  assert.deepEqual(pick(og.top[0]), { n: '의정부', now: 460, aft: 148, ch: 312 });
   // 홈 카드는 rank-top.json 을 그대로 읽는다
   assert.match(read('js/home-cards.js'), /rank-top\.json/);
 });

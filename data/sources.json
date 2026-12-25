@@ -646,7 +646,9 @@
       "obtained": "자체 계산",
       "snapshot": "2026-10",
       "used_for": "소요 시간·환승·도심 접근성·순위·연장",
-      "feeds": [],
+      "feeds": [
+        "data/centers.json"
+      ],
       "affects": [
         "data/lines.geojson",
         "data/access.json",
@@ -898,6 +900,109 @@
       "affects": [],
       "commercial": "allowed",
       "caveat": ""
+    },
+    {
+      "id": "seoul-zoning",
+      "title": "서울 용도지역",
+      "provider": "서울특별시 — 도시계획 용도지역 (OA-21136)",
+      "attribution": "서울특별시, 서울 열린데이터광장",
+      "url": "https://data.seoul.go.kr/dataList/OA-21136/S/1/datasetView.do",
+      "licence": "data-go-kr-open",
+      "obtained": "서울 열린데이터광장 내려받기 (이용허락범위 제한 없음)",
+      "snapshot": "2026-09-11",
+      "used_for": "우리 집에서 몇 분 — 「집 둘레는 어떤 땅?」",
+      "feeds": [
+        "data/land-zone.json"
+      ],
+      "affects": [],
+      "commercial": "allowed",
+      "caveat": "상업 4종·준주거·준공업만. 땅 하나하나를 확인하는 용도가 아니다. 어느 쪽인지 모르는 두 곳은 뺐다."
+    },
+    {
+      "id": "seoul-centers-plan",
+      "title": "서울 도시기본계획 중심지",
+      "provider": "서울특별시 — 중심지 (OA-15531)",
+      "attribution": "서울특별시, 서울 열린데이터광장",
+      "url": "https://data.seoul.go.kr/dataList/OA-15531/S/1/datasetView.do",
+      "licence": "data-go-kr-open",
+      "obtained": "서울 열린데이터광장 내려받기 (이용허락범위 제한 없음)",
+      "snapshot": "2021-12-28",
+      "used_for": "우리 집에서 몇 분 — 「집 둘레는 어떤 땅?」",
+      "feeds": [
+        "data/land-zone.json"
+      ],
+      "affects": [],
+      "commercial": "allowed",
+      "caveat": "2021년 그림이다. 그 뒤 경계가 바뀌었는지는 확인하지 못했다."
+    },
+    {
+      "id": "eum-zoning-road",
+      "title": "경기도 용도지역과 도시계획 도로",
+      "provider": "국토교통부 — 토지이음 데이터개방 (UQ111, UQ151)",
+      "attribution": "국토교통부 토지이음",
+      "url": "https://www.eum.go.kr/web/op/sv/svItemList.jsp",
+      "licence": "KOGL-1",
+      "obtained": "토지이음 내려받기 (공공누리 출처표시)",
+      "snapshot": "2026-11-01",
+      "used_for": "우리 집에서 몇 분 — 「집 둘레는 어떤 땅?」",
+      "feeds": [
+        "data/land-zone.json",
+        "data/land-road.json"
+      ],
+      "affects": [],
+      "commercial": "allowed",
+      "caveat": "동두천·가평·포천·안성은 받은 자료에 없다. 폭은 경계에서 잰 어림이다."
+    },
+    {
+      "id": "seoul-plan-road",
+      "title": "서울 도시계획 도로",
+      "provider": "서울특별시 — 도시계획시설 도로 (OA-21134)",
+      "attribution": "서울특별시, 서울 열린데이터광장",
+      "url": "https://data.seoul.go.kr/dataList/OA-21134/S/1/datasetView.do",
+      "licence": "data-go-kr-open",
+      "obtained": "서울 열린데이터광장 내려받기 (이용허락범위 제한 없음)",
+      "snapshot": "2026-09-10",
+      "used_for": "우리 집에서 몇 분 — 「집 둘레는 어떤 땅?」",
+      "feeds": [
+        "data/land-road.json"
+      ],
+      "affects": [],
+      "commercial": "allowed",
+      "caveat": "폭은 도로 경계에서 잰 어림이고 보도까지 넣은 값이다."
+    },
+    {
+      "id": "osm-big-road",
+      "title": "큰길 선과 이름의 일부",
+      "provider": "OpenStreetMap contributors, Overture Maps Foundation",
+      "attribution": "© OpenStreetMap contributors, Overture Maps Foundation",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "licence": "ODbL-1.0",
+      "obtained": "Overture Maps 2026-12-16.0",
+      "snapshot": "2026-12-16",
+      "used_for": "우리 집에서 몇 분 — 「집 둘레는 어떤 땅?」",
+      "feeds": [
+        "data/land-road.json"
+      ],
+      "affects": [],
+      "commercial": "allowed",
+      "caveat": "표는 data.html 에서 받을 수 있다."
+    },
+    {
+      "id": "seoul-redev",
+      "title": "서울 정비구역",
+      "provider": "서울특별시 — 도시계획사업 현황·서울플랜+ (OA-22712, OA-23112~23115)",
+      "attribution": "서울특별시, 서울 열린데이터광장",
+      "url": "https://data.seoul.go.kr/dataList/OA-22712/F/1/datasetView.do",
+      "licence": "data-go-kr-open",
+      "obtained": "서울 열린데이터광장 내려받기 (이용허락범위 제한 없음)",
+      "snapshot": "2026-12-25",
+      "used_for": "우리 집에서 몇 분 — 「집 둘레는 어떤 땅?」",
+      "feeds": [
+        "data/land-redev.json"
+      ],
+      "affects": [],
+      "commercial": "allowed",
+      "caveat": "참고용. 「준비」는 정해진 곳이 아니다. 풀린 구역은 자료에 없다. 자세한 것은 구청 확인."
     }
   ],
   "not_used": [

@@ -26,13 +26,16 @@
  * --s = 칸 색, --t = 같은 시간의 큰 숫자 색(바탕과 4.5:1 넘게 — 40분부터 칸보다 진하다) */
 :root{--bg:#fff;--surface:#f6f7f9;--card:#fff;--text:#16191d;--text2:#4a5158;--muted:#5b6470;--border:#e3e6ea;--line:#cdd3da;--accent:#1b64da;--ok:#b42d16;
 --s1:#0a1f4d;--s2:#123f94;--s3:#1b64da;--s4:#4f87e4;--s5:#82a9ea;--s6:#a9c3ea;--s7:#cddaeb;--off:#dcd9d3;--wait:#eff0f2;--g1:#f0a03c;--g2:#d8381e;
---t1:#0a1f4d;--t2:#123f94;--t3:#1b64da;--t4:#3a6fcb;--t5:#4670b0;--t6:#55708f;--t7:#5c6d82;--name:#ffffff;--namebg:rgba(10,31,77,.62);--river:#6f8199}
+--t1:#0a1f4d;--t2:#123f94;--t3:#1b64da;--t4:#3a6fcb;--t5:#4670b0;--t6:#55708f;--t7:#5c6d82;--name:#ffffff;--namebg:rgba(10,31,77,.62);--river:#6f8199;
+--z1:#d63d3d;--z2:#e8962e;--z3:#7a5bc7;--c1:#7a1f5c;--c2:#b0447f;--c3:#cf7fa8;--c4:#e0b0c8;--w1:#8e979f;--w2:#5f86c9;--w3:#1b64da;--w4:#0a1f4d;--r1:#7d868e;--r2:#9ccfb0;--r3:#4fae7a;--r4:#1f8453;--r5:#0b4f30;--r6:#a9a49a}
 @media(prefers-color-scheme:dark){:root{--bg:#14171a;--surface:#1c2024;--card:#191d21;--text:#e8eaed;--text2:#b3bac1;--muted:#9aa2aa;--border:#2c3238;--line:#3a414b;--accent:#8ab0ff;--ok:#ff9d86;
 --s1:#f1f6ff;--s2:#bcd4ff;--s3:#82adfa;--s4:#4d80da;--s5:#355fa9;--s6:#294b83;--s7:#233852;--off:#3a3835;--wait:#1e2226;--g1:#f0a03c;--g2:#f0553a;
---t1:#f1f6ff;--t2:#bcd4ff;--t3:#82adfa;--t4:#7ba4f0;--t5:#86a6dc;--t6:#93a7c4;--t7:#98a6b9;--name:#ffffff;--namebg:rgba(8,14,26,.72);--river:#8b9bb0}}
+--t1:#f1f6ff;--t2:#bcd4ff;--t3:#82adfa;--t4:#7ba4f0;--t5:#86a6dc;--t6:#93a7c4;--t7:#98a6b9;--name:#ffffff;--namebg:rgba(8,14,26,.72);--river:#8b9bb0;
+--z1:#f0605c;--z2:#f2ae4e;--z3:#a48bea;--c1:#ffc4e2;--c2:#ea86b9;--c3:#b05c88;--c4:#76435f;--w1:#8b949c;--w2:#5f86c9;--w3:#82adfa;--w4:#f1f6ff;--r1:#a0a8b0;--r2:#2f6b4a;--r3:#3f9a68;--r4:#6fcf99;--r5:#c8f7dc;--r6:#6d6961}}
 :root{color-scheme:light dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+html{overflow-x:clip}
 body{margin:0;font-family:"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15px;line-height:1.5;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;word-break:keep-all}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -78,6 +81,8 @@ h1{margin:0;font-size:20px;font-weight:600;line-height:44px;letter-spacing:-.02e
 .rows{margin-top:12px}
 .rows p{margin:0 0 6px;font-size:13px;color:var(--text2)}
 .places button[aria-pressed=true]{font-weight:700}.places button[aria-pressed=true] span:first-child::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:2px}
+.rule.chips{display:flex;flex-wrap:wrap;gap:4px 14px;height:auto;padding:0;font-size:14px}.rule.chips span{display:flex;align-items:center;gap:6px}.rule.chips i{width:14px;height:14px;border-radius:3px}body.land .when2{display:none}body.land .foot>.key:not(#means):not(:has(#none)){display:none}body.land #means{display:block}
+.places.hours span:last-child{text-align:right}
 .rows dl{margin:0;border-top:1px solid var(--border)}
 .rows dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--border)}
 .rows dt{flex:0 0 auto;color:var(--text2)}.rows dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}

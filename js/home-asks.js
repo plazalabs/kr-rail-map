@@ -8,9 +8,9 @@
  */
 (function (global) {
   'use strict';
-  var FAR_WALK = 15, NEAR_GATE = 15, GAIN = 5, SOME = 0.7, MORE = 1.4, AGE = 7, REACH = 30;
+  var FAR_WALK = 15, NEAR_GATE = 15, GAIN = 5, SOME = 0.7, MORE = 1.4, AGE = 7, REACH = 30, FASTER = 10;
 
-  // f: { card, kind, when, bus, place, dest(이름), apt, min(지금 보는 답, 없으면 null), walk(타는 역까지), tf(갈아타는 횟수), other(다른 때의 분),
+  // f: { card, kind, when, bus, car(0 | 1 출근 | 2 낮 | 3 저녁), carOk(두 곳 다 서울), carMin([출근, 낮, 저녁] | undefined), carThen, place, dest(이름), apt, min(지금 보는 답, 없으면 null), walk(타는 역까지), tf(갈아타는 횟수), other(다른 때의 분),
   //      railMin, busMin(모르면 undefined), townMin, gate, gateThen(분 | null), zero(도심 이름들), zeroThen, like(첫 단지의 분 | null), reach·reach2(단지 수, 다른 때의 단지 수), info(짧은 답), seen(본 질문들) }
   function asks(f) {
     var Q = [], min = function (v) { return v === undefined ? null : v === null ? '길 없음' : v + '분'; };
@@ -20,11 +20,15 @@
     var hubs = function (z) { return z === undefined ? null : !z ? '걸어갈 역 없음' : z.length === 3 ? '세 곳 다' : z.length ? z.join('·') : '없음'; };
     if (!time) add(100, 'time', f.dest + '까지 몇 분?', min(f.min));
     if (time && f.bus) add(70, 'rail', '전철만 타면?', same(f.railMin));
+    if (time && f.car) add(90, 'rail', '전철로 가면?', min(f.railMin));
+    var C = f.carMin || [];   // 차: 전철보다 10분 넘게 빠르면 앞으로. 이미 차를 보고 있으면 저녁(또는 아침)에는?
+    if (f.carOk && !f.car && !f.card) add(C[0] != null && f.kind === 'time' && (f.min == null || f.min - C[0] >= FASTER) ? 80 : 54, 'car', '차로 가면?', f.carMin ? min(C[0]) : null);
+    if (time && f.car) add(75, f.car === 3 ? 'morn' : 'eve', f.car === 3 ? '차로 아침에는?' : '저녁에는 더 막혀?', min(f.car === 3 ? C[0] : C[2]));
     if (f.bus === 1 && time) add(55, 'town', '마을버스까지 타면?', same(f.townMin));
-    if (!f.bus) add(f.min == null ? 95 : f.walk > FAR_WALK ? 90 : f.tf >= 2 ? 58 : 45, 'bus', f.walk > FAR_WALK || f.min == null ? '역이 먼데 버스는?' : '버스도 타면?', same(f.busMin));
+    if (!f.bus) add(f.car ? 44 : f.min == null ? 95 : f.walk > FAR_WALK ? 90 : f.tf >= 2 ? 58 : 45, 'bus', f.car ? '버스와 전철로는?' : f.walk > FAR_WALK || f.min == null ? '역이 먼데 버스는?' : '버스도 타면?', same(f.busMin));
     var o = f.other, saved = then || o == null ? 0 : f.min == null ? 99 : f.min - o;   // 지금은 못 가는데 2031년에는 가면 99
     if (f.card === 'reach') add(92, then ? 'now' : 'then', then ? '지금은 몇 단지?' : '2031년에는 몇 단지로 늘어?', f.reach2 === undefined ? null : f.reach2.toLocaleString() + '단지');
-    else add(then ? 58 : saved === 99 ? 99 : saved >= GAIN ? 85 : 34, then ? 'now' : 'then', then ? '지금은?' : '2031년에는?', time ? same(o) : null);
+    else add(then ? 58 : saved === 99 ? 99 : saved >= GAIN ? 85 : 34, then ? 'now' : 'then', then ? '지금은?' : f.car ? '동부간선 지하도로가 열리면?' : '2031년에는?', time ? same(o) : null);
     if (f.kind !== 'gate') { var g = then ? f.gateThen : f.gate, soon = !then && !near(f.gate) && near(f.gateThen);
       add(near(g) || soon ? 75 : 20, soon ? 'gate31' : 'gate', soon ? 'GTX가 열리면 입구까지는?' : '걸어서 GTX 입구까지는?', soon ? f.gateThen + '분' : g === undefined ? null : g === null ? '30분 넘음' : g + '분'); }
     if (f.kind !== 'zero') { var z = then ? f.zeroThen : f.zero; add(f.tf >= 2 ? 48 : 30, 'zero', '안 갈아타고 가는 도심은?', hubs(z)); }

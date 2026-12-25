@@ -1,10 +1,10 @@
-/* 우리 집에서 몇 분 (home.html, v390) — 집과 가는 곳을 고르면 큰 분 하나 + 서울·경기 칸 지도.
+/* 우리 집에서 몇 분 (home.html, v391) — 집과 가는 곳을 고르면 큰 분 하나 + 서울·경기 칸 지도.
  * 집은 그대로 두고 지도를 누르면 가는 곳이 바뀐다 (S.pick = 'to', 색 = 우리 집에서 걸리는 시간). 반대로 바꿀 수도 있다 ('from').
  * 화면 = 지도 하나 + 답 한 장 + 다음에 궁금한 것 셋 (회장 결정 12-25). 질문을 누르면 S 가 바뀌고 답과 지도가 같이 바뀐다. 지나온 상태는 trail 에 담아 되돌아간다. 질문 고르기 = js/home-asks.js
  * 지도는 셋: 걸리는 시간 · GTX 입구까지 걷기 · 환승 0번 (S.kind). 뒤의 둘은 땅마다 정해진 값이라 집을 바꿔도 색이 그대로다 (js/home-layers.js).
  * 계산은 js/walk-time.js(걷기) + js/route.js(전철) + js/bus-time.js(버스, 버스 질문을 누를 때나 역이 멀 때 받는다). 여기는 그리기와 누르기만.
  * 지도는 두 손가락·휠·단추로 키우고 끌어서 옮긴다 (cam). 키우면 역 이름도 나온다.
- * 주소: ?h=단지번호 (또는 hs=역id · c=칸 자리 x_y) &to=역id (또는 th=단지번호 · tc=칸 자리) &y=2031 &p=from &v=g|z &b=1(버스도)|2(마을버스까지) &k=l(비슷한 단지)|r(30분 안 동네)|i(단지) — 보내기로 받은 사람이 같은 화면을 본다.
+ * 주소: ?h=단지번호 (또는 hs=역id · c=칸 자리 x_y) &to=역id (또는 th=단지번호 · tc=칸 자리) &y=2031 &p=from &v=g|z &b=1(버스도)|2(마을버스까지) &r=1(차 출근)|2(낮)|3(저녁) &k=l(비슷한 단지)|r(30분 안 동네)|i(단지) — 보내기로 받은 사람이 같은 화면을 본다.
  */
 (function () {
   'use strict';
@@ -16,11 +16,12 @@
   var track = function (n, d) { if (window.KRTrack) window.KRTrack(n, d); };
   var calm = function () { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); };
   var W, geo, apts, dests, tables = new Map(), box, off, ox, img, seq = 0, frame = 0;
-  var S = { home: null, dest: null, when: 'now', kind: 'time', pick: 'to', bus: 0, card: null, ask: 0 }, view = { from: null, to: null, gain: null, mix: 0, wave: 99 }, route = null, C = {};
+  var S = { home: null, dest: null, when: 'now', kind: 'time', pick: 'to', bus: 0, car: 0, card: null, ask: 0 }, view = { from: null, to: null, gain: null, mix: 0, wave: 99 }, route = null, C = {};
   // box = 경기도까지 전체 칸, SV = 처음 보는 서울 자리. cam = 왼쪽 위 칸(box 기준)과 배율 (1 = 서울이 화면에 꼭 참)
   var SV, cam = { x: 0, y: 0, z: 1 }, marks = {}, placedZ = 1, raw = {}, edge = null;
   var bus = { sets: [], made: {}, names: null, ask: 0 };   // 버스 자료: sets[0] = 큰길 버스, sets[1] = 마을버스, made[1|2] = 계산기
   var trail = [], seen = [], places = new Map(), years = new Map(), spotsOf = [], paper = null;   // 지나온 상태 · 본 질문 · 단지 자리 · 준공 연도 · 목록에 뜬 단지 자리 · 허가 자료
+  var car = { made: null, wait: null, tables: new Map() };   // 찻길 그물 계산기 (js/car-time.js) — S.car 1 = 출근, 2 = 낮, 3 = 저녁. 서울 안끼리만
   var L = null, centers = null;   // GTX 입구·환승 0번 지도 (처음 누를 때 data/centers.json 을 받는다)
 
   function colors() {
@@ -50,7 +51,7 @@
   function loadMore() {
     return Promise.all([get('data/walk-gg.json'), get('data/walk-gg.bin', 'arrayBuffer'), get('data/walk-apts-gg.json').catch(function (e) { if (window.console) console.warn(e); return null; })]).then(function (d) {
       if (d[2]) { apts = apts.concat(d[2].apts); d[2].apts.forEach(function (a, i) { years.set(a[0], d[2].years[i]); }); } places.clear();
-      raw.more = { doc: d[0], bin: new Uint8Array(d[1]) }; W = WalkTime.create(raw); if (centers) L = HomeLayers.create(W, centers); tables.clear(); bus.made = {}; inSeoul.v = null; borders();
+      raw.more = { doc: d[0], bin: new Uint8Array(d[1]) }; W = WalkTime.create(raw); if (centers) L = HomeLayers.create(W, centers); tables.clear(); bus.made = {}; if (car.made) buildCar(); inSeoul.v = null; borders();
     });
   }
   // 서울 둘레와 시 사이 금 (칸 자리로 한 번만 만든다)
@@ -92,8 +93,21 @@
     if (!base.bus) base.bus = {}; return base.bus[S.bus] || (base.bus[S.bus] = buses().make(base));
   }
   // 칸마다의 분은 지도를 칠할 때만 만든다
-  function filled(when) { var t = table(when), b = rail(when); if (!b.min) b.min = W.fill(b); if (S.bus && !t.min) t.min = buses().fill(t, b.min); return t; }
+  function filled(when) { if (S.car) { var c = carTable(when); return { min: c ? c.min || (c.min = car.made.fill(c)) : new Uint8Array(W.n).fill(NONE) }; } var t = table(when), b = rail(when); if (!b.min) b.min = W.fill(b); if (S.bus && !t.min) t.min = buses().fill(t, b.min); return t; }
   function buses() { return bus.made[S.bus] || (bus.made[S.bus] = BusTime.create({ W: W, stops: bus.stops, sets: bus.sets.slice(0, S.bus) })); }
+  function buildCar() { car.made = CarTime.create({ doc: car.doc, bin: car.bin, W: W }); car.tables.clear(); }
+  function getCar() {
+    if (car.made) return Promise.resolve(); if (car.wait) return car.wait;
+    var code = window.CarTime ? null : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'js/car-time.js'; s.onload = ok; s.onerror = function () { s.remove(); no(new Error('js/car-time.js')); }; document.head.append(s); });
+    return car.wait = Promise.all([get('data/car-road.json'), get('data/car-road.bin', 'arrayBuffer'), code]).then(function (d) { car.doc = d[0]; car.bin = d[1]; buildCar(); car.wait = null; }).catch(function (e) { car.wait = null; throw e; });
+  }
+  // 차를 타는 칸 (서울 밖이면 -1)
+  function spot(o) { if (o.cc === undefined || o.cn !== W.n) { o.cn = W.n; o.cc = W.near(o.x, o.y, 5); } return o.cc < W.seoul ? o.cc : -1; }
+  function carTable(when, pick, slot) {
+    pick = pick || S.pick; slot = slot || S.car; var c = spot(pick === 'to' ? S.home : S.dest); if (c < 0 || !car.made) return null; var k = [pick, c, slot, when].join('|'), t = car.tables.get(k);
+    if (!t) { if (car.tables.size > 16) car.tables.clear(); car.tables.set(k, t = car.made[pick === 'to' ? 'from' : 'to'](c, slot - 1, when === 'then')); } return t;
+  }
+  function carMin(when, slot) { var q = spot(S.pick === 'to' ? S.dest : S.home), t = carTable(when, null, slot); return t && q >= 0 ? car.made.min(t, q) : null; }
   function getBus(lv) {
     var code = window.BusTime ? null : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'js/bus-time.js'; s.onload = ok; s.onerror = function () { s.remove(); no(new Error('js/bus-time.js')); }; document.head.append(s); });
     var set = function (i, f) { return bus.sets[i] || i >= lv ? null : Promise.all([get('data/' + f + '.json'), get('data/' + f + '.bin', 'arrayBuffer')]).then(function (d) { bus.sets[i] = { doc: d[0], bin: d[1] }; }); };
@@ -303,8 +317,8 @@
     parts.forEach(function (t, i) { if (i % 2) { var s = document.createElement('strong'); s.textContent = t; d.append(s); } else d.append(t); }); box.append(d);
   }
   // 버스 단계를 잠깐 바꿔 셈한다 (0 = 전철만)
-  function withBus(lv, f) { var b = S.bus; S.bus = lv; try { return f(); } finally { S.bus = b; } }
-  function answer(when) { var q = (S.pick === 'to' ? S.dest : S.home).place; return S.bus ? buses().meet(table(when), q) : W.meet(table(when), q); }
+  function withBus(lv, f) { var b = S.bus, c = S.car; S.bus = lv; S.car = 0; try { return f(); } finally { S.bus = b; S.car = c; } }
+  function answer(when) { if (S.car) { var m = carMin(when, S.car); return m == null ? null : { min: m, walk: 0, ride: m, walk2: 0, car: true }; } var q = (S.pick === 'to' ? S.dest : S.home).place; return S.bus ? buses().meet(table(when), q) : W.meet(table(when), q); }
   // 버스가 든 길을 줄로 적고 지도에 그을 토막을 만든다
   function busLines(r, how, stn) {
     var xy = function (id) { var c = geo.get(id).geometry.coordinates; return W.toCell(c[0], c[1]); }, segs = [], at = [S.home.x, S.home.y], walk = 0, first = null, B = buses();
@@ -324,21 +338,34 @@
     if (walk > 0) add(how, '', ['내려서 걸어서 ', walk + '분']); if (!W.meet(rail(S.when), (S.pick === 'to' ? S.dest : S.home).place)) add(how, '', ['전철만으로는 갈 수 없습니다']); if (S.dest.place.ends) to([S.dest.x, S.dest.y]);
     route = { segs: segs, solo: true, pts: segs.reduce(function (a, s) { return a.concat(s.pts); }, []), path: [], legs: [], turn: [], first: first };
   }
+  var SLOT = ['', '아침 7~9시', '낮 1~4시', '저녁 6~8시'];
+  function byWhat() { return (S.car ? '차로' : S.bus ? '전철과 버스로' : '전철로') + (S.when === 'then' ? ', 2031년' : '') + ' (' + (S.car ? SLOT[S.car] : '출근 시간') + ')'; }
+  // 차: 하루 세 때의 분. 누르면 지도도 그때로 바뀐다
+  function carRows(r, how) {
+    var t = carTable(S.when), q = t && car.made.path(t, spot(S.pick === 'to' ? S.dest : S.home)), u = $('rows'), ul = document.createElement('ul'); u.hidden = false; ul.className = 'places hours'; u.append(ul);
+    if (q && q.pts.length > 1) route = { pts: q.pts, turn: [], path: [''], car: true };
+    var rail0 = withBus(0, function () { return answer(S.when); });
+    if (rail0) { var d = rail0.min - r.min; add(how, d > 0 ? 'up' : '', [(S.car > 1 ? '아침 전철' : '전철') + (d ? '보다 ' + Math.abs(d) + '분 ' + (d > 0 ? '빠름' : '늦음') : '과 같음')]); }
+    if (S.when === 'then' && q && q.tunnel) add(how, '', ['동부간선 지하도로로 감']); add(how, '', ['주차하는 시간은 빠짐']);
+    [1, 2, 3].forEach(function (i) { var li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('span'), v = document.createElement('span'); b.type = 'button'; b.setAttribute('aria-pressed', String(S.car === i)); s.textContent = SLOT[i]; v.textContent = carMin(S.when, i) + '분'; b.append(s, v); li.append(b); ul.append(li); b.addEventListener('click', function () { if (S.car !== i) go(['', 'morn', 'noon', 'eve'][i]); }); });
+  }
   function show(keep) {   // keep = 질문은 그대로 두고 화면만
     $('num').classList.remove('long'); $('rows').hidden = true; $('rows').textContent = ''; spotsOf = []; if (keep !== true) { crumbs(); ask(); }
     if (S.kind !== 'time') { showLayer(); return; }
     var r = answer(S.when), now = S.when === 'now' ? r : answer('now'), how = $('how'), big = $('big'), H = S.home, D = S.dest, sn = '';
     var stn = function (id) { return geo.get(id).properties.name_ko.replace(/역$/, '') + '역'; };
-    $('cap').textContent = D.label + '까지 ' + (S.bus ? '전철과 버스로' : '전철로') + (S.when === 'then' ? ', 2031년' : '') + ' (출근 시간)';
+    $('cap').textContent = D.label + '까지 ' + byWhat();
     how.textContent = ''; $('num').classList.toggle('none', !r); big.textContent = ''; route = null;
-    if (!r) {
+    if (!r && S.car) { big.style.color = ''; big.textContent = '차 시간은 아직 서울 안끼리만 셉니다'; }
+    else if (!r) {
       var a1 = W.served(H.place, S.when), a2 = W.served(D.place, S.when), later = S.when === 'now' ? answer('then') : null; big.style.color = '';
       big.textContent = S.bus ? '전철이나 버스로 가는 길을 찾지 못했습니다' : a1 && a2 ? '두 곳을 잇는 전철이 없습니다' : (a1 ? '가는 곳에서' : a2 ? '우리 집에서' : '두 곳 모두') + ' 걸어서 30분 안에 다니는 역이 없습니다';
       if (later) add(how, 'up', ['2031년에는 ' + later.min + '분']);
     }
     else {
       var u = document.createElement('i'); u.textContent = '분'; big.append(String(r.min), u); big.style.color = 'var(--t' + (bucket(r.min) + 1) + ')';
-      if (r.bus) busLines(r, how, stn);
+      if (r.car) { if (!S.card) carRows(r, how); }
+      else if (r.bus) busLines(r, how, stn);
       else if (r.foot) add(how, '', ['가까워서 걸어서 ', r.walk + '분']);
       else {
         route = W.path(rail(S.when), r); sn = stn(route ? route.path[0] : r.from.ids[0]);
@@ -351,7 +378,7 @@
       if (S.bus && r.bus) { var only = W.meet(rail(S.when), (S.pick === 'to' ? D : H).place); if (only && only.min > r.min) add(how, 'up', ['전철만 탈 때보다 ' + (only.min - r.min) + '분 빠름']); }
       if (S.when === 'then' && now && now.min > r.min) add(how, 'up', ['지금보다 ' + (now.min - r.min) + '분 빨라짐']);
       if (S.when === 'then' && now && now.min < r.min) add(how, '', ['지금보다 ' + (r.min - now.min) + '분 늦어짐']);
-      if (route && !route.segs) {
+      if (route && !route.segs && !route.car) {
         var at = new Map(route.path.map(function (id, i) { return [id, i]; }));
         route.pts = route.path.map(function (id) { var c = geo.get(id).geometry.coordinates; return W.toCell(c[0], c[1]); });
         route.turn = route.legs.slice(1).map(function (l) { return at.get(l.from); }).filter(function (i) { return i > 0; });
@@ -362,6 +389,7 @@
     heads();
     $('basis').textContent = ['정문을 찾지 못해 단지 가운데에서 쟀습니다. 걷기', '정문에서 잰 걷기', '정문은 주소로 짐작한 자리라 실제 문과 조금 다를 수 있습니다. 걷기', (H.mid ? '동네 가운데에서 잰 걷기' : '짚은 곳에서 잰 걷기'), ''][H.apt ? H.apt[5] : H.ids ? 4 : 3] + (H.ids ? '' : '에 ') + (S.bus ? '출근 시간 전철과 버스(기다리는 시간도 넣음)' : '출근 시간 전철(역에서 열차를 기다리는 시간도 넣음)') + (H.ids ? '으로 잰 추정값입니다. 역까지 걷는 시간은 없습니다.' : '을 더한 추정값입니다.') + ([H, D].some(function (o) { return o.cell != null && W.bare[o.cell]; }) ? ' 건물이 없는 땅이라 걷는 시간은 어림입니다.' : '') + (r && r.foot ? ' 두 곳이 가까워 걷는 길은 어림한 값입니다.' : '');
     $('means').textContent = S.pick === 'to' ? '색 = 우리 집에서 그곳까지 걸리는 시간' : '색 = 그곳에서 ' + D.label + '까지 걸리는 시간';
+    if (S.car) $('basis').textContent = '집과 가는 곳에서 가장 가까운 찻길까지, 그리고 찻길로 달리는 시간을 더한 추정값입니다.';
     point('goal', [D.x, D.y], D.label); if (route && route.first) point('on', route.first.q, route.first.name); else point('on', route ? route.pts[0] : [0, 0], sn, !route || route.path.length < 2); point('pin', [H.x, H.y], H.name);
     pins(); place();
     var u2 = $('rule').querySelector('u'); u2.style.display = r ? '' : 'none'; if (r) u2.style.left = Math.min(r.min, TOP) / TOP * 100 + '%';
@@ -370,13 +398,13 @@
   }
   // 세 지도가 같이 쓰는 윗줄과 단추
   function heads() {
-    var H = S.home, t = S.kind === 'time'; $('plan').hidden = S.when !== 'then';
+    var H = S.home, t = S.kind === 'time'; $('plan').hidden = S.when !== 'then' || S.car > 0;
     $('home').value = H.name; $('dest').value = S.dest.label; $('tail').textContent = t ? '까지' : '하고 견주기';
     document.querySelectorAll('#seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.y === S.when)); });
     $('gate').textContent = !H.apt || !H.apt[5] ? '에서' : H.apt[5] === 1 ? ' 정문에서' : ' 정문 근처에서';   // 2 = 주소로 짐작한 자리 (회장 결정 12-25)
     document.querySelectorAll('#pick button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.p === S.pick)); if (b.dataset.p === 'to') b.textContent = t ? '가는 곳' : '견줄 곳'; });
     busNote();
-    document.body.classList.toggle('layer', !t); $('more').hidden = t; $('offkey').textContent = t && S.bus ? '전철로도 버스로도 닿지 못하는 곳' : S.kind === 'gate' ? '걸어서 30분 안에 GTX 입구가 없는 곳' : '걸어서 30분 안에 다니는 역이 없는 곳';
+    document.body.classList.toggle('layer', !t); $('more').hidden = t; $('offkey').textContent = t && S.car ? '차 시간이 아직 없는 곳(서울 밖)' : t && S.bus ? '전철로도 버스로도 닿지 못하는 곳' : S.kind === 'gate' ? '걸어서 30분 안에 GTX 입구가 없는 곳' : '걸어서 30분 안에 다니는 역이 없는 곳';
     fitInput($('home')); fitInput($('dest'));
   }
   /* ---------- 카드와 질문 ---------- */
@@ -391,14 +419,15 @@
   // 우리 집 말고 다른 단지들의 답: 가는 곳을 붙잡은 표 하나로 다 셈한다
   var placeOf = function (a) { var p = places.get(a[0]); if (!p) { p = W.aptPlace(a); p.c = W.near(a[6], a[7], 2); places.set(a[0], p); } return p; };
   function timer(when) {
+    if (S.car) { var ct = carTable(when, 'from'); return function (a) { var c = placeOf(a).c; return ct && c >= 0 && c < W.seoul ? car.made.min(ct, c) : null; }; }
     var t = table(when, 'from'), B = S.bus ? buses() : null, rough = B ? B.fill(t, W.fill(rail(when, 'from'))) : null;
     return function (a, cap) { var p = placeOf(a), r; if (rough && cap && p.c >= 0 && rough[p.c] > cap + 6) return null; r = B ? B.meet(t, p) : W.meet(t, p); return r ? r.min : null; };
   }
   var all = function () { return all.n === apts.length ? all.v : (all.n = apts.length, all.v = apts.map(function (a, i) { return { a: a, y: years.get(a[0]) || 0, s: i < seoulApts }; })); };
-  var stateKey = function () { return [S.home.key, S.dest.key, S.when, S.bus, S.pick, apts.length, W.n].join('|'); };
+  var stateKey = function () { return [S.home.key, S.dest.key, S.when, S.bus, S.car, S.pick, apts.length, W.n].join('|'); };
   function memo(name, k, f) { var m = memo[name] || (memo[name] = new Map()); if (!m.has(k)) { if (m.size > 20) m.clear(); m.set(k, f()); } return m.get(k); }
   function likes() { return memo('like', stateKey(), function () { if (!S.home.apt) return []; var t = timer(S.when), me = all().find(function (o) { return o.a === S.home.apt; }), r = answer(S.when); return HomeAsks.similar(all(), me, r ? r.min : null, t, 5); }); }
-  function reached(when) { return memo('reach', [S.dest.key, when, S.bus, apts.length, W.n].join('|'), function () { var t = timer(when), n = new Set(apts.slice(0, seoulApts)); return HomeAsks.reach(all(), function (a) { return t(a, HomeAsks.REACH); }, function (a) { return n.has(a); }); }); }
+  function reached(when) { return memo('reach', [S.dest.key, when, S.bus, S.car, apts.length, W.n].join('|'), function () { var t = timer(when), n = new Set(apts.slice(0, seoulApts)); return HomeAsks.reach(all(), function (a) { return t(a, HomeAsks.REACH); }, function (a) { return n.has(a); }); }); }
   function papers() { return paper ? Promise.resolve() : get('data/permit.json').then(function (d) { paper = d; }).catch(function (e) { if (window.console) console.warn(e); }); }
   var aptSub = function (a) { return [a[2] + ' ' + a[3], a[4] ? a[4].toLocaleString() + '세대' : '', years.get(a[0]) ? years.get(a[0]) + '년' : ''].filter(Boolean).join(' · '); };
   function rowsOf(u, L2) {   // 누르면 그곳을 우리 집으로 놓고 본다
@@ -408,7 +437,7 @@
   // 걸리는 시간 지도 위의 세 카드: 비슷한 단지 · 30분 안 동네 · 이 단지
   function sheet(r) {
     var u = $('rows'), big = $('big'), how = $('how'), H = S.home, D = S.dest, num = function (n, unit) { var i = document.createElement('i'); i.textContent = unit; big.append(n, i); }, say = function (x) { var p = document.createElement('p'); p.textContent = x; u.append(p); };
-    var by = (S.bus ? '전철과 버스로' : '전철로') + (S.when === 'then' ? ', 2031년' : '') + ' (출근 시간)';
+    var by = byWhat();
     how.textContent = big.textContent = ''; big.style.color = ''; $('num').classList.remove('none'); $('num').classList.toggle('long', S.card !== 'like'); u.hidden = false;
     if (S.card === 'like') {
       var T = likes(); route = null; $('cap').textContent = '세대수와 나이가 비슷하고 ' + D.label + '까지 더 빨리 가는 단지';
@@ -419,7 +448,7 @@
       spotsOf = T.map(function (t) { return [t.o.a[6], t.o.a[7]]; });
     } else if (S.card === 'reach') {
       var Q = reached(S.when); route = null; $('cap').textContent = D.label + '까지 30분 안, ' + by; num(Q.n.toLocaleString(), '단지');
-      add(how, '', ['서울 ', Q.seoul.toLocaleString() + '']); add(how, '', raw.more ? ['경기도 ', Q.gg.toLocaleString() + ''] : ['경기도는 받는 중입니다']);
+      add(how, '', ['서울 ', Q.seoul.toLocaleString() + '']); if (S.car) add(how, '', ['경기도는 차 시간이 아직 없음']); else add(how, '', raw.more ? ['경기도 ', Q.gg.toLocaleString() + ''] : ['경기도는 받는 중입니다']);
       if (S.when === 'then') { var was = reached('now').n; add(how, Q.n > was ? 'up' : '', [Q.n > was ? '지금보다 ' + (Q.n - was).toLocaleString() + '단지 많음' : '지금은 ' + was.toLocaleString() + '단지']); }
       if (!Q.n) { u.hidden = true; return; }
       say('단지가 많은 동네 차례입니다. 분은 그 동네에서 가장 빠른 단지의 시간입니다. 누르면 그 단지로 봅니다.');
@@ -442,7 +471,7 @@
     clearTimeout(ask.wait); var my = ++ask.my, f = { seen: seen }, u = $('asks'), jobs, t0 = calm() || document.hidden ? 0 : 760;
     u.textContent = ''; $('other').hidden = true; var p = document.createElement('p'); p.textContent = '답을 세는 중입니다.'; u.append(p); if (!trail.length) return;
     jobs = [
-      function () { var r = answer(S.when), H = S.home, w = r && !r.foot ? r.walk : 0; f.card = S.card; f.kind = S.kind; f.when = S.when; f.bus = S.bus; f.dest = S.dest.label; f.apt = !!H.apt; f.min = r ? r.min : null; f.walk = w; var q = r && !r.bus && !r.foot ? W.path(rail(S.when), r) : null; f.tf = q ? q.legs.length - 1 : 0; if (S.bus) { var o = withBus(0, function () { return answer(S.when); }); f.railMin = o ? o.min : null; } },
+      function () { var r = answer(S.when), H = S.home, w = r && !r.foot ? r.walk : 0; f.card = S.card; f.kind = S.kind; f.car = S.car; f.carOk = spot(H) >= 0 && spot(S.dest) >= 0; f.when = S.when; f.bus = S.bus; f.dest = S.dest.label; f.apt = !!H.apt; f.min = r ? r.min : null; f.walk = w; var q = r && !r.bus && !r.foot && !r.car ? W.path(rail(S.when), r) : null; f.tf = q ? q.legs.length - 1 : 0; if (S.bus || S.car) { var o = withBus(0, function () { return answer(S.when); }); f.railMin = o ? o.min : null; } },
       function () { var o = answer(S.when === 'now' ? 'then' : 'now'); f.other = o ? o.min : null; },
       function () { return layers().catch(function () { }); },
       function () { if (!L) return; var e = endsOf(S.home), g = function (w) { var x = L.gate(e, w); return x ? Math.round(x.min) : null; }, z = function (w) { var h = L.hubs(e, w); return h[0].best < Infinity ? h.filter(function (x) { return x.zero != null; }).map(function (x) { return x.name; }) : null; }; f.gate = g('now'); f.gateThen = g('then'); f.zero = z('now'); f.zeroThen = z('then'); },
@@ -450,8 +479,11 @@
       function () { f.reach = reached(S.when).n; if (S.card === 'reach') f.reach2 = reached(S.when === 'now' ? 'then' : 'now').n; },
       function () { if (S.home.apt) f.info = S.home.apt[4] ? S.home.apt[4].toLocaleString() + '세대' : years.get(S.home.apt[0]) ? years.get(S.home.apt[0]) + '년' : ''; },
       // 역이 멀거나 전철 길이 없으면 버스 답까지 미리 센다. 나머지는 이미 받은 자료가 있을 때만
-      function () { if (S.bus || S.kind !== 'time') return; var on = window.BusTime && bus.sets[0]; return on || f.min == null || f.walk > 15 ? getBus(1).catch(function () { return false; }) : null; },
-      function () { if (S.kind !== 'time') return; var lv = S.bus ? S.bus === 1 && bus.sets[1] ? 2 : 0 : window.BusTime && bus.sets[0] ? 1 : 0; if (!lv) return; var b = withBus(lv, function () { return answer(S.when); }); f[lv === 2 ? 'townMin' : 'busMin'] = b ? b.min : null; }
+      function () { if (S.bus || S.kind !== 'time') return; var on = window.BusTime && bus.sets[0]; return !S.car && (on || f.min == null || f.walk > 15) ? getBus(1).catch(function () { return false; }) : null; },
+      // 차 자료(약 70만 바이트)는 첫 화면이 뜬 뒤 한가할 때 받는다. 데이터 절약이나 느린 통신이면 안 받고 「재 보기」
+      function () { var c = navigator.connection || {}; return f.carOk && !car.made && !car.lost && !c.saveData && !/2g|3g/.test(c.effectiveType || '') ? getCar().catch(function () { car.lost = true; }) : null; },
+      function () { if (!car.made || !f.carOk) return; f.carMin = [1, 2, 3].map(function (i) { return carMin(S.when, i); }); f.carThen = S.car ? carMin('then', S.car) : null; },
+      function () { if (S.kind !== 'time') return; var lv = S.car ? window.BusTime && bus.sets[0] ? 1 : 0 : S.bus ? S.bus === 1 && bus.sets[1] ? 2 : 0 : window.BusTime && bus.sets[0] ? 1 : 0; if (!lv) return; var b = withBus(lv, function () { return answer(S.when); }); f[lv === 2 ? 'townMin' : 'busMin'] = b ? b.min : null; }
     ];
     var run1 = function (i) {
       if (my !== ask.my) return; if (i === jobs.length) { asks(f); return; }
@@ -473,7 +505,7 @@
   function top2() { var c = document.querySelector('.card'), r = c.getBoundingClientRect(); if (r.top < 0) c.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); }
   function busNote(x) {
     var r = S.bus && S.kind === 'time' ? answer(S.when) : null;
-    $('bus').textContent = x || (!S.bus ? '걷기와 전철만 잰 시간입니다.'
+    $('bus').textContent = x || (S.car ? '달리는 시간은 서울시가 잰 2026년 11월 평일 평균 속도로 셌습니다. 골목은 시속 13km로 어림했고, 갈림길에서 도는 시간과 주차는 넣지 않았습니다.' + (S.when === 'then' ? ' 2031년은 2029년 완공 목표인 동부간선 지하도로(월릉~대치)만 더한 어림이고, 다른 길의 속도는 지금과 같다고 봤습니다.' : '') : !S.bus ? '걷기와 전철만 잰 시간입니다.'
       : (r && r.guess ? '이 길의 버스 시간에는 어림이 섞여 있습니다. ' : '') + '버스 시간은 서울시가 잰 실제 운행 기록이고, 기록이 없는 구간은 어림입니다. 정류장까지 걸어서 10분 안, 버스는 두 번까지 탄다고 봤습니다.' + (S.when === 'then' ? ' 2031년에도 버스는 지금 그대로라고 봤습니다.' : '') + (S.bus === 1 ? ' 마을버스는 빠져 있습니다.' : '') + ' 경기도는 역에서 걸어서 30분 안인 땅만 칠합니다.');
   }
   var stName = function (i) { return geo.get(W.ids(i)[0]).properties.name_ko.replace(/역$/, '') + '역'; };
@@ -537,6 +569,7 @@
   }
   function diff() {
     var on = S.when === 'then'; $('gain').style.visibility = on ? '' : 'hidden';
+    if (!on && S.car) { $('diff').textContent = '2031년을 누르면 동부간선 지하도로가 열려 빨라지는 동네가 보입니다.'; return; }
     if (!on) { $('diff').textContent = S.pick === 'to' ? '2031년을 누르면 새 노선 덕분에 우리 집에서 가까워지는 동네가 보입니다.' : '2031년을 누르면 새 노선이 열려 빨라지는 동네가 보입니다.'; return; }
     var a = filled('now').min, b = filled('then').min, all = 0, up = 0, sum = 0;
     for (var i = 0; i < W.n; i++) { if (a[i] === NONE) continue; all++; if (b[i] < a[i]) { up++; sum += a[i] - b[i]; } }
@@ -555,34 +588,35 @@
     lut(); ruler(); view.from = filled('now').min; view.to = S.when === 'then' ? filled('then').min : null; view.mix = 0; view.wave = 0; show();
     run(700, function (k) { view.wave = 80 * k; paint(); }, function () { view.wave = 99; if (view.to) fade(1); else paint(); });
   }
-  var ONE = ['kind', 'when', 'bus', 'card', 'pick', 'home', 'dest'];
+  var ONE = ['kind', 'when', 'bus', 'car', 'card', 'pick', 'home', 'dest'];
   function snap(name) { var t = { name: name }; ONE.forEach(function (k) { t[k] = S[k]; }); return t; }
   function alike(a, b) { return ONE.every(function (k) { return k === 'home' || k === 'dest' ? a[k].key === b[k].key : a[k] === b[k]; }); }
   // 상태 하나로 옮긴다. 모자란 자료를 받는 사이에 다른 것을 누르면 앞서 누른 것은 없던 일이 된다 (++S.ask)
   function turn(t, done) {
-    var my = ++S.ask, need = [t.kind === 'time' ? null : layers(), t.bus ? getBus(t.bus) : null, t.card === 'info' ? Promise.all([papers(), layers().catch(function () { })]) : null], wait = (t.kind !== 'time' && !L) || (t.bus && !(window.BusTime && bus.sets[t.bus - 1]));
+    var my = ++S.ask, need = [t.kind === 'time' ? null : layers(), t.bus ? getBus(t.bus) : null, t.car ? getCar() : null, t.card === 'info' ? Promise.all([papers(), layers().catch(function () { })]) : null], wait = (t.kind !== 'time' && !L) || (t.car && !car.made) || (t.bus && !(window.BusTime && bus.sets[t.bus - 1]));
     if (wait) hush('자료를 받는 중입니다.');
     return Promise.all(need).then(function () { if (my === S.ask && t.bus && !bus.made[t.bus]) { hush('버스 길을 계산하는 중입니다.'); return new Promise(function (ok) { setTimeout(ok, 30); }); } }).then(function () {
       if (my !== S.ask) return;
       var was = snap(''); ONE.forEach(function (k) { S[k] = t[k]; }); if (done) done(); if (!trail.length) trail = [snap('처음')];
       var far = was.home.key !== S.home.key || was.dest.key !== S.dest.key;
-      if (S.kind === 'time' && (far || was.kind !== 'time' || was.pick !== S.pick || was.bus !== S.bus)) recolor(); else still();
+      if (S.kind === 'time' && (far || was.kind !== 'time' || was.pick !== S.pick || was.bus !== S.bus || was.car !== S.car)) recolor(); else still();
       if (far) follow(); save();
     }).catch(function (e) { if (my === S.ask) { ask(); $('diff').textContent = '자료를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; hush('자료를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.', true); } if (window.console) console.warn(e); });
   }
-  var NAME = { bus: '버스', town: '마을버스', rail: '전철만', then: '2031년', now: '지금', gate: 'GTX 입구', gate31: 'GTX 입구', zero: '환승 0번', like: '비슷한 단지', reach: '30분 안 동네', info: '단지', time: '몇 분' };
+  var NAME = { car: '차', morn: '차 아침', noon: '차 낮', eve: '차 저녁', bus: '버스', town: '마을버스', rail: '전철만', then: '2031년', now: '지금', gate: 'GTX 입구', gate31: 'GTX 입구', zero: '환승 0번', like: '비슷한 단지', reach: '30분 안 동네', info: '단지', time: '몇 분' };
   // 질문을 누름
   function go(k) {
     var t = snap(NAME[k]), base = trail[0]; if (S.card === 'reach' && k !== 'reach' && k !== 'then' && k !== 'now') t.pick = base.pick;
-    if (k === 'bus' || k === 'town' || k === 'rail') { t.bus = k === 'bus' ? 1 : k === 'town' ? 2 : 0; t.kind = 'time'; t.card = null; }
+    if (k === 'bus' || k === 'town' || k === 'rail') { t.bus = k === 'bus' ? 1 : k === 'town' ? 2 : 0; t.car = 0; t.kind = 'time'; t.card = null; }
+    else if (k === 'car' || k === 'morn' || k === 'noon' || k === 'eve') { t.car = k === 'noon' ? 2 : k === 'eve' ? 3 : 1; t.bus = 0; t.kind = 'time'; t.card = null; }
     else if (k === 'then' || k === 'now') t.when = k;
-    else if (k === 'gate' || k === 'gate31' || k === 'zero') { t.kind = k === 'zero' ? 'zero' : 'gate'; t.card = null; if (k === 'gate31') t.when = 'then'; }
+    else if (k === 'gate' || k === 'gate31' || k === 'zero') { t.kind = k === 'zero' ? 'zero' : 'gate'; t.car = 0; t.card = null; if (k === 'gate31') t.when = 'then'; }
     else if (k === 'time') { t.kind = 'time'; t.card = null; }
     else { t.kind = 'time'; t.card = k; if (k === 'reach') t.pick = 'from'; }
     seen.push(k); track('우리 집 몇분', { 한일: '질문: ' + NAME[k] }); step(t);
   }
   // 버스 ↔ 마을버스, 지금 ↔ 2031년처럼 같은 것을 바꾼 걸음은 잇지 않고 갈아 끼운다
-  function twin(a, b) { return [['버스', '마을버스', '전철만'], ['지금', '2031년'], ['GTX 입구', '환승 0번']].some(function (g) { return g.indexOf(a) >= 0 && g.indexOf(b) >= 0; }); }
+  function twin(a, b) { return [['버스', '마을버스', '전철만'], ['차', '차 아침', '차 낮', '차 저녁'], ['지금', '2031년'], ['GTX 입구', '환승 0번']].some(function (g) { return g.indexOf(a) >= 0 && g.indexOf(b) >= 0; }); }
   // 앞에 지나온 것과 같으면 거기로 돌아가고, 아니면 뒤에 잇는다
   function step(t) { var at = trail.findIndex(function (o) { return alike(o, t); }); return turn(t, function () { trail = at >= 0 ? trail.slice(0, at + 1) : trail.slice(0, trail.length > 1 && twin(trail[trail.length - 1].name, t.name) ? -1 : trail.length).filter(function (o, i) { return !i || o.name !== t.name; }).concat(t); if (trail.length > 5) trail.splice(1, 1); }); }
   function back(i) { var t = trail[i]; turn(t, function () { trail = trail.slice(0, i + 1); }); track('우리 집 몇분', { 한일: '지나온 질문으로' }); }
@@ -630,7 +664,7 @@
   function save() {
     var q = new URLSearchParams(), H = S.home, D = S.dest; if (H.apt) q.set('h', H.apt[0]); else if (H.ids) q.set('hs', H.ids[0]); else q.set('c', H.spot);
     if (D.ids) q.set('to', D.ids[0]); else if (D.apt) q.set('th', D.apt[0]); else q.set('tc', D.spot);
-    if (S.when === 'then') q.set('y', '2031'); if (S.pick === 'from') q.set('p', 'from'); if (S.kind !== 'time') q.set('v', S.kind.charAt(0)); if (S.bus) q.set('b', S.bus); if (S.card) q.set('k', S.card.charAt(0));
+    if (S.when === 'then') q.set('y', '2031'); if (S.pick === 'from') q.set('p', 'from'); if (S.kind !== 'time') q.set('v', S.kind.charAt(0)); if (S.bus) q.set('b', S.bus); if (S.car) q.set('r', S.car); if (S.card) q.set('k', S.card.charAt(0));
     try { history.replaceState(null, '', location.pathname + '?' + q); } catch (e) { /* 주소를 못 바꿔도 화면은 그대로 */ }
   }
 
@@ -772,8 +806,9 @@
     // 받은 주소가 첫 답이 아니면 「처음」을 앞에 놓아 되돌아갈 수 있게 한다
     var t = snap('처음'), kind = { g: 'gate', z: 'zero' }[q.get('v')], lv = { 1: 1, 2: 2 }[q.get('b')] || 0, card = { l: 'like', r: 'reach', i: 'info' }[q.get('k')] || null;
     if (kind || (card && card !== 'reach' && !S.home.apt)) card = null;
-    var name = kind ? NAME[kind] : card ? NAME[card] : lv ? NAME[lv === 2 ? 'town' : 'bus'] : q.get('y') === '2031' ? '2031년' : q.get('p') === 'from' ? '몇 분' : '';
-    trail = [t]; if (name) { t = Object.assign({}, t, { name: name, kind: kind || 'time', when: q.get('y') === '2031' ? 'then' : 'now', bus: lv, card: card, pick: q.get('p') === 'from' || card === 'reach' ? 'from' : 'to' }); }
+    var drive = !kind && !lv && { 1: 1, 2: 2, 3: 3 }[q.get('r')] || 0;
+    var name = kind ? NAME[kind] : card ? NAME[card] : drive ? NAME[['', 'car', 'noon', 'eve'][drive]] : lv ? NAME[lv === 2 ? 'town' : 'bus'] : q.get('y') === '2031' ? '2031년' : q.get('p') === 'from' ? '몇 분' : '';
+    trail = [t]; if (name) { t = Object.assign({}, t, { name: name, kind: kind || 'time', when: q.get('y') === '2031' ? 'then' : 'now', bus: lv, car: drive, card: card, pick: q.get('p') === 'from' || card === 'reach' ? 'from' : 'to' }); }
     recolor(); follow(); moved(); document.body.dataset.ready = '1'; if (name) step(t);
     if (raw.more) document.body.dataset.gg = '1'; else loadMore().then(function () {
       still(); $('gg').textContent = '동두천·가평·포천·안성은 아직 없습니다.'; document.body.dataset.gg = '1';

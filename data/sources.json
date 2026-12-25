@@ -846,6 +846,58 @@
       "affects": [],
       "commercial": "allowed",
       "caveat": "배차를 모르거나 한 시간에 한 대가 안 되는 노선, 예약·학생·심야·공항·시외버스는 시간 계산에서 뺐다."
+    },
+    {
+      "id": "osm-road",
+      "title": "서울 찻길 그물",
+      "provider": "OpenStreetMap contributors, Overture Maps Foundation",
+      "attribution": "© OpenStreetMap contributors, Overture Maps Foundation",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "licence": "ODbL-1.0",
+      "obtained": "Overture Maps 2026-12-16.0 에서 서울과 둘레 5km 의 찻길",
+      "snapshot": "2026-12-16",
+      "used_for": "우리 집에서 몇 분 — 「차로 가면?」",
+      "feeds": [
+        "data/car-road.bin",
+        "data/car-road.json"
+      ],
+      "affects": [],
+      "commercial": "allowed",
+      "caveat": "갈림길에서 도는 시간·좌회전 금지·주차는 없다. 서울 안끼리만 맞다. 표는 data.html 에서 받을 수 있다."
+    },
+    {
+      "id": "seoul-road-speed",
+      "title": "서울 찻길 평균 속도",
+      "provider": "서울특별시 — 도로별 일자별 통행속도",
+      "attribution": "서울특별시, 공공데이터포털",
+      "url": "https://www.data.go.kr/data/15153333/fileData.do",
+      "licence": "data-go-kr-open",
+      "obtained": "공공데이터포털 내려받기 (이용허락범위 제한 없음)",
+      "snapshot": "2026-11 평일 21일",
+      "used_for": "우리 집에서 몇 분 — 차가 달리는 시간",
+      "feeds": [
+        "data/car-road.bin"
+      ],
+      "affects": [],
+      "commercial": "allowed",
+      "caveat": "길이로 5분의 1쯤인 큰길만 잰 값이다. 나머지는 길 종류 평균과 골목 어림."
+    },
+    {
+      "id": "seoul-road-links",
+      "title": "서울 교통소통 구간의 자리",
+      "provider": "서울특별시 — 교통소통 서비스링크 보간점 (OA-15060)",
+      "attribution": "서울특별시, 서울 열린데이터광장",
+      "url": "https://data.seoul.go.kr/dataList/OA-15060/F/1/datasetView.do",
+      "licence": "data-go-kr-open",
+      "obtained": "서울 열린데이터광장 내려받기 (이용허락범위 제한 없음)",
+      "snapshot": "2025-03-06",
+      "used_for": "우리 집에서 몇 분 — 속도를 찻길에 잇기",
+      "feeds": [
+        "data/car-road.bin"
+      ],
+      "affects": [],
+      "commercial": "allowed",
+      "caveat": ""
     }
   ],
   "not_used": [

@@ -1,0 +1,3 @@
+# 숫자 자료(.bin)도 눌러서 보내게 한다 (Cloudflare 는 octet-stream 을 안 누른다)
+/data/*.bin
+  Content-Type: application/x-protobuf

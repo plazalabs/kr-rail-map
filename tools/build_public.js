@@ -20,13 +20,13 @@ const OUT = path.resolve(ROOT, process.argv[2] || 'dist');
 
 // 사이트가 쓰는 것만 (js/·css/·line/·icons/·image/·vendor/ 는 폴더째)
 const FILES = [
-  'index.html', 'data.html', 'rank.html', 'gtx.html', 'home.html', 'ladder.html', '404.html', 'board.html', 'sw.js', 'site.webmanifest', 'robots.txt', 'sitemap.xml', 'LICENSE',
+  'index.html', 'data.html', 'rank.html', 'gtx.html', 'home.html', 'ladder.html', '404.html', 'board.html', 'sw.js', 'site.webmanifest', 'robots.txt', 'sitemap.xml', 'LICENSE', '_headers',
   'data/lines.geojson', 'data/stations.geojson', 'data/exits.geojson', 'data/access.json', 'data/rank.json', 'data/sources.json',
   'data/ktx-fares.json', 'data/transfer-times.json', 'data/station-complex.json', 'data/station-dev.json', 'data/station-jeonse.json',
   'data/station-market.json', 'data/station-price.json', 'data/station-region.json',
   'data/fares-special.json', 'data/headways.json', 'data/rank-top.json', 'data/rank-station.json', 'data/station-trend.json', 'data/gtx-card.json',
   'data/headways-off.json', 'data/minute-value.json', 'data/ladder-index.json', 'data/ladder-series-seoul.json', 'data/plan5.geojson',
-  'data/walk-cells.json', 'data/walk-cells.bin', 'data/walk-apts.json', 'data/walk-apts-gg.json', 'data/permit.json', 'data/walk-gg.json', 'data/walk-gg.bin', 'data/centers.json',
+  'data/walk-cells.json', 'data/walk-cells.bin', 'data/walk-apts.json', 'data/walk-apts-gg.json', 'data/permit.json', 'data/car-road.json', 'data/car-road.bin', 'data/walk-gg.json', 'data/walk-gg.bin', 'data/centers.json',
   'data/bus-stops.bin', 'data/bus-names.json', 'data/bus-main.json', 'data/bus-main.bin', 'data/bus-town.json', 'data/bus-town.bin',
 ];
 const DIRS = ['js', 'css', 'line', 'icons', 'image', 'vendor'];

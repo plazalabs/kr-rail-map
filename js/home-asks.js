@@ -23,7 +23,7 @@
     if (time && f.car) add(90, 'rail', '전철로 가면?', min(f.railMin));
     var C = f.carMin || [];   // 차: 전철보다 10분 넘게 빠르면 앞으로. 이미 차를 보고 있으면 저녁(또는 아침)에는?
     if (f.carOk && !f.car && !f.card) add(C[0] != null && f.kind === 'time' && (f.min == null || f.min - C[0] >= FASTER) ? 80 : 54, 'car', '차로 가면?', f.carMin ? min(C[0]) : null);
-    if (time && f.car) add(75, f.car === 3 ? 'morn' : 'eve', f.car === 3 ? '차로 아침에는?' : '저녁에는 더 막혀?', min(f.car === 3 ? C[0] : C[2]));
+    if (time && f.car) add(75, f.car === 3 ? 'morn' : 'eve', f.car === 3 ? '차로 아침에는?' : '차로 저녁에는?', min(f.car === 3 ? C[0] : C[2]));
     if (f.bus === 1 && time) add(55, 'town', '마을버스까지 타면?', same(f.townMin));
     if (!f.bus) add(f.car ? 44 : f.min == null ? 95 : f.walk > FAR_WALK ? 90 : f.tf >= 2 ? 58 : 45, 'bus', f.car ? '버스와 전철로는?' : f.walk > FAR_WALK || f.min == null ? '역이 먼데 버스는?' : '버스도 타면?', same(f.busMin));
     var o = f.other, saved = then || o == null ? 0 : f.min == null ? 99 : f.min - o;   // 지금은 못 가는데 2031년에는 가면 99

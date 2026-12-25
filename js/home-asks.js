@@ -34,6 +34,7 @@
     if (f.kind !== 'zero') { var z = then ? f.zeroThen : f.zero; add(f.tf >= 2 ? 48 : 30, 'zero', '안 갈아타고 가는 도심은?', hubs(z)); }
     if (f.card !== 'like' && f.like != null) add(60, 'like', '비슷한데 더 빨리 가는 단지는?', f.like + '분');
     if (f.card !== 'reach') add(50, 'reach', f.dest + '까지 30분 안 동네는?', f.reach === undefined ? null : f.reach.toLocaleString() + '단지');
+    if (f.kind !== 'duel') add(f.card ? 66 : 52, 'duel', '다른 집과 견주면?', '맞대결'); else add(88, 'swap', '두 집을 바꿔 보면?', '자리 바꾸기');
     if (f.kind !== 'land') add(f.card === 'info' ? 76 : 42, 'land', '집 둘레는 어떤 땅?', '용도지역·큰길·정비구역');
     if (f.card !== 'info' && f.apt) add(40, 'info', '이 단지는 어떤 곳?', f.info || null);
     var seen = f.seen || [];

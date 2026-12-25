@@ -27,11 +27,13 @@
 :root{--bg:#fff;--surface:#f6f7f9;--card:#fff;--text:#16191d;--text2:#4a5158;--muted:#5b6470;--border:#e3e6ea;--line:#cdd3da;--accent:#1b64da;--ok:#b42d16;
 --s1:#0a1f4d;--s2:#123f94;--s3:#1b64da;--s4:#4f87e4;--s5:#82a9ea;--s6:#a9c3ea;--s7:#cddaeb;--off:#dcd9d3;--wait:#eff0f2;--g1:#f0a03c;--g2:#d8381e;
 --t1:#0a1f4d;--t2:#123f94;--t3:#1b64da;--t4:#3a6fcb;--t5:#4670b0;--t6:#55708f;--t7:#5c6d82;--name:#ffffff;--namebg:rgba(10,31,77,.62);--river:#6f8199;
---z1:#d63d3d;--z2:#e8962e;--z3:#7a5bc7;--c1:#7a1f5c;--c2:#b0447f;--c3:#cf7fa8;--c4:#e0b0c8;--w1:#8e979f;--w2:#5f86c9;--w3:#1b64da;--w4:#0a1f4d;--r1:#7d868e;--r2:#9ccfb0;--r3:#4fae7a;--r4:#1f8453;--r5:#0b4f30;--r6:#a9a49a}
+--z1:#d63d3d;--z2:#e8962e;--z3:#7a5bc7;--c1:#7a1f5c;--c2:#b0447f;--c3:#cf7fa8;--c4:#e0b0c8;--w1:#8e979f;--w2:#5f86c9;--w3:#1b64da;--w4:#0a1f4d;--r1:#7d868e;--r2:#9ccfb0;--r3:#4fae7a;--r4:#1f8453;--r5:#0b4f30;--r6:#a9a49a;
+--d1:#1b64da;--d2:#a9c5f2;--d3:#d5d8dc;--d4:#f6c58a;--d5:#d9730d;--da:#1b64da;--db:#a85200}
 @media(prefers-color-scheme:dark){:root{--bg:#14171a;--surface:#1c2024;--card:#191d21;--text:#e8eaed;--text2:#b3bac1;--muted:#9aa2aa;--border:#2c3238;--line:#3a414b;--accent:#8ab0ff;--ok:#ff9d86;
 --s1:#f1f6ff;--s2:#bcd4ff;--s3:#82adfa;--s4:#4d80da;--s5:#355fa9;--s6:#294b83;--s7:#233852;--off:#3a3835;--wait:#1e2226;--g1:#f0a03c;--g2:#f0553a;
 --t1:#f1f6ff;--t2:#bcd4ff;--t3:#82adfa;--t4:#7ba4f0;--t5:#86a6dc;--t6:#93a7c4;--t7:#98a6b9;--name:#ffffff;--namebg:rgba(8,14,26,.72);--river:#8b9bb0;
---z1:#f0605c;--z2:#f2ae4e;--z3:#a48bea;--c1:#ffc4e2;--c2:#ea86b9;--c3:#b05c88;--c4:#76435f;--w1:#8b949c;--w2:#5f86c9;--w3:#82adfa;--w4:#f1f6ff;--r1:#a0a8b0;--r2:#2f6b4a;--r3:#3f9a68;--r4:#6fcf99;--r5:#c8f7dc;--r6:#6d6961}}
+--z1:#f0605c;--z2:#f2ae4e;--z3:#a48bea;--c1:#ffc4e2;--c2:#ea86b9;--c3:#b05c88;--c4:#76435f;--w1:#8b949c;--w2:#5f86c9;--w3:#82adfa;--w4:#f1f6ff;--r1:#a0a8b0;--r2:#2f6b4a;--r3:#3f9a68;--r4:#6fcf99;--r5:#c8f7dc;--r6:#6d6961;
+--d1:#6f9ff5;--d2:#2f5596;--d3:#3a4047;--d4:#80501c;--d5:#f0a03c;--da:#8ab0ff;--db:#f5b45f}}
 :root{color-scheme:light dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -82,6 +84,9 @@ h1{margin:0;font-size:20px;font-weight:600;line-height:44px;letter-spacing:-.02e
 .rows p{margin:0 0 6px;font-size:13px;color:var(--text2)}
 .places button[aria-pressed=true]{font-weight:700}.places button[aria-pressed=true] span:first-child::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:2px}
 .rule.chips{display:flex;flex-wrap:wrap;gap:4px 14px;height:auto;padding:0;font-size:14px}.rule.chips span{display:flex;align-items:center;gap:6px}.rule.chips i{width:14px;height:14px;border-radius:3px}body.land .when2{display:none}body.land .foot>.key:not(#means):not(:has(#none)){display:none}body.land #means{display:block}
+.duel{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.duel th,.duel td{padding:9px 0 9px 10px;border-bottom:1px solid var(--border);text-align:right;vertical-align:top;font-weight:600}.duel tbody th{padding-left:0;text-align:left;font-weight:400;color:var(--text2)}.duel th small{display:block;font-size:12px;color:var(--muted)}.duel thead th{font-size:13px;line-height:1.35;max-width:110px;overflow-wrap:anywhere}
+.duel td{white-space:nowrap}.duel td.win0{color:var(--da)}.duel td.win1{color:var(--db)}.duel .who0{color:var(--da)}.duel .who1{color:var(--db)}.how .who0 i,.how .who1 i{display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--d1);border-radius:50%}.how .who1 i{background:var(--d5);border-radius:0;transform:rotate(45deg) scale(.85)}.rows p.lead{margin:0 0 8px;font-size:15px;color:var(--text)}
+body.duel .foot>.key:not(#means):not(:has(#offkey)):not(:has([style*=height])){display:none}
 .places.hours span:last-child{text-align:right}
 .rows dl{margin:0;border-top:1px solid var(--border)}
 .rows dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--border)}
@@ -118,6 +123,7 @@ canvas{display:block;width:100%}
 .pt::before{content:"";position:absolute;background:var(--bg);border:3px solid var(--text);box-shadow:0 0 0 2px var(--bg)}
 #pin::before{left:-7px;top:-7px;width:14px;height:14px;border-radius:50%}
 #on::before{left:-4px;top:-4px;width:8px;height:8px;border-width:2px;border-radius:50%}
+#foe::before{left:-6px;top:-6px;width:12px;height:12px;border-color:var(--d5);background:var(--bg);transform:rotate(45deg)}body.duel #pin::before{border-color:var(--d1)}
 #goal::before{left:-6px;top:-6px;width:12px;height:12px;background:var(--text)}
 .pt span{position:absolute;left:12px;top:-11px;white-space:nowrap;font-size:13px;font-weight:600;line-height:1;padding:4px 5px;background:var(--bg)}
 #on span{font-size:12px;font-weight:500;color:var(--text2);top:-10px;left:8px}
@@ -173,10 +179,10 @@ h1{font-size:24px}.f::after{top:20px}.sug{left:0;right:0}
 <nav id="nav" aria-label="다른 화면"><a href="./">지도</a><a href="gtx.html?ref=entry-nav">우리 역 몇분</a><a href="rank.html">축지법 랭킹</a><a href="board.html">게시판</a><a href="data.html">자료</a></nav></div></header>
 <main>
 <section class="say">
-<h1><span class="sr">우리 집에서 몇 분: </span><span class="f"><input id="home" role="combobox" aria-label="우리 집 — 단지·동·역 이름" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="done"></span><span id="gate"> 정문에서</span><br><span class="f"><input id="dest" role="combobox" aria-label="가는 곳 — 역이나 단지 이름" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="done"></span><span id="tail">까지</span></h1>
+<h1><span class="sr">우리 집에서 몇 분: </span><span class="f"><input id="home" role="combobox" aria-label="우리 집 — 단지·동·역 이름" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="done"></span><span id="gate"> 정문에서</span><br><span class="f"><input id="dest" role="combobox" aria-label="가는 곳 — 역이나 단지 이름" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="done"></span><span id="tail">까지</span><span id="vsl" hidden><br><span class="f"><input id="vs" role="combobox" aria-label="견줄 집 — 단지·동·역 이름" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="done"></span><span> 하고 견주기</span></span></h1>
 <ul class="sug" id="sug" role="listbox" aria-label="고를 곳" hidden></ul>
 </section>
-<div class="map" id="map"><canvas id="c" width="347" height="289" role="img" aria-label="서울 100미터 칸마다 직장 역까지 걸리는 시간 지도"></canvas><div class="pt" id="on" hidden><span></span></div><div class="pt" id="goal" hidden><span></span></div><div class="pt" id="pin" hidden><span></span></div><div class="zoom" role="group" aria-label="지도 크기"><button type="button" id="zin" aria-label="지도 크게">+</button><button type="button" id="zout" aria-label="지도 작게">−</button><button type="button" id="zall" aria-label="경기도까지 보기">경기</button></div>
+<div class="map" id="map"><canvas id="c" width="347" height="289" role="img" aria-label="서울 100미터 칸마다 직장 역까지 걸리는 시간 지도"></canvas><div class="pt" id="on" hidden><span></span></div><div class="pt" id="goal" hidden><span></span></div><div class="pt" id="foe" hidden><span></span></div><div class="pt" id="pin" hidden><span></span></div><div class="zoom" role="group" aria-label="지도 크기"><button type="button" id="zin" aria-label="지도 크게">+</button><button type="button" id="zout" aria-label="지도 작게">−</button><button type="button" id="zall" aria-label="경기도까지 보기">경기</button></div>
 <div class="when2" id="seg" role="group" aria-label="언제"><button type="button" data-y="now" aria-pressed="true">지금</button><button type="button" data-y="then" aria-pressed="false">2031년</button></div></div>
 <section class="card" aria-label="답">
 <nav class="trail" id="trail" aria-label="지나온 질문" hidden></nav>
@@ -209,6 +215,7 @@ h1{font-size:24px}.f::after{top:20px}.sug{left:0;right:0}
 <script src="js/walk-time.js"></script>
 <script src="js/home-layers.js"></script>
 <script src="js/home-asks.js"></script>
+<script src="js/home-duel.js"></script>
 <script src="js/home-page.js"></script>
 <script src="js/sw-register.js"></script>
 </body>

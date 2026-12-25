@@ -1,4 +1,4 @@
-/* 우리 집에서 몇 분 (home.html, v392) — 집과 가는 곳을 고르면 큰 분 하나 + 서울·경기 칸 지도.
+/* 우리 집에서 몇 분 (home.html, v393) — 집과 가는 곳을 고르면 큰 분 하나 + 서울·경기 칸 지도.
  * 집은 그대로 두고 지도를 누르면 가는 곳이 바뀐다 (S.pick = 'to', 색 = 우리 집에서 걸리는 시간). 반대로 바꿀 수도 있다 ('from').
  * 화면 = 지도 하나 + 답 한 장 + 다음에 궁금한 것 셋 (회장 결정 12-25). 질문을 누르면 S 가 바뀌고 답과 지도가 같이 바뀐다. 지나온 상태는 trail 에 담아 되돌아간다. 질문 고르기 = js/home-asks.js
  * 지도는 셋: 걸리는 시간 · GTX 입구까지 걷기 · 환승 0번 (S.kind). 뒤의 둘은 땅마다 정해진 값이라 집을 바꿔도 색이 그대로다 (js/home-layers.js).
@@ -16,7 +16,7 @@
   var track = function (n, d) { if (window.KRTrack) window.KRTrack(n, d); };
   var calm = function () { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); };
   var W, geo, apts, dests, tables = new Map(), box, off, ox, img, seq = 0, frame = 0;
-  var S = { home: null, dest: null, when: 'now', kind: 'time', pick: 'to', bus: 0, car: 0, sub: '', card: null, ask: 0 }, view = { from: null, to: null, gain: null, mix: 0, wave: 99 }, route = null, C = {};
+  var S = { home: null, dest: null, when: 'now', kind: 'time', pick: 'to', bus: 0, car: 0, sub: '', vs: null, card: null, ask: 0 }, view = { from: null, to: null, gain: null, mix: 0, wave: 99 }, route = null, C = {};
   // box = 경기도까지 전체 칸, SV = 처음 보는 서울 자리. cam = 왼쪽 위 칸(box 기준)과 배율 (1 = 서울이 화면에 꼭 참)
   var SV, cam = { x: 0, y: 0, z: 1 }, marks = {}, placedZ = 1, raw = {}, edge = null;
   var bus = { sets: [], made: {}, names: null, ask: 0 };   // 버스 자료: sets[0] = 큰길 버스, sets[1] = 마을버스, made[1|2] = 계산기
@@ -30,7 +30,7 @@
     var rgb = function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }); };
     var step = [1, 2, 3, 4, 5, 6, 7].map(function (i) { return rgb(v('--s' + i)); });
     C = { step: step, off: rgb(v('--off')), wait: rgb(v('--wait')), g1: rgb(v('--g1')), g2: rgb(v('--g2')), text: v('--text'), bg: v('--bg'), name: v('--name'), namebg: v('--namebg'), river: v('--river') };
-    C.land = { zone: ['--z1', '--z2', '--z3'].map(v), grade: ['--c1', '--c2', '--c3', '--c4'].map(v), road: ['--w1', '--w2', '--w3', '--w4'].map(v), stage: ['--r1', '--r2', '--r3', '--r4', '--r5', '--r6'].map(v), wide: v('--r1') };
+    C.land = { zone: ['--z1', '--z2', '--z3'].map(v), grade: ['--c1', '--c2', '--c3', '--c4'].map(v), road: ['--w1', '--w2', '--w3', '--w4'].map(v), stage: ['--r1', '--r2', '--r3', '--r4', '--r5', '--r6'].map(v), wide: v('--r1') }; C.duel = ['--d1', '--d2', '--d3', '--d4', '--d5'].map(function (k) { return rgb(v(k)); });
     lut();
   }
   function bucket(t) { for (var i = 0; i < 6; i++) if (t <= LIM[i]) return i; return 6; }
@@ -123,11 +123,12 @@
     if (land) return Promise.resolve(); var code = window.HomeLand ? null : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'js/home-land.js'; s.onload = ok; s.onerror = function () { s.remove(); no(new Error('js/home-land.js')); }; document.head.append(s); });
     return Promise.all([get('data/land-zone.json'), get('data/land-road.json'), get('data/land-redev.json'), code]).then(function (d) { land = HomeLand.create({ zone: d[0], road: d[1], redev: d[2] }); });
   }
-  function grid(when) { return S.kind === 'land' ? new Uint8Array(W.n).fill(NONE) : S.kind === 'time' ? filled(when).min : L.maps(when)[S.kind]; }
+  function grid(when) { return S.kind === 'duel' ? sides(when) : S.kind === 'land' ? new Uint8Array(W.n).fill(NONE) : S.kind === 'time' ? filled(when).min : L.maps(when)[S.kind]; }
   // 색 단계: [위 끝 값, 색 번호]. 환승 0번은 많을수록 진하다
   var STEP = { gate: [[5, 1], [10, 2], [15, 3], [20, 5], [30, 7]], zero: [[0, 7], [1, 5], [2, 3], [3, 1]], land: [[255, 7]] };
   var tone = function (kind, v) { return kind === 'time' ? bucket(v) + 1 : STEP[kind].concat([[Infinity, 7]]).find(function (s) { return v <= s[0]; })[1]; };
   function lut() {
+    if (S.kind === 'duel') { C.lut = []; for (var j = 0; j < 256; j++) C.lut.push(C.duel[j] || C.wait); return; }
     C.lut = []; for (var i = 0; i < 256; i++) C.lut.push(i === NONE || (S.kind !== 'time' && i > STEP[S.kind][STEP[S.kind].length - 1][0]) ? C.off : C.step[tone(S.kind, i) - 1]);
   }
 
@@ -167,7 +168,7 @@
     var w = $('map').clientWidth, k = scale(), full = box.w * k, wide = cam.z < 0.6, big = w > 560, near = k >= 3, fs = (big ? 14 : 12) + (near ? 2 : 0), x = $('c').getContext('2d'), used = [], wire = [];
     var hit = function (r, list) { return list.some(function (u) { return r[0] < u[2] && u[0] < r[2] && r[1] < u[3] && u[1] < r[3]; }); };
     x.save(); x.setTransform(1, 0, 0, 1, 0, 0);
-    ['pin', 'on', 'goal'].forEach(function (id) {
+    ['pin', 'foe', 'on', 'goal'].forEach(function (id) {
       var e = $(id), o = marks[id]; if (e.hidden || !o) return; var s = e.firstElementChild, a = wp(o, k), r = s.getBoundingClientRect(), z = e.getBoundingClientRect();
       used.push([a[0] - 9, a[1] - 9, a[0] + 9, a[1] + 9]); if (r.width) used.push([a[0] + r.left - z.left, a[1] + r.top - z.top, a[0] + r.right - z.left, a[1] + r.bottom - z.top]);
     });
@@ -260,8 +261,8 @@
   }
   // 이름으로 바꾼 곳이 화면 밖이면 집과 가는 곳이 다 보이게 물러난다
   function follow() {
-    var m = $('map'), w = m.clientWidth, h = m.clientHeight, k = scale(), P = [S.home, S.dest], ok = P.every(function (o) { var p = px([o.x, o.y], k); return p[0] > 14 && p[1] > 14 && p[0] < w - 14 && p[1] < h - 14; });
-    if (ok) return; var x0 = Math.min(P[0].x, P[1].x), x1 = Math.max(P[0].x, P[1].x), y0 = Math.min(P[0].y, P[1].y), y1 = Math.max(P[0].y, P[1].y);
+    var m = $('map'), w = m.clientWidth, h = m.clientHeight, k = scale(), P = [S.home, S.dest].concat(S.kind === 'duel' ? S.vs : []), ok = P.every(function (o) { var p = px([o.x, o.y], k); return p[0] > 14 && p[1] > 14 && p[0] < w - 14 && p[1] < h - 14; });
+    if (ok) return; var ext = function (f, k) { return f.apply(null, P.map(function (o) { return o[k]; })); }, x0 = ext(Math.min, 'x'), x1 = ext(Math.max, 'x'), y0 = ext(Math.min, 'y'), y1 = ext(Math.max, 'y');
     var z = Math.min(cam.z, SV.w / Math.max(20, (x1 - x0) * 1.35), SV.h / Math.max(20, (y1 - y0) * 1.35)); glideTo((x0 + x1) / 2 - box.x - SV.w / z / 2, (y0 + y1) / 2 - box.y - SV.h / z / 2, z);
   }
 
@@ -291,7 +292,7 @@
     S2.forEach(function (s, i) { if (s.k === 'walk') return; [s.p[0], s.p[s.p.length - 1]].forEach(function (p) { x.beginPath(); x.arc(p[0], p[1], 3.5, 0, 7); x.fillStyle = C.bg; x.fill(); x.lineWidth = 2; x.strokeStyle = C.text; x.stroke(); }); });
   }
   function point(id, q, text, hide) { marks[id] = hide ? null : q; $(id).hidden = !!hide; if (!hide) $(id).firstElementChild.textContent = text; }
-  function pins() { ['goal', 'on', 'pin'].forEach(pin1); untangle(); }
+  function pins() { ['goal', 'on', 'foe', 'pin'].forEach(pin1); untangle(); }
   function pin1(id) {
     var e = $(id); if (!marks[id]) return;
     var w = $('map').clientWidth, p = px(marks[id], scale()), s = e.firstElementChild;
@@ -301,8 +302,11 @@
   // 이름표 셋이 겹치면 아래쪽 점의 이름표를 점 밑으로 내리고, 그래도 겹치면 타는 역 이름표를 감춘다
   function untangle() {
     var hit = function (a, b) { a = $(a); b = $(b); if (a.hidden || b.hidden) return false; var p = a.firstElementChild.getBoundingClientRect(), q = b.firstElementChild.getBoundingClientRect(); return p.width && q.width && p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom; };
+    // 이름표끼리만이 아니라 남의 점을 가리는 것도 겹친 것
+    var over = function (a, b) { if (hit(a, b)) return true; return [[a, b], [b, a]].some(function (o) { var t = $(o[0]), z = $(o[1]); if (t.hidden || z.hidden) return false; var r = t.firstElementChild.getBoundingClientRect(), q = z.getBoundingClientRect(); return r.width && q.left + 8 > r.left && q.left - 8 < r.right && q.top + 8 > r.top && q.top - 8 < r.bottom; }); };
     $('on').firstElementChild.style.display = '';
-    if (hit('pin', 'goal')) { var lower = S.home.y > S.dest.y ? 'pin' : 'goal'; $(lower).classList.add('low'); }
+    if (over('pin', 'goal')) { var lower = S.home.y > S.dest.y ? 'pin' : 'goal'; $(lower).classList.add('low'); }
+    ['pin', 'goal'].forEach(function (id) { if (!over('foe', id)) return; var under = marks.foe[1] > marks[id][1] ? 'foe' : id; $(under).classList.add('low'); if (hit('foe', id)) $(under === 'foe' ? id : 'foe').classList.remove('low'); });
     if (hit('on', 'pin') || hit('on', 'goal')) $('on').classList.add('low');
     if (hit('on', 'pin') || hit('on', 'goal')) $('on').firstElementChild.style.display = 'none';
   }
@@ -358,6 +362,8 @@
   }
   function show(keep) {   // keep = 질문은 그대로 두고 화면만
     $('num').classList.remove('long'); $('rows').hidden = true; $('rows').textContent = ''; spotsOf = []; if (keep !== true) { crumbs(); ask(); }
+    if (S.kind !== 'duel') point('foe', [0, 0], '', true);
+    if (S.kind === 'duel') { showDuel(); return; }
     if (S.kind === 'land') { showLand(); return; }
     if (S.kind !== 'time') { showLayer(); return; }
     var r = answer(S.when), now = S.when === 'now' ? r : answer('now'), how = $('how'), big = $('big'), H = S.home, D = S.dest, sn = '';
@@ -407,13 +413,13 @@
   // 세 지도가 같이 쓰는 윗줄과 단추
   function heads() {
     var H = S.home, t = S.kind === 'time'; $('plan').hidden = S.when !== 'then' || S.car > 0;
-    $('home').value = H.name; $('dest').value = S.dest.label; $('tail').textContent = t ? '까지' : '하고 견주기';
+    $('home').value = H.name; $('dest').value = S.dest.label; var du = S.kind === 'duel'; $('tail').textContent = t || du ? '까지' : '하고 견주기'; $('vsl').hidden = !du; if (du) $('vs').value = S.vs.name;
     document.querySelectorAll('#seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.y === S.when)); });
     $('gate').textContent = !H.apt || !H.apt[5] ? '에서' : H.apt[5] === 1 ? ' 정문에서' : ' 정문 근처에서';   // 2 = 주소로 짐작한 자리 (회장 결정 12-25)
-    document.querySelectorAll('#pick button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.p === S.pick)); if (b.dataset.p === 'to') b.textContent = t ? '가는 곳' : '견줄 곳'; });
+    document.querySelectorAll('#pick button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.p === S.pick)); if (b.dataset.p === 'to') b.textContent = t ? '가는 곳' : du ? '견줄 집' : '견줄 곳'; });
     busNote();
-    document.body.classList.toggle('layer', !t); $('more').hidden = t || S.kind === 'land'; document.body.classList.toggle('land', S.kind === 'land'); $('offkey').textContent = t && S.car ? '차 시간이 아직 없는 곳(서울 밖)' : t && S.bus ? '전철로도 버스로도 닿지 못하는 곳' : S.kind === 'gate' ? '걸어서 30분 안에 GTX 입구가 없는 곳' : '걸어서 30분 안에 다니는 역이 없는 곳';
-    fitInput($('home')); fitInput($('dest'));
+    document.body.classList.toggle('layer', !t); $('more').hidden = t || du || S.kind === 'land'; document.body.classList.toggle('land', S.kind === 'land'); document.body.classList.toggle('duel', du); $('offkey').textContent = du ? '두 집 다 닿지 못하는 곳' : t && S.car ? '차 시간이 아직 없는 곳(서울 밖)' : t && S.bus ? '전철로도 버스로도 닿지 못하는 곳' : S.kind === 'gate' ? '걸어서 30분 안에 GTX 입구가 없는 곳' : '걸어서 30분 안에 다니는 역이 없는 곳';
+    fitInput($('home')); fitInput($('dest')); if (du) fitInput($('vs'));
   }
   /* ---------- 카드와 질문 ---------- */
   function crumbs() {
@@ -475,6 +481,7 @@
   }
   var dayOf = function (d) { var p = d.split('-'); return p[0] + '년 ' + +p[1] + '월 ' + +p[2] + '일'; };
   // 질문 셋: 화면을 먼저 그리고, 숨 돌린 뒤 답을 조금씩 센다 (폰에서 지도가 멈칫하지 않게)
+  function thrifty() { var c = navigator.connection || {}; return !!c.saveData || /2g|3g/.test(c.effectiveType || ''); }
   function ask() {
     clearTimeout(ask.wait); var my = ++ask.my, f = { seen: seen }, u = $('asks'), jobs, t0 = calm() || document.hidden ? 0 : 760;
     u.textContent = ''; $('other').hidden = true; var p = document.createElement('p'); p.textContent = '답을 세는 중입니다.'; u.append(p); if (!trail.length) return;
@@ -489,7 +496,7 @@
       // 역이 멀거나 전철 길이 없으면 버스 답까지 미리 센다. 나머지는 이미 받은 자료가 있을 때만
       function () { if (S.bus || S.kind !== 'time') return; var on = window.BusTime && bus.sets[0]; return !S.car && (on || f.min == null || f.walk > 15) ? getBus(1).catch(function () { return false; }) : null; },
       // 차 자료(약 70만 바이트)는 첫 화면이 뜬 뒤 한가할 때 받는다. 데이터 절약이나 느린 통신이면 안 받고 「재 보기」
-      function () { var c = navigator.connection || {}; return f.carOk && !car.made && !car.lost && !c.saveData && !/2g|3g/.test(c.effectiveType || '') ? getCar().catch(function () { car.lost = true; }) : null; },
+      function () { return f.carOk && !car.made && !car.lost && !thrifty() ? getCar().catch(function () { car.lost = true; }) : null; },
       function () { if (!car.made || !f.carOk) return; f.carMin = [1, 2, 3].map(function (i) { return carMin(S.when, i); }); f.carThen = S.car ? carMin('then', S.car) : null; },
       function () { if (S.kind !== 'time') return; var lv = S.car ? window.BusTime && bus.sets[0] ? 1 : 0 : S.bus ? S.bus === 1 && bus.sets[1] ? 2 : 0 : window.BusTime && bus.sets[0] ? 1 : 0; if (!lv) return; var b = withBus(lv, function () { return answer(S.when); }); f[lv === 2 ? 'townMin' : 'busMin'] = b ? b.min : null; }
     ];
@@ -543,12 +550,49 @@
     ul.className = 'places hours'; u.hidden = false; u.append(ul);
     mine.forEach(function (r) { var li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('span'), v = document.createElement('span'); b.type = 'button'; b.setAttribute('aria-pressed', String(r.k === S.sub)); s.textContent = LAND[r.k]; v.textContent = r.v; b.append(s, v); li.append(b); ul.append(li); b.addEventListener('click', function () { if (S.sub === r.k) return; var t = snap(NAME.land); t.sub = r.k; track('우리 집 몇분', { 한일: '땅: ' + LAND[r.k] }); step(t); }); });
     heads(); point('goal', [D.x, D.y], D.label); point('on', [0, 0], '', true); point('pin', [H.x, H.y], H.name); pins(); place();
-    var key = { z: [['--z1', '상업지역'], ['--z2', '준주거지역'], ['--z3', '준공업지역']], c: [['--c1', '도심 3'], ['--c2', '광역중심 7'], ['--c3', '지역중심 12'], ['--c4', '지구중심 53']], w: [['--w4', '폭 50m부터'], ['--w3', '35~50m'], ['--w2', '25~35m'], ['--w1', '폭이 고르지 않아 모름']], r: [['--r1', '준비(테두리만)'], ['--r2', '구역 정함'], ['--r3', '조합'], ['--r4', '허가'], ['--r5', '공사 중'], ['--r6', '끝남']] }[S.sub], box2 = $('rule');
-    box2.className = 'rule chips'; box2.textContent = ''; key.forEach(function (q) { var s = document.createElement('span'), c = document.createElement('i'); c.style.background = 'var(' + q[0] + ')'; s.append(c, q[1]); box2.append(s); });
+    chips({ z: [['--z1', '상업지역'], ['--z2', '준주거지역'], ['--z3', '준공업지역']], c: [['--c1', '도심 3'], ['--c2', '광역중심 7'], ['--c3', '지역중심 12'], ['--c4', '지구중심 53']], w: [['--w4', '폭 50m부터'], ['--w3', '35~50m'], ['--w2', '25~35m'], ['--w1', '폭이 고르지 않아 모름']], r: [['--r1', '준비(테두리만)'], ['--r2', '구역 정함'], ['--r3', '조합'], ['--r4', '허가'], ['--r5', '공사 중'], ['--r6', '끝남']] }[S.sub]);
     $('means').textContent = { z: '색 = 도시계획으로 정한 땅의 쓰임', c: '색 = 서울시가 정한 중심지', w: '선 = 폭 25m가 넘는 큰길', r: '색 = 재개발·재건축 따위가 나아간 단계 (서울)' }[S.sub];
     $('basis').textContent = { z: '서울시(2026년 9월)와 국토교통부 토지이음(경기도, 2026년 11월) 자료입니다. 거리는 곧은 거리입니다. 참고용이며, 땅 하나하나는 토지이음에서 확인하세요.', c: '서울 도시기본계획의 중심지는 2021년 그림입니다. 경기도는 시·군마다 등급의 뜻이 달라 이름만 적습니다.', w: '서울시와 국토교통부 토지이음의 도시계획 도로 자료입니다. 폭은 도로 경계에서 잰 어림이고 보도까지 넣은 값입니다. 길 선의 일부는 © OpenStreetMap contributors.', r: '서울시 자료(서울플랜+, 2026년 9월과 12월)입니다. 참고용이며, 자세한 것은 구청에서 확인하세요. 풀린 구역은 자료에 없습니다. 「준비」는 정해진 곳이 아닙니다.' }[S.sub];
     $('c').setAttribute('aria-label', '서울·경기 지도, ' + $('means').textContent); $('gain').style.visibility = 'hidden'; $('diff').textContent = ''; paint();
   }
+  /* ---------- 맞대결: 우리 집과 견줄 집 (S.vs) ---------- */
+  function as(o, f) { var h = S.home, p = S.pick; S.home = o; S.pick = 'to'; try { return f(); } finally { S.home = h; S.pick = p; } }
+  function both(f) { return [as(S.home, f), as(S.vs, f)]; }
+  function foe(home) { var a = HomeDuel.rival(all(), home); return a ? aptOf(a) : aptOf(all().find(function (o) { return o.a !== home.apt; }).a); }
+  function sides(when) { return memo('duel', [S.home.key, S.vs.key, when, S.bus, S.car, W.n].join('|'), function () { var q = both(function () { return filled(when).min; }); return HomeDuel.map(q[0], q[1]); }); }
+  function setVs(o) { ++S.ask; S.vs = o; trail.forEach(function (t) { if (t.kind === 'duel') t.vs = o; }); still(); follow(); save(); track('우리 집 몇분', { 한일: '견줄 집 바꿈' }); }
+  function showDuel() {
+    if (S.vs.key === S.home.key) { S.vs = foe(S.home); trail.forEach(function (t) { if (t.kind === 'duel') t.vs = S.vs; }); view.from = sides('now'); if (S.when === 'then') view.to = sides('then'); }
+    var H = S.home, V = S.vs, D = S.dest, w = S.when, big = $('big'), how = $('how'), u = $('rows'), T = document.createElement('table'), one = function (r) { return r ? r.min : null; }, m = both(function () { return one(answer(w)); }), o = both(function () { return one(answer(w === 'now' ? 'then' : 'now')); });
+    var say = function (v, unit) { return v == null ? '없음' : v + unit; }, row = function (name, v, unit, gap, high, sub) {
+      var r = document.createElement('tr'), h = document.createElement('th'), win = gap ? HomeDuel.better(v[0], v[1], gap, high) : 0; h.scope = 'row'; h.textContent = name; if (sub) { var s = document.createElement('small'); s.textContent = sub; h.append(s); } r.append(h);
+      v.forEach(function (x, i) { var c = document.createElement('td'); c.textContent = typeof x === 'string' ? x : say(x, unit); if (win && (win < 0) === !i) c.className = 'win' + i; r.append(c); }); body.append(r);
+    }, body = document.createElement('tbody'), head = document.createElement('thead'), hr = document.createElement('tr');
+    route = null; $('num').classList.add('none', 'long'); how.textContent = ''; big.style.color = ''; $('cap').textContent = D.label + '까지 ' + byWhat();
+    var d = m[0] == null || m[1] == null ? null : m[1] - m[0];
+    big.textContent = d === null ? (m[0] == null && m[1] == null ? '두 집 다 갈 길을 찾지 못했습니다' : (m[0] == null ? '견줄 집' : '우리 집') + '에서만 갈 수 있습니다') : !d ? '두 집이 똑같습니다' : (d > 0 ? '우리 집' : V.name) + ' 쪽이 ' + Math.abs(d) + '분 빠름';
+    [H, V].forEach(function (q, i) { var c = document.createElement('span'), k = document.createElement('i'), b = document.createElement('strong'); c.className = 'who' + i; b.textContent = say(m[i], '분'); c.append(k, q.name + ' ', b); how.append(c); });
+    ['', H.name, V.name].forEach(function (x, i) { var c = document.createElement('th'); if (i) { c.scope = 'col'; c.className = 'who' + (i - 1); } c.textContent = x; hr.append(c); }); head.append(hr); T.append(head, body); T.className = 'duel';
+    row(D.label + '까지, 지금', w === 'now' ? m : o, '분', 1); row('2031년에는', w === 'now' ? o : m, '분', 1);
+    var rl = both(function () { return withBus(0, function () { var r = answer(w); if (!r) return null; var p = r.foot ? null : W.path(rail(w), r); return { min: r.min, tf: p ? p.legs.length - 1 : 0 }; }); });
+    row('전철 갈아타기', rl.map(function (r) { return r && r.tf; }), '번', 1); row('한 번에 10분씩 더 얹으면', rl.map(function (r) { return r && r.min + r.tf * 10; }), '분', 1, false, '갈아타는 수고까지 넣은 셈');
+    if (L) {
+      var hb = [H, V].map(function (q) { return L.hubs(endsOf(q), w); }), ok = hb.map(function (h) { return h.every(function (x) { return x.best < Infinity; }); });
+      row('세 도심 평균', hb.map(function (h, i) { return ok[i] ? Math.round(h.reduce(function (s, x) { return s + x.best; }, 0) / h.length) : null; }), '분', 1, false, '도심·여의도·강남, 전철로');
+      row('안 갈아타고 가는 도심', hb.map(function (h) { return h.filter(function (x) { return x.zero != null; }).length; }), '곳', 1, true);
+      row('걸어서 GTX 입구까지', [H, V].map(function (q) { var g = L.gate(endsOf(q), w); return g ? Math.round(g.min) : '30분 넘음'; }), '분', 0);
+      var g2 = [H, V].map(function (q) { var g = L.gate(endsOf(q), w); return g ? g.min : null; }), wg = HomeDuel.better(g2[0], g2[1], 1); if (wg) body.lastChild.children[wg < 0 ? 1 : 2].className = 'win' + (wg < 0 ? 0 : 1);
+    }
+    if (car.made && spot(D) >= 0 && spot(H) >= 0 && spot(V) >= 0) [[1, '차로 아침'], [3, '차로 저녁']].forEach(function (s) { row(s[1], both(function () { return carMin(w, s[0]); }), '분', 1); });
+    if (H.apt && V.apt) { var y = [H, V].map(function (q) { return years.get(q.apt[0]); }); row('세대수', [H, V].map(function (q) { return q.apt[4] ? q.apt[4].toLocaleString() + '세대' : '모름'; }), '', 0); row('준공', y.map(function (x) { return x ? x + '년' : '모름'; }), '', 0); }
+    var sh = HomeDuel.share(sides(w), W.seoul, W.bare), p = document.createElement('p'); p.className = 'lead'; if (sh) { p.textContent = '서울에서 우리 집이 더 빨리 닿는 땅 ' + sh.a + '%, 견줄 집이 더 빠른 땅 ' + sh.b + '%, 비슷한 땅 ' + sh.same + '%'; u.append(p); }
+    u.hidden = false; u.append(T);
+    heads(); point('goal', [D.x, D.y], D.label); point('on', [0, 0], '', true); point('pin', [H.x, H.y], H.name); point('foe', [V.x, V.y], V.name); pins(); place();
+    chips([['--d1', '우리 집이 10분 넘게 빠름'], ['--d2', '우리 집이 빠름'], ['--d3', '비슷'], ['--d4', '견줄 집이 빠름'], ['--d5', '견줄 집이 10분 넘게 빠름']]);
+    $('means').textContent = '색 = 그 땅까지 어느 집이 더 빨리 가나 (3분 안쪽 차이는 비슷)'; $('basis').textContent = '걷기와 출근 시간 ' + (S.car ? '찻길' : S.bus ? '전철·버스' : '전철') + '로 잰 추정값입니다. 처음 견줄 집은 3km 넘게 떨어진 단지 가운데 세대수가 비슷하고 가장 가까운 곳이고, 이름을 누르면 바꿀 수 있습니다. 땅의 몫은 건물이 있는 서울 땅만 셉니다.';
+    $('c').setAttribute('aria-label', '서울·경기 지도, ' + $('means').textContent); $('gain').style.visibility = 'hidden'; $('diff').textContent = ''; paint();
+  }
+  function chips(key) { var u = $('rule'); u.className = 'rule chips'; u.textContent = ''; key.forEach(function (q) { var s = document.createElement('span'), c = document.createElement('i'); c.style.background = 'var(' + q[0] + ')'; s.append(c, q[1]); u.append(s); }); }
   function showLayer() {
     var H = S.home, D = S.dest, w = S.when, how = $('how'), big = $('big'), mark = null, sn = '', eh = endsOf(H), ed = endsOf(D), zero = S.kind === 'zero';
     var put = function (n, unit) { var u = document.createElement('i'); u.textContent = unit; big.append(String(n), u); big.style.color = 'var(--t' + tone(S.kind, n) + ')'; mark = n; };
@@ -626,12 +670,12 @@
     lut(); ruler(); view.from = filled('now').min; view.to = S.when === 'then' ? filled('then').min : null; view.mix = 0; view.wave = 0; show();
     run(700, function (k) { view.wave = 80 * k; paint(); }, function () { view.wave = 99; if (view.to) fade(1); else paint(); });
   }
-  var ONE = ['kind', 'when', 'bus', 'car', 'sub', 'card', 'pick', 'home', 'dest'];
+  var ONE = ['kind', 'when', 'bus', 'car', 'sub', 'card', 'pick', 'home', 'dest', 'vs'];
   function snap(name) { var t = { name: name }; ONE.forEach(function (k) { t[k] = S[k]; }); return t; }
-  function alike(a, b) { return ONE.every(function (k) { return k === 'home' || k === 'dest' ? a[k].key === b[k].key : a[k] === b[k]; }); }
+  function alike(a, b) { return ONE.every(function (k) { return k === 'vs' ? a.kind !== 'duel' || a.vs.key === b.vs.key : k === 'home' || k === 'dest' ? a[k].key === b[k].key : a[k] === b[k]; }); }
   // 상태 하나로 옮긴다. 모자란 자료를 받는 사이에 다른 것을 누르면 앞서 누른 것은 없던 일이 된다 (++S.ask)
   function turn(t, done) {
-    var my = ++S.ask, need = [t.kind === 'time' ? null : t.kind === 'land' ? getLand() : layers(), t.bus ? getBus(t.bus) : null, t.car ? getCar() : null, t.card === 'info' ? Promise.all([papers(), layers().catch(function () { })]) : null], wait = (t.kind === 'land' ? !land : t.kind !== 'time' && !L) || (t.car && !car.made) || (t.bus && !(window.BusTime && bus.sets[t.bus - 1]));
+    var my = ++S.ask, need = [t.kind === 'time' ? null : t.kind === 'land' ? getLand() : t.kind === 'duel' ? Promise.all([layers(), thrifty() || car.lost ? null : getCar().catch(function () { car.lost = true; })]) : layers(), t.bus ? getBus(t.bus) : null, t.car ? getCar() : null, t.card === 'info' ? Promise.all([papers(), layers().catch(function () { })]) : null], wait = (t.kind === 'land' ? !land : t.kind !== 'time' && !L) || (t.car && !car.made) || (t.bus && !(window.BusTime && bus.sets[t.bus - 1]));
     if (wait) hush('자료를 받는 중입니다.');
     return Promise.all(need).then(function () { if (my === S.ask && t.bus && !bus.made[t.bus]) { hush('버스 길을 계산하는 중입니다.'); return new Promise(function (ok) { setTimeout(ok, 30); }); } }).then(function () {
       if (my !== S.ask) return;
@@ -641,7 +685,7 @@
       if (far) follow(); save();
     }).catch(function (e) { if (my === S.ask) { ask(); $('diff').textContent = '자료를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; hush('자료를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.', true); } if (window.console) console.warn(e); });
   }
-  var NAME = { car: '차', morn: '차 아침', noon: '차 낮', eve: '차 저녁', bus: '버스', town: '마을버스', rail: '전철만', then: '2031년', now: '지금', gate: 'GTX 입구', gate31: 'GTX 입구', zero: '환승 0번', land: '땅', like: '비슷한 단지', reach: '30분 안 동네', info: '단지', time: '몇 분' };
+  var NAME = { car: '차', morn: '차 아침', noon: '차 낮', eve: '차 저녁', bus: '버스', town: '마을버스', rail: '전철만', then: '2031년', now: '지금', gate: 'GTX 입구', gate31: 'GTX 입구', zero: '환승 0번', land: '땅', duel: '맞대결', swap: '맞대결', like: '비슷한 단지', reach: '30분 안 동네', info: '단지', time: '몇 분' };
   // 질문을 누름
   function go(k) {
     var t = snap(NAME[k]), base = trail[0]; if (S.card === 'reach' && k !== 'reach' && k !== 'then' && k !== 'now') t.pick = base.pick;
@@ -650,6 +694,8 @@
     else if (k === 'then' || k === 'now') t.when = k;
     else if (k === 'gate' || k === 'gate31' || k === 'zero') { t.kind = k === 'zero' ? 'zero' : 'gate'; t.car = 0; t.card = null; if (k === 'gate31') t.when = 'then'; }
     else if (k === 'land') { t.kind = 'land'; t.sub = t.sub || 'z'; t.card = null; }
+    else if (k === 'duel') { t.kind = 'duel'; t.card = null; t.car = 0; t.pick = 'to'; if (!t.vs || t.vs.key === t.home.key) t.vs = foe(t.home); }
+    else if (k === 'swap') { t.home = S.vs; t.vs = S.home; }
     else if (k === 'time') { t.kind = 'time'; t.card = null; }
     else { t.kind = 'time'; t.card = k; if (k === 'reach') t.pick = 'from'; }
     seen.push(k); track('우리 집 몇분', { 한일: '질문: ' + NAME[k] }); step(t);
@@ -663,7 +709,7 @@
   function move2(key, o) {
     if (S.card) { var t = snap(o.name.length > 9 ? o.name.slice(0, 8) + '…' : o.name); t.card = null; t[key] = o; if (S.card === 'reach') t.pick = trail[0].pick; step(t); return; }
     var mixed = trail.some(function (t) { return t[key].key !== trail[0][key].key; });   // 목록에서 골라 온 길이면 이름이 안 맞으니 새로 시작
-    ++S.ask; S[key] = o; if (mixed) trail = [snap('처음')]; trail.forEach(function (t) { t[key] = o; }); seen = []; if (S.kind === 'time' && (S.pick === 'to') === (key === 'home')) recolor(); else show(); save();
+    ++S.ask; S[key] = o; if (mixed) trail = [snap('처음')]; trail.forEach(function (t) { t[key] = o; }); seen = []; if (S.kind === 'time' && (S.pick === 'to') === (key === 'home')) recolor(); else if (S.kind === 'duel') { if (S.vs.key === S.home.key) { S.vs = foe(S.home); trail.forEach(function (t) { if (t.kind === 'duel') t.vs = S.vs; }); } still(); } else show(); save();
   }
   function setHome(h) { move2('home', h); }
   function setDest(d) { move2('dest', d); }
@@ -703,7 +749,7 @@
   function save() {
     var q = new URLSearchParams(), H = S.home, D = S.dest; if (H.apt) q.set('h', H.apt[0]); else if (H.ids) q.set('hs', H.ids[0]); else q.set('c', H.spot);
     if (D.ids) q.set('to', D.ids[0]); else if (D.apt) q.set('th', D.apt[0]); else q.set('tc', D.spot);
-    if (S.when === 'then') q.set('y', '2031'); if (S.pick === 'from') q.set('p', 'from'); if (S.kind !== 'time') q.set('v', S.kind.charAt(0)); if (S.bus) q.set('b', S.bus); if (S.car) q.set('r', S.car); if (S.kind === 'land') q.set('s', S.sub); if (S.card) q.set('k', S.card.charAt(0));
+    if (S.when === 'then') q.set('y', '2031'); if (S.pick === 'from') q.set('p', 'from'); if (S.kind !== 'time') q.set('v', S.kind.charAt(0)); if (S.bus) q.set('b', S.bus); if (S.car) q.set('r', S.car); if (S.kind === 'land') q.set('s', S.sub); if (S.kind === 'duel') { var V = S.vs; if (V.apt) q.set('e', V.apt[0]); else if (V.ids) q.set('es', V.ids[0]); else q.set('ec', V.spot); } if (S.card) q.set('k', S.card.charAt(0));
     try { history.replaceState(null, '', location.pathname + '?' + q); } catch (e) { /* 주소를 못 바꿔도 화면은 그대로 */ }
   }
 
@@ -717,8 +763,8 @@
       .map(function (r) { var a = r[1]; return { t: a[1], s: a[2] + ' ' + a[3] + (a[4] ? ' · ' + a[4].toLocaleString() + '세대' : ''), go: function () { go(aptOf(a)); } }; });
   }
   function find(kind, q) {
-    if (kind === 'home') {
-      if (!q) return []; var goHome = function (h) { setHome(h); follow(); track('우리 집 몇분', { 한일: '집 바꿈' }); }, H = findApt(q, 40, goHome), q1 = q.replace(/역$/, '') || q;
+    if (kind !== 'dest') {
+      if (!q) return []; var goHome = function (h) { if (kind === 'vs') { setVs(h); return; } setHome(h); follow(); track('우리 집 몇분', { 한일: '집 바꿈' }); }, H = findApt(q, 40, goHome), q1 = q.replace(/역$/, '') || q;
       var T = dests.filter(function (d) { return flat(d.name).indexOf(q1) >= 0; }).sort(function (a, b) { return flat(a.name).indexOf(q1) - flat(b.name).indexOf(q1) || a.name.length - b.name.length; }).slice(0, 12)
         .map(function (d) { return { t: d.label, s: d.lines.slice(0, 2).join(' · '), go: function () { goHome(depart(d)); } }; });
       if (T.length) { T[0].head = '역에서 떠나기'; if (H.length) H[0].head = '아파트'; } var N = findDong(q, 40, goHome); return /역$/.test(q) ? T.concat(H, N) : H.length ? H.concat(T, N) : N.length && !T.some(function (r) { return flat(r.t) === q1 + '역'; }) ? N.concat(T) : T.concat(N);
@@ -739,7 +785,7 @@
   }
   function list(e, q) {
     open = e; typed = q; rows = find(e.id, flat(q)); cur = -1; var u = $('sug'); u.textContent = '';
-    if (!rows.length) { var no = document.createElement('li'); no.className = 'no'; no.textContent = e.id === 'home' ? (q ? '찾는 곳이 없습니다. 동이나 역 이름으로 찾거나, 「우리 집」을 누르고 지도를 짚으세요.' : '단지·동·역 이름을 적어 주세요.') : '찾는 곳이 없습니다. 동이나 역 이름으로 찾거나 지도를 짚으세요.'; u.append(no); }
+    if (!rows.length) { var no = document.createElement('li'); no.className = 'no'; no.textContent = e.id !== 'dest' ? (q ? '찾는 곳이 없습니다. 동이나 역 이름으로 찾거나, ' + (e.id === 'vs' ? '「견줄 집」' : '「우리 집」') + '을 누르고 지도를 짚으세요.' : '단지·동·역 이름을 적어 주세요.') : '찾는 곳이 없습니다. 동이나 역 이름으로 찾거나 지도를 짚으세요.'; u.append(no); }
     rows.forEach(function (r, i) {
       if (r.head) { var hd = document.createElement('li'); hd.className = 'hd'; hd.setAttribute('role', 'presentation'); hd.textContent = r.head; u.append(hd); }
       var l = r.li = document.createElement('li'), s = document.createElement('span'); l.id = 'sg' + i; l.setAttribute('role', 'option'); l.setAttribute('aria-selected', 'false');
@@ -747,14 +793,14 @@
     });
     u.style.top = e.closest('.f').offsetTop + 42 + 'px'; u.hidden = false; u.scrollTop = 0; e.setAttribute('aria-expanded', 'true');
   }
-  function shut() { if (!open) return; var e = open; open = null; $('sug').hidden = true; e.setAttribute('aria-expanded', 'false'); e.removeAttribute('aria-activedescendant'); e.value = e.id === 'home' ? S.home.name : S.dest.label; fitInput(e); }
+  function shut() { if (!open) return; var e = open; open = null; $('sug').hidden = true; e.setAttribute('aria-expanded', 'false'); e.removeAttribute('aria-activedescendant'); e.value = e.id === 'home' ? S.home.name : e.id === 'vs' ? S.vs.name : S.dest.label; fitInput(e); }
   function choose(i) { var r = rows[i], e = open; if (!r) return; shut(); e.blur(); r.go(); }
   function move(d) {
     if (!rows.length) return; var u = $('sug'); if (cur >= 0) rows[cur].li.setAttribute('aria-selected', 'false');
     cur = (cur + d + rows.length) % rows.length; var l = rows[cur].li; l.setAttribute('aria-selected', 'true'); l.scrollIntoView({ block: 'nearest' }); open.setAttribute('aria-activedescendant', l.id);
   }
   function bind() {
-    ['home', 'dest'].forEach(function (id) {
+    ['home', 'dest', 'vs'].forEach(function (id) {
       var e = $(id);
       e.addEventListener('focus', function () { e.style.width = Math.min(260, e.closest('.say').clientWidth - 40) + 'px'; e.select(); list(e, ''); });
       e.addEventListener('input', function () { list(e, e.value); });
@@ -774,7 +820,7 @@
     m.addEventListener('click', function (ev) {
       if (slid) { slid = false; return; }
       var p = at(ev), k = scale(), i = W.near(p[0] / k + cam.x - 0.5 + box.x, p[1] / k + cam.y - 0.5 + box.y);
-      if (i < 0) return; if (S.pick === 'to') { if (S.dest.cell === i) return; setDest(cellOf(i)); } else { if (S.home.cell === i) return; setHome(cellOf(i)); } track('우리 집 몇분', { 한일: '지도에서 짚음' });
+      if (i < 0) return; if (S.pick === 'to' && S.kind === 'duel') { if (S.vs.cell === i || S.home.cell === i) return; setVs(cellOf(i)); return; } if (S.pick === 'to') { if (S.dest.cell === i) return; setDest(cellOf(i)); } else { if (S.home.cell === i) return; setHome(cellOf(i)); } track('우리 집 몇분', { 한일: '지도에서 짚음' });
     });
     // 마우스: 끌면 옮기고, 휠로 키운다. 위아래로 넘어가는 화면이면 처음 자리의 휠은 화면 넘기기로 둔다 (아래로, 또는 내려온 뒤 위로)
     m.addEventListener('pointerdown', function (ev) { slid = false; if (ev.pointerType !== 'mouse' || ev.button) return; cancelAnimationFrame(glide); drag = { x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y }; });
@@ -808,7 +854,7 @@
     $('zout').addEventListener('click', function () { zoomBy(0.5); });
     $('zall').addEventListener('click', function () { if (away()) glideTo(SV.x - box.x, SV.y - box.y, 1); else { glideTo(0, 0, least()); tell(); } });
     $('send').addEventListener('click', function () {
-      save(); var r = answer(S.when), t = (S.kind === 'gate' ? S.home.name + '에서 GTX 입구까지 걷기' : S.kind === 'land' ? S.home.name + ' 둘레는 어떤 땅?' : S.kind === 'zero' ? S.home.name + '에서 안 갈아타고 가는 도심' : S.home.name + '에서 ' + S.dest.label + '까지 ' + (r ? r.min + '분' : '')) + (S.when === 'then' ? ' (2031년)' : ''), b = $('send');
+      save(); var r = answer(S.when), t = (S.kind === 'gate' ? S.home.name + '에서 GTX 입구까지 걷기' : S.kind === 'duel' ? S.dest.label + '까지 ' + S.home.name + ' vs ' + S.vs.name + ': ' + both(function () { var q = answer(S.when); return q ? q.min + '분' : '길 없음'; }).join(' 대 ') : S.kind === 'land' ? S.home.name + ' 둘레는 어떤 땅?' : S.kind === 'zero' ? S.home.name + '에서 안 갈아타고 가는 도심' : S.home.name + '에서 ' + S.dest.label + '까지 ' + (r ? r.min + '분' : '')) + (S.when === 'then' ? ' (2031년)' : ''), b = $('send');
       track('우리 집 몇분', { 한일: '보내기' });
       var done = function (x) { b.textContent = x; setTimeout(function () { b.textContent = '이 화면 보내기'; }, 1800); };
       if (navigator.share) { navigator.share({ title: '몇분컷', text: t, url: location.href }).catch(function () { }); return; }
@@ -819,7 +865,7 @@
     if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { colors(); paint(); });
   }
   function ruler(v) {
-    $('rule').classList.toggle('chips', S.kind === 'land'); if (S.kind === 'land') return;
+    var own = S.kind === 'land' || S.kind === 'duel'; $('rule').classList.toggle('chips', own); if (own) return;
     if (S.kind !== 'time') {
       var P = STEP[S.kind], n = P.length, k = v == null ? -1 : P.findIndex(function (s) { return v <= s[0]; }), z = S.kind === 'zero';
       $('rule').innerHTML = '<div class="bar">' + P.map(function (s) { return '<i style="background:var(--s' + s[1] + ');width:' + 100 / n + '%"></i>'; }).join('') + '</div>' +
@@ -833,7 +879,7 @@
   ruler(); colors();
   load().then(function () {
     // 보내 준 주소가 경기도 칸이면 경기도까지 받고 시작한다
-    var far = ['c', 'tc'].some(function (k) { var c = /^(-?\d+)_(-?\d+)$/.exec(new URLSearchParams(location.search).get(k) || ''); return c && W.at(+c[1], +c[2]) < 0; }) || ['h', 'th'].some(function (k) { var v = +new URLSearchParams(location.search).get(k); return v && !apts.some(function (a) { return a[0] === v; }); });
+    var far = ['c', 'tc', 'ec'].some(function (k) { var c = /^(-?\d+)_(-?\d+)$/.exec(new URLSearchParams(location.search).get(k) || ''); return c && W.at(+c[1], +c[2]) < 0; }) || ['h', 'th', 'e'].some(function (k) { var v = +new URLSearchParams(location.search).get(k); return v && !apts.some(function (a) { return a[0] === v; }); });
     return far ? loadMore().catch(function (e) { if (window.console) console.warn(e); }) : null;
   }).then(function () {
     var q = new URLSearchParams(location.search);
@@ -844,11 +890,12 @@
     S.dest = stop('to') || apt('th') || cell('tc') || dests.find(function (d) { return d.name === FIRST.dest; });
     size(); bind(); colors();
     // 받은 주소가 첫 답이 아니면 「처음」을 앞에 놓아 되돌아갈 수 있게 한다
-    var t = snap('처음'), kind = { g: 'gate', z: 'zero', l: 'land' }[q.get('v')], lv = { 1: 1, 2: 2 }[q.get('b')] || 0, card = { l: 'like', r: 'reach', i: 'info' }[q.get('k')] || null;
+    S.vs = apt('e') || (stop('es') && depart(stop('es'))) || cell('ec') || null; if (S.vs && S.vs.key === S.home.key) S.vs = null;
+    var t = snap('처음'), kind = { g: 'gate', z: 'zero', l: 'land', d: 'duel' }[q.get('v')], lv = { 1: 1, 2: 2 }[q.get('b')] || 0, card = { l: 'like', r: 'reach', i: 'info' }[q.get('k')] || null;
     if (kind || (card && card !== 'reach' && !S.home.apt)) card = null;
     var drive = !kind && !lv && { 1: 1, 2: 2, 3: 3 }[q.get('r')] || 0;
     var name = kind ? NAME[kind] : card ? NAME[card] : drive ? NAME[['', 'car', 'noon', 'eve'][drive]] : lv ? NAME[lv === 2 ? 'town' : 'bus'] : q.get('y') === '2031' ? '2031년' : q.get('p') === 'from' ? '몇 분' : '';
-    trail = [t]; if (name) { t = Object.assign({}, t, { name: name, kind: kind || 'time', when: q.get('y') === '2031' ? 'then' : 'now', bus: lv, car: drive, sub: kind === 'land' ? (LAND[q.get('s')] ? q.get('s') : 'z') : '', card: card, pick: q.get('p') === 'from' || card === 'reach' ? 'from' : 'to' }); }
+    trail = [t]; if (name) { t = Object.assign({}, t, { name: name, kind: kind || 'time', when: q.get('y') === '2031' ? 'then' : 'now', bus: lv, car: drive, sub: kind === 'land' ? (LAND[q.get('s')] ? q.get('s') : 'z') : '', card: card, vs: S.vs || (kind === 'duel' ? foe(S.home) : null), pick: q.get('p') === 'from' || card === 'reach' ? 'from' : 'to' }); }
     recolor(); follow(); moved(); document.body.dataset.ready = '1'; if (name) step(t);
     if (raw.more) document.body.dataset.gg = '1'; else loadMore().then(function () {
       still(); $('gg').textContent = '동두천·가평·포천·안성은 아직 없습니다.'; document.body.dataset.gg = '1';
